@@ -1,14 +1,14 @@
 # Product Requirements Document
 
-**Product:** SEF Watch: Following the School Fund
-**Version:** 1.2: three-gap SEF accountability method with an interactive Philippine map plus ranked tables
+**Product:** EDU-Moneytor: Following the School Fund
+**Version:** 1.3: EDU-Moneytor web-app DSS (three-gap SEF accountability method, interactive map, ranked tables)
 **Date:** 7 December 2026
 **Event:** ICARE 2026 Policy Hackathon, Student Track, "Debugging the Bureaucracy"
 **Deadline:** 7 December 2026, 1:30 PM PHT (internal; official cutoff 2:00 PM PHT)
 
 ## 1. Product purpose
 
-**One-line idea:** SEF Watch is a map-based decision support tool. It flags cities and municipalities where Special Education Fund (SEF) money is **not being spent**, **cannot be traced** to a school level, or **does not reach the learners who need it most**, so DepEd, DILG, COA and Local School Boards know where to look first.
+**One-line idea:** EDU-Moneytor is a map-based decision support tool. It flags cities and municipalities where Special Education Fund (SEF) money is **not being spent**, **cannot be traced** to a school level, or **does not reach the learners who need it most**, so DepEd, DILG, COA and Local School Boards know where to look first.
 
 The SEF is a 1% real property tax that LGUs collect for public schools. The BLGF panel (FY 2009–2025) shows three recurring problems:
 - a large share of collections is not spent in the same year;
@@ -25,7 +25,7 @@ Oversight bodies have no simple tool that says which LGUs to review first, or wh
 | **Traceability gap** | SEF was spent, but reports do not say which school level received it | Share of spending under "General Administration" + "Others" |
 | **Need gap** | Learners here need the most support, but the least SEF money reaches each of them | Need (75% poverty 2023 + 25% crowding, i.e. public learners per school SY 2024–25; regions also add low functional literacy 2024) minus SEF spending per public learner (FY 2022–2024 average), ranked within peer groups |
 
-SEF Watch is decision support only. Every output is a **review prompt**, not a finding of misuse, and never an automatic allocation.
+EDU-Moneytor is decision support only. Every output is a **review prompt**, not a finding of misuse, and never an automatic allocation.
 
 ### Goals
 
@@ -405,13 +405,13 @@ It was deferred so the release can focus on the ranking and typology, which alre
 
 ### Earlier v1.0 changes
 
-- Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, an **action typology** (priority review, technical assistance, national support candidate, reporting fix) as the core output, and a new action queue. The rule simulator is deferred to future work.
+- Replaced the v0.10 fairness method with the **EDU-Moneytor three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, an **action typology** (priority review, technical assistance, national support candidate, reporting fix) as the core output, and a new action queue. The rule simulator is deferred to future work.
 - Kept the v0.10 design: zoomable map, single page, place profile, context strip, search fallback, missing-value hatching, provenance and validation rules, and the FastAPI + React architecture.
 - Added mandatory wording rules (section 2).
 - Clarified that the SEF raw file has 0 duplicate LGU-year keys when keyed with LGU type, so nothing is dropped.
 - Simplified geography to **two levels only: Regional and LGU**. Province governments are scored within their own peer group at the LGU level.
 - Regional level: 18 regions with aggregates of city and municipal results and the v0.10 context layers.
-- Changed the product name to SEF Watch: Following the School Fund.
+- Changed the product name to EDU-Moneytor: Following the School Fund.
 
 Earlier history: v0.10 had the 2024 snapshot, no NAT and regional literacy context; v0.8 had evidence-gated actions.
 
@@ -424,3 +424,10 @@ Earlier history: v0.10 had the 2024 snapshot, no NAT and regional literacy conte
 - [faeldon/philippines-json-maps (MIT)](https://github.com/faeldon/philippines-json-maps)
 - [NIST: detection of outliers (modified z-score)](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm)
 - [DBM: obligation rate and budget utilization](https://www.dbm.gov.ph/wp-content/uploads/Our%20Budget/Our%20Budget/2016/2016%20People%27s%20Budget%20PART%202%20OLD.pdf#page=77)
+
+### v1.3 (7 Dec 2026)
+
+- Renamed the product to **EDU-Moneytor** (formerly SEF Watch). Internal code names (`pipeline/build_sefwatch.py`, `sefwatch/`) are unchanged.
+- Changed the interface to a **web-app DSS layout**: a left sidebar with views (Dashboard, LGU Ranking, Regions, Follow-up Queue, Method & Sources, Settings), a top bar with global LGU search, and a shared filter bar (region, LGU type, action group).
+- The Dashboard shows KPI cards, an action-group donut, follow-up needs by region (stacked bar) and the interactive map, plus a top-priority table. This supersedes the "single page, no tabs" rule in section 7.
+- The region map menu now mirrors the LGU menu (Overview / Spending / Traceability / Need).

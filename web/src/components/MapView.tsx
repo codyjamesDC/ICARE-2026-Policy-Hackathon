@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Plot from '../Plot'
 import type { GeoJSON, Meta } from '../api'
 import { GROUP_COLORS, num, pct, php } from '../format'
 import { DARK_MAP_STYLE, SCALE } from '../theme'
+import { ensureLiftLayers, glOf, lift, scaleColor, type LiftFeature } from '../mapLift'
 
 type MapData = {
   label: string
@@ -42,6 +43,11 @@ const SCALES: Record<string, { scale: [number, string][]; reverse?: boolean; mid
   gaa_per_learner: { scale: SCALE.cool },
 }
 
+const MAP_CONFIG = { scrollZoom: true }
+const TILT = 40
+const MISSING = '#3a4654'
+const reduceMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 function fmt(layer: string, v: unknown): string {
   if (v === null || v === undefined) return 'not available'
   if (typeof v !== 'number') return String(v)
@@ -75,6 +81,7 @@ function view(features: GeoJSON['features']) {
 }
 
 export default function MapView({ level, geo, data, layer, regionFilter, selectedPsgc, highlightGroup, meta, onRegion, onLgu }: Props) {
+  const [tilt, setTilt] = useState(true)
   const features = useMemo(() => {
     if (!geo) return []
     if (level === 'lgu' && regionFilter) return geo.features.filter((f) => f.id.slice(0, 2) === regionFilter)
@@ -92,6 +99,7 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     const base = { type: 'choroplethmap', geojson: fc, featureidkey: 'id', marker: { line: edge } }
     const traces: Record<string, unknown>[] = []
     const missing = ids.filter((id) => data.values[id] === null || data.values[id] === undefined)
+    const colors: Record<string, string> = {}
 
     if (layer === 'action_group' || layer === 'crowding_alert') {
       const cats = layer === 'action_group' ? meta.action_groups.map((g) => g.group) : ['Crowded schools', 'Not crowded']
@@ -101,6 +109,7 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
         return GROUP_COLORS[c]
       }
       const catOf = (id: string) => (layer === 'action_group' ? String(data.values[id]) : data.values[id] ? 'Crowded schools' : 'Not crowded')
+      for (const id of ids) colors[id] = missing.includes(id) ? MISSING : colorOf(catOf(id))
       for (const c of cats) {
         const loc = ids.filter((id) => !missing.includes(id) && catOf(id) === c)
         if (!loc.length) continue
@@ -110,6 +119,14 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     } else {
       const loc = ids.filter((id) => !missing.includes(id))
       const s = SCALES[layer] ?? { scale: SCALE.warm }
+      const zs = loc.map((id) => data.values[id] as number)
+      let lo = Math.min(...zs), hi = Math.max(...zs)
+      if (s.mid !== undefined) { const r = Math.max(Math.abs(hi - s.mid), Math.abs(s.mid - lo)); lo = s.mid - r; hi = s.mid + r }
+      for (const id of ids) {
+        if (missing.includes(id)) { colors[id] = MISSING; continue }
+        const t = hi > lo ? ((data.values[id] as number) - lo) / (hi - lo) : 0.5
+        colors[id] = scaleColor(s.scale, s.reverse ? 1 - t : t)
+      }
       traces.push({ ...base, name: data.label, locations: loc, z: loc.map((id) => data.values[id] as number), colorscale: s.scale, reversescale: !!s.reverse,
         ...(s.mid !== undefined ? { zmid: s.mid } : {}),
         colorbar: { title: { text: data.unit, side: 'right', font: { color: '#8b98a5' } }, thickness: 10, len: 0.6, x: 0.99, outlinewidth: 0, tickfont: { color: '#8b98a5' } },
@@ -125,29 +142,70 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     }
     const v = view(features)
     return {
+      colors,
       data: traces,
       layout: {
-        map: { style: DARK_MAP_STYLE, center: v.center, zoom: v.zoom },
+        map: { style: DARK_MAP_STYLE, center: v.center, zoom: v.zoom, pitch: tilt ? TILT : 0 },
         margin: { l: 0, r: 0, t: 0, b: 0 },
         legend: { orientation: 'h', y: 0.01, x: 0.01, bgcolor: 'rgba(14,21,29,0.85)', font: { size: 11, color: '#c9d4df' } },
         uirevision: `${level}-${regionFilter ?? 'all'}`,
       },
     }
-  }, [geo, data, features, layer, level, regionFilter, selectedPsgc, highlightGroup, meta])
+  }, [geo, data, features, layer, level, regionFilter, selectedPsgc, highlightGroup, meta, tilt])
+
+  // Lift (hover / selected): the area rises a fixed amount. Latest values live in a ref for the map callbacks.
+  const live = useRef<{ byId: Map<string, LiftFeature>; colors: Record<string, string>; selected: string | null; hovered: string | null }>(
+    { byId: new Map(), colors: {}, selected: null, hovered: null })
+  useEffect(() => {
+    live.current.byId = new Map(features.map((f) => [f.id, f as LiftFeature]))
+    live.current.colors = fig?.colors ?? {}
+    live.current.selected = level === 'lgu' ? selectedPsgc : null
+  }, [features, fig, level, selectedPsgc])
+
+  const onReady = useCallback((el: HTMLDivElement) => {
+    const gl = glOf(el)
+    if (!gl) return
+    ensureLiftLayers(gl)
+    const { byId, colors, selected } = live.current
+    const f = selected ? byId.get(selected) ?? null : null
+    lift(gl, 'sel', f, f ? colors[f.id] ?? MISSING : null, reduceMotion())
+    if (live.current.hovered && !byId.has(live.current.hovered)) lift(gl, 'hover', null, null, true)
+  }, [])
+
+  const mapEl = useRef<HTMLDivElement | null>(null)
+  const onHover = useCallback((p: { location?: string } | null) => {
+    const el = mapEl.current?.querySelector('.map') as HTMLDivElement | null
+    const gl = el ? glOf(el) : undefined
+    if (!gl) return
+    const { byId, colors, selected } = live.current
+    const id = p?.location ? String(p.location) : null
+    const f = id && id !== selected ? byId.get(id) ?? null : null
+    live.current.hovered = f ? f.id : null
+    lift(gl, 'hover', f, f ? colors[f.id] ?? MISSING : null, reduceMotion())
+  }, [])
 
   if (!geo || !fig) return <div className="map-empty">Loading map…</div>
   return (
-    <Plot
-      className="map"
-      ariaLabel={`Map of ${level === 'region' ? 'regions' : 'cities and municipalities'} shaded by ${data?.label}`}
-      data={fig.data}
-      layout={fig.layout}
-      config={{ scrollZoom: true }}
-      onClick={(p) => {
-        if (!p.location) return
-        if (level === 'region') onRegion(String(p.location))
-        else onLgu(String(p.location))
-      }}
-    />
+    <div className="map-wrap" ref={mapEl} onMouseLeave={() => onHover(null)}>
+      <Plot
+        className="map"
+        ariaLabel={`Map of ${level === 'region' ? 'regions' : 'cities and municipalities'} shaded by ${data?.label}`}
+        data={fig.data}
+        layout={fig.layout}
+        config={MAP_CONFIG}
+        flyKey={`${level}-${regionFilter ?? 'all'}-${tilt ? '3d' : '2d'}`}
+        fadeKey={`${level}-${layer}-${highlightGroup ?? ''}`}
+        onReady={onReady}
+        onHover={onHover}
+        onClick={(p) => {
+          if (!p.location) return
+          if (level === 'region') onRegion(String(p.location))
+          else onLgu(String(p.location))
+        }}
+      />
+      <button className="map-toggle" onClick={() => setTilt((t) => !t)} aria-pressed={tilt} title={tilt ? 'Show the map flat' : 'Tilt the map'}>
+        {tilt ? '2D' : '3D'}
+      </button>
+    </div>
   )
 }

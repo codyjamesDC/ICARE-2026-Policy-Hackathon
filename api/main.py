@@ -1,4 +1,4 @@
-"""SEF Watch read-only JSON API (PRD v1.2 §9, ROADMAP Phase 3).
+"""EDU-Moneytor read-only JSON API (PRD v1.2 §9, ROADMAP Phase 3).
 
 Run from the repository root (after building outputs with
 ``.venv/bin/python -m pipeline.build_sefwatch``):
@@ -89,9 +89,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="SEF Watch API",
+    title="EDU-Moneytor API",
     version="1.0",
-    description="Read-only API for SEF Watch: Following the School Fund. "
+    description="Read-only API for EDU-Moneytor (SEF accountability DSS). "
     "Associations and flags do not establish inefficiency or wrongdoing.",
     lifespan=lifespan,
 )
@@ -225,7 +225,7 @@ def meta() -> JSONResponse:
     regions = st.regional_context[["region_code", "region_short", "region_name"]].sort_values("region_code")
     peer = st.lgu_dim.groupby("peer_group", dropna=True).agg(size=("psgc10", "size")).reset_index()
     return JSONResponse(clean({
-        "product": "SEF Watch: Following the School Fund",
+        "product": "EDU-Moneytor: Following the School Fund",
         "defaults": d.as_context(),
         "min_valid_years": st.params["min_valid_years"],
         "need_gap_threshold": st.params["need_gap_threshold"],
