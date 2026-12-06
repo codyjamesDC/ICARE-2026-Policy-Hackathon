@@ -1,0 +1,30 @@
+sef_province,sef_lgu_name,sef_lgu_type,action,psgc10,official_name,reason,reviewed_by
+Bulacan,Baliuag,Municipality,map,0301403000,City of Baliwag,Old spelling; same LGU (municipality years),approved by team (provisional) 2026-12-06
+Bulacan,Baliuag,City,map,0301403000,City of Baliwag,Old spelling; same LGU after cityhood (never in same year as the Municipality row),approved by team (provisional) 2026-12-06
+Bulacan,Bulakan,Municipality,map,0301405000,Bulacan,Spelling variant of the municipality of Bulacan (2022 file only),approved by team (provisional) 2026-12-06
+Cebu,Cordoba,Municipality,map,0702220000,Cordova,Spelling,approved by team (provisional) 2026-12-06
+Davao Del Norte,Samal City,City,map,1102317000,Island Garden City of Samal,Short form of official name,approved by team (provisional) 2026-12-06
+Davao Del Norte,San Isidro,Municipality,map,1102324000,Sawata,Renamed Sawata; SAE code 112324 confirms same LGU,approved by team (provisional) 2026-12-06
+Davao Del Sur,Don Marcelino,Municipality,map,1108601000,Don Marcelino,Moved to Davao Occidental (created 2013); 2010 file lists old province,approved by team (provisional) 2026-12-06
+Davao Del Sur,Jose Abad Santos,Municipality,map,1108602000,Jose Abad Santos,Moved to Davao Occidental (created 2013); 2010 file lists old province,approved by team (provisional) 2026-12-06
+Davao Del Sur,Malita,Municipality,map,1108603000,Malita,Moved to Davao Occidental (created 2013); 2010 file lists old province,approved by team (provisional) 2026-12-06
+Davao Del Sur,Santa Maria,Municipality,map,1108604000,Santa Maria,Moved to Davao Occidental (created 2013); 2010 file lists old province,approved by team (provisional) 2026-12-06
+Davao Del Sur,Sarangani,Municipality,map,1108605000,Sarangani,Moved to Davao Occidental (created 2013); 2010 file lists old province,approved by team (provisional) 2026-12-06
+Sarangani,Cotabato City,City,map,1908703000,City of Cotabato,Province mislabelled in the 2010 SEF file (other years list Maguindanao),approved by team (provisional) 2026-12-06
+Maguindanao,Datu Montawal,Municipality,map,1908815000,Pagagawan,Pagagawan renamed Datu Montawal by MMA Act No. 152; PSGC still lists old name; SAE code 153822 confirms,approved by team (provisional) 2026-12-06
+Maguindanao Del Sur,Datu Montawal,Municipality,map,1908815000,Pagagawan,Pagagawan renamed Datu Montawal by MMA Act No. 152; PSGC still lists old name; SAE code 153822 confirms,approved by team (provisional) 2026-12-06
+Maguindanao,Maguindanao,Province,exclude,,,Province dissolved in 2022 (split into del Norte and del Sur); no single current PSGC code,approved by team (provisional) 2026-12-06
+Maguindanao,Maguindanao Del Sur,Province,map,1908800000,Maguindanao del Sur,2022 file files the new province under the old province name,approved by team (provisional) 2026-12-06
+Maguindanao,Shariff Saydona Mustahpa,Municipality,map,1908821000,Shariff Saydona Mustapha,Spelling,approved by team (provisional) 2026-12-06
+Masbate,Pio V. Corpuz,Municipality,map,0504116000,Pio V. Corpus,Spelling,approved by team (provisional) 2026-12-06
+Masbate,Pio V. Corpuz (Limbuhan),Municipality,map,0504116000,Pio V. Corpus,Spelling plus old name in brackets (2020 file only),approved by team (provisional) 2026-12-06
+Misamis Occidental,Don Victoriano Chiongbian,Municipality,map,1004217000,Don Victoriano,Long form of official name,approved by team (provisional) 2026-12-06
+Misamis Occidental,Don Victoriano Chiongbian (Don Mariano Marcos),Municipality,map,1004217000,Don Victoriano,Long form plus old name in brackets (2020 file only),approved by team (provisional) 2026-12-06
+Misamis Occidental,Ozamis City,City,map,1004210000,City of Ozamiz,Spelling,approved by team (provisional) 2026-12-06
+North Cotabato,Pigcawayan,Municipality,map,1204711000,Pigkawayan,Spelling (2022 file only),approved by team (provisional) 2026-12-06
+Northern Samar,Lavesares,Municipality,map,0804811000,Lavezares,Spelling,approved by team (provisional) 2026-12-06
+Palawan,Rizal,Municipality,map,1705323000,Dr. Jose P. Rizal,Short form of official name (old name Marcos),approved by team (provisional) 2026-12-06
+Palawan,Rizal (Marcos),Municipality,map,1705323000,Dr. Jose P. Rizal,Short form plus old name in brackets (2020 file only),approved by team (provisional) 2026-12-06
+Rizal,Pililia,Municipality,map,0405810000,Pililla,Spelling,approved by team (provisional) 2026-12-06
+Zamboanga Del Sur,Vincenzo Sagun,Municipality,map,0907341000,Vincenzo A. Sagun,Missing middle initial,approved by team (provisional) 2026-12-06
+Zamboanga Sibugay,Roseller T. Lim,Municipality,map,0908312000,Roseller Lim,Extra middle initial,approved by team (provisional) 2026-12-06
