@@ -911,6 +911,17 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Regional summary rows: {scoring['regional_summary_count']}")
     print(f"Province gov summary rows: {scoring['province_gov_summary_count']}")
 
+    # Map geometry for the interactive map (needs data/External/boundaries/).
+    from pipeline.build_geometry import build_geometry
+
+    out_dir = args.output_dir or ((args.root_dir or REPO_ROOT) / "outputs")
+    try:
+        geo = build_geometry(Path(out_dir))
+        print(f"Map shapes: {geo.get('with_shape')} of {geo.get('city_municipality_lgus')} cities/municipalities; "
+              f"{geo['region_shapes']} regions")
+    except FileNotFoundError as exc:
+        print(f"Map geometry skipped: {exc}")
+
 
 if __name__ == "__main__":
     main()

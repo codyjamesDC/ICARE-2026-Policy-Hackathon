@@ -134,30 +134,39 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 4: Core screens (Must)
 
-- [ ] Place search by name or PSGC, with region, province, LGU type, income class and **action group** filters. It reaches every LGU, including province governments.
-- [ ] **Typology summary cards**, one per action group, showing the count and the collection–spending gap held. Clicking a card filters the table.
-- [ ] Ranked triage table:
+- [x] **Map data:** `pipeline/fetch_boundaries.py` downloads faeldon/philippines-json-maps (PSGC 3Q 2026, MIT) into `data/External/boundaries/`. `pipeline/build_geometry.py` (also run at the end of `pipeline.build_sefwatch`) writes simplified PSGC-keyed `outputs/geo_regions.json` (18 regions) and `outputs/geo_lgu.json`. All 1,634 cities and municipalities have a shape. Served by `/api/geo/{region|lgu}`.
+- [x] **Interactive Philippine map** (Plotly `choroplethmap`, blank background, no internet tiles needed):
+  - region layer and city/municipality layer, with selectable indicators (risk, action group, pooled ratio, % low years, untraceable share, gap, Need gap, crowding alert; regional: median risk, % chronic, literacy, poverty, learners per school, GAA per learner…);
+  - grey = not available; legend names the indicator, unit and period;
+  - click a region to open its regional profile and zoom to its LGUs; click a city/municipality to open its profile;
+  - province governments are not shaded and are reached through search and the table.
+- [x] Place search by name, province or PSGC, with region, LGU type, income class and **action group** filters. It reaches every LGU, including province governments.
+- [x] **Typology summary cards**, one per action group, showing the count and the collection–spending gap held. Clicking a card filters the table.
+- [x] Ranked triage table:
   - columns: rank, LGU, province, region, type, income class, **action group**, secondary tags, risk, S/T/N/V, pooled ratio, low years, chronic, gap PHP, untraceable share, **Need gap**, robust flag, coverage;
-  - filters as above;
-  - CSV export.
-- [ ] Sortable regional summary table for all 18 regions; selecting a region filters the LGU table.
-- [ ] Place profile:
-  - a header showing the action group and tags;
-  - **collections vs spending FY 2009–2025** with the shaded gap, the threshold line and low years marked;
-  - the component breakdown (S/T/N/V with weights and contributions);
-  - the Need gap panel (need inputs, SEF per learner vs peer median, gap, crowding alert, regional literacy labeled as regional context).
-- [ ] Weight sliders with reset, plus T and K settings. Changes recompute through the API and update the table, typology counts, profile and context strip together.
-- [ ] Source, unit, level and period on every chart; the disclaimer beside every flag and group; the context strip.
+  - filters as above; sortable; paged;
+  - CSV export (with a header line carrying the disclaimer, setting, data and rule versions).
+- [x] Sortable regional summary table for all 18 regions; selecting a region filters the LGU table and zooms the map. A regional profile panel shows aggregates, group counts, regional Need gap, literacy, top LGUs and the region's province governments.
+- [x] Place profile:
+  - a header showing the action group, recommended action and tags;
+  - **collections vs spending FY 2009–2025** with the shaded gap, the threshold line, low years and zero-spending (verify) years marked, and the scoring window highlighted;
+  - the component breakdown (S/T/N/V contributions with percentile × weight);
+  - the Need gap panel (need inputs, SEF per learner vs peer median, gap, crowding alert, regional literacy labeled as regional context);
+  - also the spending composition bar and the peer comparison scatter (Phase 5 items, done early), plus the fired follow-up prompts.
+- [x] Weight sliders with reset, plus T, K and need-weight settings. Changes recompute through the API and update the map, table, typology counts, profile and context strip together.
+- [x] Source, unit, level and period on every chart and map legend; the disclaimer beside every flag and group; the context strip.
+- Checked in headless Chromium: map renders, region and LGU clicks open profiles, sliders recompute, reset works, search and filters work, no console errors. `npm run lint` and `npm run build` are clean; `pytest` 61 passed.
 
-**Exit check:** a user can start the server, search or filter for any region or LGU, see why it is flagged and which action group it falls in.
+**Exit check:** a user can start the server, click any region or city/municipality on the map (or search for any LGU), see why it is flagged and which action group it falls in.
 
 ## Phase 5: Should items
 
-- [ ] Regional context charts (literacy, poverty, learners per school and GAA per learner with the NIR rule), sourced from the same regional summary as the table.
-- [ ] Sensitivity panel: Spearman rank stability for the five alternative settings, with robust flags in the table.
-- [ ] Action queue (PRD §7.5) with rule version, inputs and suppression reasons.
-- [ ] Province-government view in the triage table (its own peer group; filter by LGU type).
-- [ ] Profile additions: the spending composition bar and the peer comparison (pooled ratio and untraceable share against the peer median).
+- [x] Regional context charts: a **"Compare regions"** card ranks all 18 regions by a chosen indicator (median risk, % chronic, share spent, untraceable share, gap, regional need gap, functional literacy 2024, poverty 2023, learners per school, GAA per learner with the NIR note). It uses the same `/api/regions` summary as the map and tables, and clicking a bar opens the region.
+- [x] Sensitivity panel: Spearman rank stability for the five alternative settings (bar per setting) and the robust-flag count, in the settings drawer; robust flags appear as a column/tag in the table.
+- [x] Action queue (PRD §7.5): a **"Follow-up queue"** card with one chip per rule (counts scoped to the selected region/group), the rule's follow-up text and plain-language "who" line, and the LGU list (exact rule condition and suppression notes on hover). Clicking an LGU opens its profile. `/api/actions` counts now follow the region/group filter.
+- [x] Province-government view: the LGU-type filter lists all 82 province governments (own peer group); regional panels list them separately.
+- [x] Profile additions: spending composition bar and peer comparison scatter (under "More detail").
+- [x] **Redesign for readability (user request, 7 Dec 2026):** dark theme across page, map and charts; settings moved to a slide-out drawer; a plain-language overview card (flagged LGUs, gap held, robust flags, action groups with one-line meanings); the table shows 8 key columns with a "More columns" toggle; the profile opens as a side drawer leading with the action group and three plain-language facts (spending, traceability, need), with detail behind "More detail"; grouped map-layer menu; "How to read this" explainer; responsive down to phone width.
 
 ## Phase 6: Could items
 

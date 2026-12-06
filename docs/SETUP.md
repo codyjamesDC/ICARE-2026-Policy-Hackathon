@@ -37,6 +37,12 @@ npm run lint
 For frontend development, run `npm run dev` from `web/` and open the local URL
 Vite prints. The built frontend is in `web/dist/`.
 
+## Map boundaries (once)
+
+```bash
+.venv/bin/python -m pipeline.fetch_boundaries   # faeldon/philippines-json-maps, PSGC 3Q 2026, MIT
+```
+
 ## Build the data and run the API
 
 ```bash
@@ -52,6 +58,16 @@ Main endpoints: `/api/meta`, `/api/risk`, `/api/typology`, `/api/map/{lgu|region
 (weights), `t` (threshold T), `k` (low years K), `start`, `end` (window) and
 `poverty_weight`. If `web/dist/` exists, the same server also serves the built
 frontend at `/`.
+
+## Run the full dashboard (one server)
+
+```bash
+cd web && npm ci && npm run build && cd ..          # writes web/dist
+.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/. For frontend development instead, keep the API
+running and use `cd web && npm run dev`; Vite proxies `/api` to port 8000.
 
 ## Method contract
 

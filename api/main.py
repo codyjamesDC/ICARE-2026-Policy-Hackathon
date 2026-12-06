@@ -489,13 +489,14 @@ def actions(
 ) -> JSONResponse:
     result = engine.compute(setting)
     p = result.prompts
-    counts = {str(k): int(v) for k, v in p["rule"].value_counts().items()}
-    if rule:
-        p = p[p["rule"] == rule]
     if group:
         p = p[p["action_group"] == group]
     if region:
         p = p[p["region_code"].astype(str) == str(region).zfill(2)]
+    # Counts reflect the region/group scope, so chips match what the list can show.
+    counts = {str(k): int(v) for k, v in p["rule"].value_counts().items()}
+    if rule:
+        p = p[p["rule"] == rule]
     return JSONResponse(clean({
         "context": context(setting, "lgu", result),
         "rule_counts": counts,
@@ -517,6 +518,20 @@ def coverage() -> JSONResponse:
         "coverage": st.coverage,
         "exception_count": n_exc,
     }))
+
+
+@app.get("/api/geo/{level}")
+def geo(level: str) -> FileResponse:
+    """Simplified PSGC-keyed GeoJSON for the map (built by pipeline.build_geometry)."""
+    name = {"lgu": "geo_lgu.json", "region": "geo_regions.json"}.get(level)
+    if name is None:
+        raise HTTPException(404, "level must be 'lgu' or 'region'")
+    path = engine.OUTPUT_DIR / name
+    if not path.exists():
+        raise HTTPException(503, "Map geometry not built. Run: .venv/bin/python -m pipeline.fetch_boundaries "
+                                 "&& .venv/bin/python -m pipeline.build_geometry")
+    return FileResponse(path, media_type="application/geo+json",
+                        headers={"Cache-Control": "public, max-age=3600"})
 
 
 # ------------------------------------------------------------------ built frontend (Phase 4)
