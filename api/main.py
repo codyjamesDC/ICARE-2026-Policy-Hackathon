@@ -519,6 +519,20 @@ def coverage() -> JSONResponse:
     }))
 
 
+@app.get("/api/geo/{level}")
+def geo(level: str) -> FileResponse:
+    """Simplified PSGC-keyed GeoJSON for the map (built by pipeline.build_geometry)."""
+    name = {"lgu": "geo_lgu.json", "region": "geo_regions.json"}.get(level)
+    if name is None:
+        raise HTTPException(404, "level must be 'lgu' or 'region'")
+    path = engine.OUTPUT_DIR / name
+    if not path.exists():
+        raise HTTPException(503, "Map geometry not built. Run: .venv/bin/python -m pipeline.fetch_boundaries "
+                                 "&& .venv/bin/python -m pipeline.build_geometry")
+    return FileResponse(path, media_type="application/geo+json",
+                        headers={"Cache-Control": "public, max-age=3600"})
+
+
 # ------------------------------------------------------------------ built frontend (Phase 4)
 if DIST.exists() and (DIST / "index.html").exists():
     @app.get("/{path:path}", include_in_schema=False)

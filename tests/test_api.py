@@ -143,3 +143,14 @@ def test_wording_rules_in_api_text(client):
     blob = " ".join(map(str, texts)).lower()
     for word in FORBIDDEN:
         assert word not in blob, word
+
+
+@pytest.mark.skipif(not (OUTPUTS / "geo_lgu.json").exists(), reason="map geometry not built")
+def test_geo_endpoints_cover_every_city_and_municipality(client):
+    lgu = client.get("/api/geo/lgu").json()
+    reg = client.get("/api/geo/region").json()
+    assert len(reg["features"]) == 18
+    ids = {f["id"] for f in lgu["features"]}
+    values = client.get("/api/map/lgu", params={"layer": "risk"}).json()["values"]
+    assert set(values) <= ids  # every shaded LGU has a shape
+    assert client.get("/api/geo/nope").status_code == 404
