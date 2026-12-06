@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EDU-Moneytor Screen Recording Guide</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+  :root { --green:#00BF63; --blue:#004AAD; --ink:#0f1b2d; --muted:#5b6880; --line:#d8e0ec; --soft:#f3f6fb; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; }
+  h2 { font-size: 13pt; margin: 6mm 0 2.5mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--green); }
+  h3 { font-size: 10.5pt; margin: 3mm 0 1mm; }
+  p { margin: 0 0 2mm; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 8.8pt; background: #eef2f8; padding: .2mm 1.2mm; border-radius: 1mm; }
+  .cover { display: flex; align-items: center; gap: 6mm; padding: 6mm; border-radius: 4mm; background: linear-gradient(135deg, #0a1426, #0e2142); color: #fff; margin-bottom: 5mm; }
+  .cover img { width: 24mm; height: 24mm; background: #fff; border-radius: 4mm; padding: 2mm; }
+  .cover p { color: #c8d3e6; margin: 0; }
+  .cover .w1 { color: #5b93ff; } .cover .w2 { color: #22d47e; }
+  .callout { border-left: 4px solid var(--green); background: #effaf4; padding: 3mm 4mm; border-radius: 0 2.5mm 2.5mm 0; margin: 3mm 0; }
+  .callout.warn { border-color: #e0483e; background: #fdf0ef; }
+  .callout.blue { border-color: var(--blue); background: #eef3fb; }
+  tr { break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.2pt; }
+  th { text-align: left; background: var(--ink); color: #fff; padding: 2mm 2.5mm; font-weight: 600; }
+  td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfd; }
+  ul, ol { margin: 0 0 2mm; padding-left: 5.5mm; } li { margin: .7mm 0; }
+  .box { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1.4px solid var(--ink); border-radius: .8mm; vertical-align: -0.5mm; margin-right: 1.5mm; }
+  .check li { list-style: none; margin-left: -5mm; }
+  .clip { border: 1px solid var(--line); border-radius: 3mm; margin: 0 0 3.5mm; break-inside: avoid; overflow: hidden; }
+  .clip-head { display: flex; gap: 3mm; align-items: baseline; padding: 2.2mm 4mm; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .id { font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: #fff; background: var(--blue); padding: .5mm 2mm; border-radius: 1.2mm; font-size: 9pt; }
+  .clip-head b { font-size: 10.8pt; flex: 1; }
+  .clip-head .id { color: #fff; }
+  .clip-head .opt { color: #3a2400; }
+  .clip-head span { color: var(--muted); font-size: 8.8pt; white-space: nowrap; }
+  .clip-body { padding: 2.5mm 4mm 2mm; }
+  .file { font-family: ui-monospace, Menlo, monospace; font-size: 8.4pt; color: var(--muted); }
+  .shows { font-size: 8.8pt; color: #0b6b3f; margin-top: 1mm; }
+  .opt { background: #f2a541; color: #3a2400; font-size: 7.6pt; font-weight: 700; padding: .4mm 1.6mm; border-radius: 1mm; text-transform: uppercase; }
+  .ui { font-weight: 600; background: #0f1b2d; color: #fff; padding: .1mm 1.4mm; border-radius: 1mm; font-size: 8.8pt; white-space: nowrap; }
+  .pb { break-before: page; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <img src="../../../web/public/logo.png" alt="">
+  <div>
+    <h1><span class="w1">EDU</span>-<span class="w2">Moneytor</span> · Screen Recording Guide</h1>
+    <p>What to record, in what order, and exactly what to click. Clip IDs C01–C16 match the Video Editor Brief.</p>
+  </div>
+</div>
+
+<div class="callout blue"><b>How this works:</b> record 16 short clips (10–40 s each), one file per clip. The editor cuts them to the voiceover, so you do <b>not</b> need to talk while recording or get the timing perfect. Move slowly, pause 2 seconds before and after every click, and redo a clip rather than fixing mistakes mid-take.</div>
+
+<h2>1. Set up once (about 10 minutes)</h2>
+<div class="two">
+<div>
+<h3>Start the app</h3>
+<ol>
+  <li>From the repository root: <code>.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000</code></li>
+  <li>If you changed any code, rebuild first: <code>cd web &amp;&amp; npm run build</code></li>
+  <li>Open <code>http://127.0.0.1:8000</code> in Chrome or Edge.</li>
+  <li>Open <span class="ui">Settings</span> → <span class="ui">Reset to defaults</span>, so every number matches the brief (weights 30/30/30/10, FY 2019–25).</li>
+</ol>
+<h3>Browser</h3>
+<ul>
+  <li>Use a <b>fresh profile or Incognito window</b>: no bookmarks bar, no extensions, no other tabs.</li>
+  <li>Full screen with <b>F11</b> (hides the address bar). Window must be exactly <b>1920×1080</b>.</li>
+  <li>Browser zoom <b>100%</b> (Ctrl+0). If text looks small on a laptop, use 110% for every clip, never mix.</li>
+  <li>Hardware acceleration ON (the map needs it).</li>
+</ul>
+</div>
+<div>
+<h3>Recorder (OBS Studio recommended, free)</h3>
+<ul>
+  <li>Resolution <b>1920×1080</b>, <b>60 fps</b> (30 fps is OK; use the same for all clips).</li>
+  <li>Format MP4 (or MKV → remux to MP4), bitrate 12–20 Mbps.</li>
+  <li><b>Audio off</b> (no mic, no system sound).</li>
+  <li>Cursor: visible, with a highlight ring if your recorder supports it (OBS plugin, or a “cursor highlight” app). Use a large cursor size.</li>
+</ul>
+<h3>Computer</h3>
+<ul>
+  <li>Turn on <b>Do Not Disturb</b>; close chat apps, email and notifications.</li>
+  <li>Plug in the charger (avoids map lag on battery saver).</li>
+  <li>Turn <b>off</b> “reduce motion” in the OS (otherwise the app disables its animations).</li>
+</ul>
+</div>
+</div>
+
+<div class="callout warn"><b>Before every clip:</b> press <b>F5</b> to reload (resets the map, filters and drawers), wait until the map is fully drawn, then start recording. Exception: clips marked “continue from…”.</div>
+
+<h2>2. Shot list at a glance</h2>
+<table>
+  <tr><th style="width:8%">Clip</th><th style="width:40%">What</th><th style="width:12%">Length</th><th>Used in scene</th></tr>
+  <tr><td>C01</td><td>Dashboard first load, numbers count up</td><td>8–10 s</td><td>S1 Hook</td></tr>
+  <tr><td>C02</td><td>Hover the five KPI cards</td><td>25–30 s</td><td>S2, S4 Headline numbers</td></tr>
+  <tr><td>C03</td><td>Map hover lift + 2D/3D toggle</td><td>15–20 s</td><td>S5 Map</td></tr>
+  <tr><td>C04</td><td>Switch map questions</td><td>20–25 s</td><td>S5 Map</td></tr>
+  <tr><td>C05</td><td>Click Region XII, fly in, Reset</td><td>15–20 s</td><td>S5 Map</td></tr>
+  <tr><td>C06</td><td>Click “Priority review”, What to do cards</td><td>20 s</td><td>S6 Action groups</td></tr>
+  <tr><td>C07</td><td>Top-risk table + region bar chart</td><td>15–20 s</td><td>S6 Action groups</td></tr>
+  <tr><td>C08</td><td>Search “Malapatan”, profile opens</td><td>10–12 s</td><td>S7 Case study</td></tr>
+  <tr><td>C09</td><td>Scroll Malapatan profile slowly</td><td>35–45 s</td><td>S7 Case study</td></tr>
+  <tr><td>C10 <span class="opt">opt</span></td><td>Click an LGU on the map → its profile</td><td>15 s</td><td>S7 (B-roll)</td></tr>
+  <tr><td>C11</td><td>LGU Ranking: filter, sort, Export CSV</td><td>20–25 s</td><td>S8 Action</td></tr>
+  <tr><td>C12</td><td>Follow-up Queue: rule chips</td><td>15–20 s</td><td>S8 Action</td></tr>
+  <tr><td>C13 <span class="opt">opt</span></td><td>Regions: compare + regional profile</td><td>15–20 s</td><td>S9 (B-roll)</td></tr>
+  <tr><td>C14</td><td>Settings: move a slider, sensitivity, Reset</td><td>25–30 s</td><td>S9 Trust</td></tr>
+  <tr><td>C15</td><td>Method &amp; Sources page</td><td>15 s</td><td>S9 Trust</td></tr>
+  <tr><td>C16</td><td>Slow scroll of the whole dashboard (no clicks)</td><td>30 s</td><td>S3, S10 backgrounds</td></tr>
+</table>
+<p class="small">Total raw footage is about 6 minutes; the editor keeps about 4:30 of it. Record the MUST clips first (all except C10 and C13).</p>
+
+<h2>3. Clip-by-clip instructions</h2>
+
+<div class="clip"><div class="clip-head"><span class="id">C01</span><b>Dashboard first load</b><span>8–10 s</span></div><div class="clip-body">
+<ol><li>Have the app open on <span class="ui">Dashboard</span>. Start recording.</li>
+<li>Press <b>F5</b>. Let the page load: skeleton shimmer → numbers count up → map zooms in gently.</li>
+<li>Don't move the mouse. Stop 3 s after the map settles.</li></ol>
+<div class="shows">Shows: the app is real and polished; headline numbers appear.</div>
+<div class="file">Save as C01_dashboard_load.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C02</span><b>KPI cards with “How it's calculated”</b><span>25–30 s</span></div><div class="clip-body">
+<ol><li>Mouse resting in empty space. Start recording, wait 2 s.</li>
+<li>Hover <span class="ui">LGUs flagged</span> (844). Hold 4 s so the pop-up is readable (286 underspend · 155 underfunded · 403 reporting only).</li>
+<li>Move to <span class="ui">Collected but not spent</span> (₱51.1B), hold 4 s.</li>
+<li>Then <span class="ui">Spending untraceable</span> (403), <span class="ui">Share of SEF spent</span> (77%), <span class="ui">Robust flags</span> (61): about 3 s each.</li>
+<li>Move the mouse away; stop after 2 s.</li></ol>
+<div class="shows">Shows: transparency; every number explains itself.</div>
+<div class="file">Save as C02_kpi_hover.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C03</span><b>Map hover lift + 3D</b><span>15–20 s</span></div><div class="clip-body">
+<ol><li>Map at <span class="ui">Regions</span> level (default). Start recording.</li>
+<li>Slowly glide the cursor across 4–5 regions (Luzon → Visayas → Mindanao). Each one rises as you pass; pause 1 s on each.</li>
+<li>Click the <span class="ui">2D</span> button (bottom corner of map): map flattens smoothly. Wait 2 s. Click <span class="ui">3D</span>: it tilts back.</li>
+<li>Move the cursor off the map; stop.</li></ol>
+<div class="shows">Shows: smooth, modern, easy-to-explore map.</div>
+<div class="file">Save as C03_map_hover_3d.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C04</span><b>Map questions</b><span>20–25 s</span></div><div class="clip-body">
+<ol><li>Click <span class="ui">Cities &amp; municipalities</span> above the map. Wait for the colours to settle.</li>
+<li>Open the map menu (dropdown beside it) and choose, one at a time, pausing 4 s after each:
+  <ol type="a"><li>“What follow-up does each LGU need?”</li><li>“How much of the school fund gets spent?”</li><li>“How much spending can't be traced to schools?”</li><li>“Where is need high but school funding low?”</li></ol></li>
+<li>Hover over Mindanao for 2 s at the last one (the need gap is concentrated there).</li></ol>
+<div class="shows">Shows: the three gaps as plain questions; the cross-fade between layers.</div>
+<div class="file">Save as C04_map_questions.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C05</span><b>Fly in to Region XII</b><span>15–20 s</span></div><div class="clip-body">
+<ol><li>Reload. Map at <span class="ui">Regions</span>. Start recording, wait 2 s.</li>
+<li>Click <b>Region XII (SOCCSKSARGEN)</b> on the map (southern Mindanao). Let the camera fly in fully (about 1.5 s); the side panel shows the region.</li>
+<li>Hover across 3–4 municipalities (they lift). Hover over <b>Malapatan</b> (southern coast, Sarangani) last and hold 2 s.</li>
+<li>Click <span class="ui">✕ Reset map</span>: camera flies back out. Stop after it settles.</li></ol>
+<div class="shows">Shows: drill-down from region to LGU. Malapatan sets up the case study.</div>
+<div class="file">Save as C05_region_flyin.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C06</span><b>Action groups and “What to do”</b><span>20 s</span></div><div class="clip-body">
+<ol><li>Scroll so the <b>map</b> and the <b>Action groups</b> donut + <b>What to do</b> cards are all on screen. Start recording.</li>
+<li>Hover the donut slices slowly (2 s each).</li>
+<li>Click the <b>Priority review</b> card in “What to do”: the map highlights those LGUs. Hold 4 s.</li>
+<li>Then click <b>Technical assistance</b>, <b>National support</b>, <b>Reporting fix</b> (3 s each).</li>
+<li>Click <span class="ui">Clear</span>. Stop.</li></ol>
+<div class="shows">Shows: every LGU gets one action; the map responds.</div>
+<div class="file">Save as C06_action_groups.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C07</span><b>Who to act on first</b><span>15–20 s</span></div><div class="clip-body">
+<ol><li>Scroll down slowly to section 3 <b>“Who to act on first”</b>. Start recording above it.</li>
+<li>Pause on the top-risk table (3 s), hover the first two rows.</li>
+<li>Move to the bar chart <b>“Which regions need the most follow-up?”</b>; hover 2–3 bars. Hold on the one-line takeaway under the title for 3 s.</li></ol>
+<div class="file">Save as C07_top_table_regions.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C08</span><b>Search “Malapatan”</b><span>10–12 s</span></div><div class="clip-body">
+<ol><li>Reload. Start recording.</li>
+<li>Click the search box at the top (“Search city, municipality, province or PSGC…”).</li>
+<li>Type <b>Malapatan</b> at a natural speed (not pasted). Wait 1 s for the dropdown.</li>
+<li>Click <b>Malapatan, Sarangani</b>. The profile drawer slides in. Hold 3 s on the verdict at the top.</li></ol>
+<div class="shows">Verdict line should read: Priority review · risk 0.91 of 1 · 1st highest of 696 1st-class municipalities.</div>
+<div class="file">Save as C08_search_malapatan.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C09</span><b>Malapatan profile walk-through</b><span>35–45 s</span> </div><div class="clip-body">
+<p><i>Continue from C08 (don't reload).</i></p>
+<ol><li>Start recording on the top of the profile. Hold 3 s on the three plain facts.</li>
+<li>Scroll to <b>“Money collected vs spent each year”</b>. Hover a red dot (a low year) to show its tooltip; hold 3 s.</li>
+<li>Scroll to the score bars (Low spending / Can't be traced / Need vs funding / Year-to-year swings). Hold 4 s.</li>
+<li>Open <b>Need gap inputs</b>: show poverty 35.9%, ₱40 per learner vs peer median ₱260. Hold 4 s.</li>
+<li>Scroll to <b>Compared with similar LGUs</b> (3 s) and <b>Follow-up rules that fired</b> (3 s).</li></ol>
+<div class="shows">Shows: the reason behind every flag, in plain language.</div>
+<div class="file">Save as C09_malapatan_profile.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C10</span><b>Click an LGU on the map</b> <span class="opt">optional</span><span>15 s</span></div><div class="clip-body">
+<ol><li>Reload. Pick <b>Region IX</b> in the <span class="ui">All regions</span> filter (map flies in).</li>
+<li>Click any red (Priority review) municipality; its profile opens. Scroll once, then close the drawer.</li></ol>
+<div class="file">Save as C10_map_click_profile.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C11</span><b>LGU Ranking and Export CSV</b><span>20–25 s</span></div><div class="clip-body">
+<ol><li>Reload. Click <span class="ui">LGU Ranking</span> in the sidebar. Start recording.</li>
+<li>Choose <b>Priority review</b> in the <span class="ui">All action groups</span> filter. Hold 3 s.</li>
+<li>Type <b>Sarangani</b> in “Filter by name, province or PSGC”. Hold 2 s, then clear it.</li>
+<li>Click a column header to sort (e.g. Risk). Hold 2 s.</li>
+<li>Click <span class="ui">Export CSV</span>. Let the download appear (1–2 s). Stop.</li></ol>
+<div class="shows">Shows: the list a field office can actually use.</div>
+<div class="file">Save as C11_ranking_export.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C12</span><b>Follow-up Queue</b><span>15–20 s</span></div><div class="clip-body">
+<ol><li>Reload. Click <span class="ui">Follow-up Queue</span> (badge shows 65). Start recording.</li>
+<li>Hold 3 s on the first tab (Priority review list) and its suggested action text.</li>
+<li>Click 2–3 other rule chips (3 s each), then return to the first.</li></ol>
+<div class="file">Save as C12_followup_queue.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C13</span><b>Regions view</b> <span class="opt">optional</span><span>15–20 s</span></div><div class="clip-body">
+<ol><li>Click <span class="ui">Regions</span> in the sidebar. Scroll the <b>Compare regions</b> table slowly.</li>
+<li>Open one region (e.g. BARMM or Region IX) to show its regional profile (poverty, literacy, DepEd GAA per learner). Hold 4 s.</li></ol>
+<div class="file">Save as C13_regions.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C14</span><b>Settings: change the method live</b><span>25–30 s</span></div><div class="clip-body">
+<ol><li>Reload on <span class="ui">Dashboard</span>. Start recording.</li>
+<li>Click <span class="ui">Settings</span> (sidebar, bottom). The drawer opens.</li>
+<li>Hover <b>How much each gap counts</b>, then <b>slowly drag</b> the Spending slider up (e.g. 0.30 → 0.50). Wait for the numbers behind the drawer to update (about 1 s).</li>
+<li>Scroll to the sensitivity box: hold 4 s on the rank-agreement values and “61 LGUs stay in the top 10% under every setting”.</li>
+<li>Click <span class="ui">Reset to defaults</span>, then close the drawer. Stop.</li></ol>
+<div class="shows">Shows: no black box; weights and rules are open and adjustable.</div>
+<div class="file">Save as C14_settings_sensitivity.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C15</span><b>Method &amp; Sources</b><span>15 s</span></div><div class="clip-body">
+<ol><li>Click <span class="ui">Method &amp; Sources</span>. Start recording at the top.</li>
+<li>Scroll slowly through <b>The three gaps</b>, <b>Scoring</b>, <b>Sources</b>, pausing 3 s at each heading.</li></ol>
+<div class="file">Save as C15_method_sources.mp4</div></div></div>
+
+<div class="clip"><div class="clip-head"><span class="id">C16</span><b>Background B-roll</b><span>30 s</span></div><div class="clip-body">
+<ol><li>Reload the Dashboard. Move the mouse off-screen (or to the far edge).</li>
+<li>Scroll very slowly from top to bottom with the mouse wheel or arrow keys, steady speed, no clicks.</li></ol>
+<div class="shows">Used darkened behind text graphics; smooth and steady matters more than content.</div>
+<div class="file">Save as C16_dashboard_broll.mp4</div></div></div>
+
+<h2>4. Before you hand over</h2>
+<ul class="check">
+  <li><span class="box"></span>All MUST clips recorded: C01–C09, C11, C12, C14, C15, C16.</li>
+  <li><span class="box"></span>Every clip is 1920×1080, same frame rate, no browser address bar, no notifications.</li>
+  <li><span class="box"></span>Numbers on screen match the defaults: 844 flagged · ₱51.1B · 403 untraceable · 77% · 61 robust · Malapatan risk 0.91.<br><span class="small">If anything differs, open Settings → Reset to defaults and record again.</span></li>
+  <li><span class="box"></span>No personal tabs, file paths, emails or desktop visible anywhere.</li>
+  <li><span class="box"></span>Files named <code>C01_…mp4</code> … <code>C16_…mp4</code> in one folder <code>recordings/</code>.</li>
+  <li><span class="box"></span>Voiceover recorded separately (script in the Video Editor Brief), one file per scene <code>S01.wav</code> … <code>S11.wav</code>, quiet room, phone or headset mic 15 cm from mouth.</li>
+  <li><span class="box"></span>Send: <code>recordings/</code>, <code>voiceover/</code>, <code>web/public/logo.png</code>, the Video Editor Brief PDF, team names and the GitHub link.</li>
+</ul>
+
+<h2>5. Common problems</h2>
+<table>
+  <tr><th style="width:38%">Problem</th><th>Fix</th></tr>
+  <tr><td>Map is blank or grey</td><td>Enable hardware acceleration in the browser; reload. Check the server is still running.</td></tr>
+  <tr><td>No animations (map doesn't fly, numbers don't count)</td><td>OS “reduce motion” is on. Turn it off and reload.</td></tr>
+  <tr><td>Map stutters while recording</td><td>Close other apps; record at 30 fps; plug in the charger; lower OBS encoder preset.</td></tr>
+  <tr><td>Numbers differ from this guide</td><td>Settings → Reset to defaults. If still different, the data was rebuilt; tell the team so the script can be updated.</td></tr>
+  <tr><td>Page says “Build the outputs”</td><td>Run the pipeline first: <code>.venv/bin/python -m pipeline.build_sefwatch</code>, then restart the server.</td></tr>
+  <tr><td>Pop-up or tooltip disappears too fast</td><td>Keep the mouse completely still while holding; move only between steps.</td></tr>
+</table>
+
+<div class="callout"><b>Wording reminder:</b> if you add any on-screen notes, say “flagged for review” and “collected but not spent”. Never “corrupt”, “stolen” or “idle funds”. Flags are prompts for review, not findings of wrongdoing.</div>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ export type GlMap = {
   addLayer(l: unknown): void
   moveLayer(id: string): void
   setPaintProperty(layer: string, prop: string, v: unknown): void
+  on(ev: string, cb: () => void): void
 }
 
 export const glOf = (el: HTMLElement) =>
@@ -21,22 +22,28 @@ export const glOf = (el: HTMLElement) =>
 
 export type LiftFeature = { id: string; geometry: unknown }
 type Kind = 'hover' | 'sel'
+type SlotName = 'sel' | 'hoverA' | 'hoverB'
 
-const LAYER: Record<Kind, string> = { hover: 'lift-hover', sel: 'lift-sel' }
+// Two hover slots so the area you leave sinks smoothly while the next one rises.
+const LAYER: Record<SlotName, string> = { sel: 'lift-sel', hoverA: 'lift-hover-a', hoverB: 'lift-hover-b' }
 const EMPTY = { type: 'FeatureCollection', features: [] }
 const LIFT_PX = 18
-const DURATION = 240
+const FULL_MS = 320 // time for a full rise or fall; partial moves take proportionally less (constant speed)
 
-type Slot = { id: string | null; color: string | null; t: number; raf: number }
-const states = new WeakMap<GlMap, Record<Kind, Slot>>()
+type Slot = { id: string | null; color: string | null; t: number; target: number; raf: number }
+type State = { slots: Record<SlotName, Slot>; hover: 'hoverA' | 'hoverB' }
+const states = new WeakMap<GlMap, State>()
+const slot = (): Slot => ({ id: null, color: null, t: 0, target: 0, raf: 0 })
 const stateOf = (gl: GlMap) => {
   let s = states.get(gl)
   if (!s) {
-    s = { hover: { id: null, color: null, t: 0, raf: 0 }, sel: { id: null, color: null, t: 0, raf: 0 } }
+    s = { slots: { sel: slot(), hoverA: slot(), hoverB: slot() }, hover: 'hoverA' }
     states.set(gl, s)
   }
   return s
 }
+
+const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2) // ease-in-out cubic
 
 // Height in metres that shows as LIFT_PX on screen, as a zoom expression (constant on-screen size).
 function heightExpr(gl: GlMap, t: number) {
@@ -48,59 +55,91 @@ function heightExpr(gl: GlMap, t: number) {
 
 /** Create the lift layers if needed and keep them above Plotly's layers. Safe to call after every re-render. */
 export function ensureLiftLayers(gl: GlMap) {
-  for (const k of ['sel', 'hover'] as Kind[]) {
-    const id = LAYER[k]
+  for (const name of ['sel', 'hoverA', 'hoverB'] as SlotName[]) {
+    const id = LAYER[name]
     if (!gl.getSource(id)) gl.addSource(id, { type: 'geojson', data: EMPTY })
     if (!gl.getLayer(id)) {
       gl.addLayer({
         id, type: 'fill-extrusion', source: id,
-        paint: { 'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': 0, 'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true },
+        paint: {
+          'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': 0, 'fill-extrusion-base': 0,
+          'fill-extrusion-opacity': 0.96, 'fill-extrusion-vertical-gradient': true,
+          // We animate the height ourselves; turn off MapLibre's own 300 ms transition so the two don't fight.
+          'fill-extrusion-height-transition': { duration: 0, delay: 0 },
+          'fill-extrusion-color-transition': { duration: 0, delay: 0 },
+        },
       })
     } else gl.moveLayer(id)
   }
 }
 
+function setData(gl: GlMap, name: SlotName, s: Slot, f: LiftFeature | null, color: string | null) {
+  gl.getSource(LAYER[name])?.setData(f
+    ? { type: 'FeatureCollection', features: [{ type: 'Feature', id: f.id, geometry: f.geometry, properties: { color: color ? lighten(color, 0.22) : null } }] }
+    : EMPTY)
+  s.id = f ? f.id : null
+  s.color = f ? color : null
+}
+
+function animate(gl: GlMap, name: SlotName, s: Slot, to: number, reduceMotion: boolean) {
+  if (s.target === to && (s.raf || s.t === to)) return // already heading there: don't restart
+  s.target = to
+  cancelAnimationFrame(s.raf)
+  s.raf = 0
+  const set = (t: number) => {
+    s.t = t
+    gl.setPaintProperty(LAYER[name], 'fill-extrusion-height', heightExpr(gl, t))
+  }
+  const finish = () => {
+    s.raf = 0
+    if (to === 0 && s.target === 0) setData(gl, name, s, null, null)
+  }
+  const from = s.t
+  const ms = FULL_MS * Math.abs(to - from)
+  if (reduceMotion || ms < 16) { set(to); finish(); return }
+  const start = performance.now()
+  const step = (now: number) => {
+    const p = Math.min(1, (now - start) / ms)
+    set(from + (to - from) * ease(p))
+    if (p < 1) s.raf = requestAnimationFrame(step)
+    else finish()
+  }
+  s.raf = requestAnimationFrame(step)
+}
+
 /** Raise (feature given) or lower (null) the hovered or selected area. */
 export function lift(gl: GlMap, kind: Kind, feature: LiftFeature | null, color: string | null, reduceMotion: boolean) {
   ensureLiftLayers(gl)
-  const s = stateOf(gl)[kind]
-  const src = gl.getSource(LAYER[kind])
-  if (!src) return
-  const setT = (t: number) => {
-    s.t = t
-    gl.setPaintProperty(LAYER[kind], 'fill-extrusion-height', heightExpr(gl, t))
-  }
-  const animate = (to: number, done?: () => void) => {
-    cancelAnimationFrame(s.raf)
-    if (reduceMotion) { setT(to); done?.(); return }
-    const from = s.t
-    const start = performance.now()
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / DURATION)
-      const e = 1 - (1 - p) ** 3
-      setT(from + (to - from) * e)
-      if (p < 1) s.raf = requestAnimationFrame(step)
-      else done?.()
-    }
-    s.raf = requestAnimationFrame(step)
+  const st = stateOf(gl)
+
+  if (kind === 'sel') {
+    const s = st.slots.sel
+    if (feature) {
+      if (s.id !== feature.id || s.color !== color) {
+        if (s.id !== feature.id) { s.t = 0; s.target = 0 }
+        setData(gl, 'sel', s, feature, color)
+      }
+      animate(gl, 'sel', s, 1, reduceMotion)
+    } else if (s.id) animate(gl, 'sel', s, 0, reduceMotion)
+    return
   }
 
-  if (feature) {
-    if (s.id !== feature.id || s.color !== color) {
-      if (s.id !== feature.id) setT(0)
-      src.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', id: feature.id, geometry: feature.geometry, properties: { color: color ? lighten(color, 0.22) : null } }] })
-      s.id = feature.id
-      s.color = color
-    }
-    animate(1)
-  } else if (s.id) {
-    animate(0, () => {
-      src.setData(EMPTY)
-      s.id = null
-      s.color = null
-    })
+  const cur = st.hover
+  const other = cur === 'hoverA' ? 'hoverB' : 'hoverA'
+  const a = st.slots[cur]
+  if (!feature) { if (a.id) animate(gl, cur, a, 0, reduceMotion); return }
+  if (a.id === feature.id) { animate(gl, cur, a, 1, reduceMotion); return }
+  // New area: the current one sinks; the other slot takes the new area (or re-rises if it is the same one).
+  if (a.id) animate(gl, cur, a, 0, reduceMotion)
+  const b = st.slots[other]
+  if (b.id !== feature.id) {
+    cancelAnimationFrame(b.raf)
+    b.raf = 0; b.t = 0; b.target = 0
+    gl.setPaintProperty(LAYER[other], 'fill-extrusion-height', heightExpr(gl, 0))
+    setData(gl, other, b, feature, color)
   }
+  st.hover = other
+  animate(gl, other, b, 1, reduceMotion)
 }
 
 // ---------------------------------------------------------------- colour helpers

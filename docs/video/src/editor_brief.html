@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EDU-Moneytor Video Editor Brief</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --green:#00BF63; --blue:#004AAD; --ink:#0f1b2d; --muted:#5b6880; --line:#d8e0ec; --soft:#f3f6fb; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 2mm; letter-spacing: -.01em; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--green); }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.2mm; }
+  .cover { display: flex; align-items: center; gap: 6mm; padding: 6mm; border-radius: 4mm; background: linear-gradient(135deg, #0a1426, #0e2142); color: #fff; margin-bottom: 5mm; }
+  .cover img { width: 24mm; height: 24mm; background: #fff; border-radius: 4mm; padding: 2mm; }
+  .cover p { color: #c8d3e6; margin: 0; }
+  .cover .w1 { color: #5b93ff; } .cover .w2 { color: #22d47e; }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
+  .meta div { background: var(--soft); border: 1px solid var(--line); border-radius: 2.5mm; padding: 2.5mm 3mm; }
+  .meta b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .meta span { font-size: 11pt; font-weight: 600; }
+  .callout { border-left: 4px solid var(--green); background: #effaf4; padding: 3mm 4mm; border-radius: 0 2.5mm 2.5mm 0; margin: 3mm 0; }
+  .callout.warn { border-color: #e0483e; background: #fdf0ef; }
+  .callout.blue { border-color: var(--blue); background: #eef3fb; }
+  tr { break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.2pt; }
+  th { text-align: left; background: var(--ink); color: #fff; padding: 2mm 2.5mm; font-weight: 600; }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfd; }
+  .clip { font-family: ui-monospace, Menlo, monospace; font-size: 8.6pt; background: #e8f0ff; color: var(--blue); padding: .4mm 1.4mm; border-radius: 1.2mm; white-space: nowrap; }
+  .scene { border: 1px solid var(--line); border-radius: 3mm; margin: 0 0 4mm; break-inside: avoid; overflow: hidden; }
+  .scene-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2.5mm 4mm; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .scene-head b { font-size: 11pt; }
+  .scene-head span { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scene-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; }
+  .scene-body > div { padding: 3mm 4mm; }
+  .scene-body > div + div { border-left: 1px solid var(--line); }
+  .lbl { display: block; font-size: 7.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 1mm; }
+  .vo { font-style: italic; }
+  .ost { background: #0f1b2d; color: #fff; border-radius: 1.5mm; padding: 1.5mm 2.5mm; display: inline-block; margin: .6mm 0; font-size: 9pt; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; } li { margin: .6mm 0; }
+  .swatch { display: inline-block; width: 4mm; height: 4mm; border-radius: 1mm; vertical-align: -0.6mm; margin-right: 1.2mm; border: 1px solid rgba(0,0,0,.1); }
+  .pb { break-before: page; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .timeline { display: flex; height: 7mm; border-radius: 2mm; overflow: hidden; margin: 2mm 0 1mm; font-size: 7pt; color: #fff; font-weight: 600; }
+  .timeline div { display: grid; place-items: center; border-right: 1px solid rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <img src="../../../web/public/logo.png" alt="">
+  <div>
+    <h1><span class="w1">EDU</span>-<span class="w2">Moneytor</span> · Video Editor Brief</h1>
+    <p>ICARE 2026 Policy Hackathon (Student Track) · 5-minute recorded pitch · scene-by-scene flow, voiceover and on-screen text</p>
+  </div>
+</div>
+
+<div class="meta">
+  <div><b>Hard limit</b><span>5:00 max</span></div>
+  <div><b>Target cut</b><span>4:40 – 4:50</span></div>
+  <div><b>Format</b><span>1920×1080, 16:9</span></div>
+  <div><b>Delivery</b><span>YouTube, Unlisted</span></div>
+</div>
+
+<div class="callout warn"><b>Non-negotiable:</b> anything after <b>5:00</b> is not judged. Aim for 4:45 so there is room for the end card. Do not cut the scenes marked <b>MUST</b>; trim the ones marked <b>optional</b> first.</div>
+
+<h2>1. What the video must do</h2>
+<p>The judges (UP-NCPAG and ADB) score four things. Every scene below serves at least one of them:</p>
+<table>
+  <tr><th style="width:32%">Judging criterion</th><th>How the video shows it</th></tr>
+  <tr><td><b>Alignment with the theme</b> (accountability, anti-corruption)</td><td>Open with the problem: school money collected but not spent, or spent but not traceable. Close with who acts on the flags.</td></tr>
+  <tr><td><b>Quality of execution</b> (rigor, usability)</td><td>Show the real, working app: smooth map, search, profile, settings that recompute live, sensitivity checks.</td></tr>
+  <tr><td><b>Originality</b> (cross-dataset synthesis)</td><td>Name the four datasets joined together (school-fund finance, poverty, enrolment, official place codes) and the "three gaps" idea.</td></tr>
+  <tr><td><b>Policy actionability</b></td><td>Every LGU gets one follow-up action and an agency to act on it (DILG/DepEd division, Local School Board, DepEd support, BLGF reporting).</td></tr>
+</table>
+
+<h3>The story in one line</h3>
+<div class="callout blue">"Every year, local governments collect a Special Education Fund for public schools. EDU-Moneytor shows where that money is <b>not spent</b>, <b>not traceable</b>, or <b>not reaching the learners who need it</b>, and tells officials <b>what to do next</b>."</div>
+
+<h2>2. Running order at a glance</h2>
+<div class="timeline">
+  <div style="width:5%;background:#0f1b2d">S1</div><div style="width:9%;background:#1d3a66">S2</div><div style="width:7%;background:#004AAD">S3</div>
+  <div style="width:8%;background:#0b6b3f">S4</div><div style="width:14%;background:#00BF63">S5</div><div style="width:9%;background:#0b6b3f">S6</div>
+  <div style="width:17%;background:#f2a541">S7</div><div style="width:9%;background:#e0483e">S8</div><div style="width:10%;background:#7a5cd6">S9</div>
+  <div style="width:9%;background:#004AAD">S10</div><div style="width:3%;background:#0f1b2d">11</div>
+</div>
+<table>
+  <tr><th style="width:7%">Scene</th><th style="width:13%">Time</th><th style="width:30%">Title</th><th style="width:30%">Screen clips (from the recording folder)</th><th>Priority</th></tr>
+  <tr><td>S1</td><td>0:00–0:15</td><td>Hook</td><td><span class="clip">C01</span> + title graphic</td><td>MUST</td></tr>
+  <tr><td>S2</td><td>0:15–0:40</td><td>The problem in numbers</td><td>Stat graphics over <span class="clip">C02</span></td><td>MUST</td></tr>
+  <tr><td>S3</td><td>0:40–1:00</td><td>What EDU-Moneytor is</td><td>Graphic: 3 questions + 4 datasets, <span class="clip">C16</span></td><td>MUST</td></tr>
+  <tr><td>S4</td><td>1:00–1:20</td><td>Headline numbers</td><td><span class="clip">C02</span></td><td>MUST</td></tr>
+  <tr><td>S5</td><td>1:20–2:05</td><td>The interactive map</td><td><span class="clip">C03</span> <span class="clip">C04</span> <span class="clip">C05</span></td><td>MUST</td></tr>
+  <tr><td>S6</td><td>2:05–2:30</td><td>Action groups: what to do</td><td><span class="clip">C06</span> <span class="clip">C07</span></td><td>MUST</td></tr>
+  <tr><td>S7</td><td>2:30–3:20</td><td>Case study: Malapatan</td><td><span class="clip">C08</span> <span class="clip">C09</span> (<span class="clip">C10</span> optional)</td><td>MUST</td></tr>
+  <tr><td>S8</td><td>3:20–3:45</td><td>From insight to action</td><td><span class="clip">C12</span> <span class="clip">C11</span></td><td>MUST</td></tr>
+  <tr><td>S9</td><td>3:45–4:15</td><td>Why you can trust it</td><td><span class="clip">C14</span> <span class="clip">C15</span> (<span class="clip">C13</span> optional)</td><td>MUST</td></tr>
+  <tr><td>S10</td><td>4:15–4:42</td><td>Impact on accountability</td><td><span class="clip">C16</span> + agency graphic</td><td>MUST</td></tr>
+  <tr><td>S11</td><td>4:42–4:50</td><td>End card</td><td>Logo, team, repo link</td><td>MUST</td></tr>
+</table>
+<p class="small">Clip IDs (C01–C16) match the file names in the recording folder you will receive, e.g. <code>C08_search_malapatan.mp4</code>.</p>
+
+<h2>3. Scene-by-scene</h2>
+<p class="small">"Voiceover" is what the narrator says (recorded separately; about 140 words per minute). "On-screen text" is what you add as captions or graphics. Numbers in the voiceover are exactly as shown in the app; do not round them differently.</p>
+
+<div class="scene">
+  <div class="scene-head"><b>S1 · Hook</b><span>0:00 – 0:15</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"Every year, Philippine cities and towns collect a Special Education Fund, one percent of real property tax, set aside for public schools. But is that money actually spent? And can anyone tell where it went?"</p></div>
+    <div><span class="lbl">On screen</span><p>Open on black → EDU-Moneytor logo fades in (0:00–0:04), then <span class="clip">C01</span>: the dashboard loading with numbers counting up.</p>
+      <span class="ost">The Special Education Fund: 1% of real property tax, for public schools</span>
+      <span class="lbl" style="margin-top:2mm">Edit notes</span><p>Slow push-in (105→110%) on the counting numbers. Soft music bed starts here.</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S2 · The problem in numbers</b><span>0:15 – 0:40</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"We followed the fund across all 1,716 local governments from 2019 to 2025. LGUs that repeatedly spend little of what they collect left 51.1 billion pesos collected but not spent in the same year. And 403 LGUs report all of their school-fund spending as 'administration' or 'others', so none of it can be traced to a school."</p></div>
+    <div><span class="lbl">On screen</span><p>Three stat cards animate in, one at a time, over a blurred <span class="clip">C02</span>:</p>
+      <span class="ost">1,716 LGUs · FY 2019–2025</span><br>
+      <span class="ost">₱51.1B collected but not spent (repeated low spenders)</span><br>
+      <span class="ost">403 LGUs: spending can't be traced to schools</span>
+      <span class="lbl" style="margin-top:2mm">Edit notes</span><p>Use brand green for numbers. Small caption under ₱51.1B: "same-year gap; not idle funds".</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S3 · What EDU-Moneytor is</b><span>0:40 – 1:00</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"EDU-Moneytor is a decision support system that answers three questions for every LGU: Is the school fund spent? Can the spending be traced to schools? And does it reach the places with the greatest need? It joins four public datasets: BLGF school-fund finances, PSA poverty estimates, DepEd enrolment, and official PSA place codes."</p></div>
+    <div><span class="lbl">On screen</span><p>Graphic with three numbered questions, then four dataset "chips" sliding in. Background: <span class="clip">C16</span> (slow dashboard scroll), darkened.</p>
+      <span class="ost">① Is it spent? ② Can it be traced? ③ Does it reach need?</span><br>
+      <span class="ost">BLGF SEF 2009–2025 · PSA Poverty 2023 · DepEd Enrolment SY 2024–25 · PSA PSGC</span></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S4 · Headline numbers</b><span>1:00 – 1:20</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"The dashboard opens with the national picture. 844 LGUs are flagged for follow-up: 286 underspend, 155 are underfunded, and 403 need to fix their reporting. Hovering any card explains exactly how it is calculated."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C02</span>: cursor hovers the KPI cards; the "How it's calculated" pop-up drops down.</p>
+      <span class="lbl">Edit notes</span><p>Zoom to the first card (about 130%) while "286 / 155 / 403" is said. Keep the pop-up readable for at least 2 seconds.</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S5 · The interactive map</b><span>1:20 – 2:05</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"The map is the main entry point. Each region lifts as you explore it. Planners can switch between plain questions: how much of the fund gets spent, how much can't be traced, and where need is high but school funding is low. Click a region, and the map flies in to its cities and municipalities, each colour-coded by the follow-up it needs."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C03</span> hover + 3D lift → <span class="clip">C04</span> switching map questions → <span class="clip">C05</span> click Region XII, map flies in.</p>
+      <span class="ost">Map questions: spent? · traceable? · reaching need?</span>
+      <span class="lbl" style="margin-top:2mm">Edit notes</span><p>Let the fly-in animation play in full (about 1.5 s). Do not speed up map clips; speed is part of the "smooth app" impression.</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S6 · Action groups: what to do</b><span>2:05 – 2:30</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"Every LGU gets one suggested follow-up. Priority review for needy places that repeatedly underspend. Technical assistance for those that underspend. National support where the LGU spends what it collects but too little reaches each learner. And a reporting fix where spending can't be traced. The chart shows which regions need the most follow-up."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C06</span> click "Priority review" (map highlights), "What to do" cards → <span class="clip">C07</span> top LGUs table + region chart.</p>
+      <span class="lbl">Edit notes</span><p>Add a coloured highlight box around each "What to do" card as it is named (red, orange, purple, blue in that order).</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S7 · Case study: Malapatan, Sarangani</b><span>2:30 – 3:20</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"Take Malapatan in Sarangani, ranked first of 696 first-class municipalities. From 2019 to 2025 it spent only 53 percent of the school fund it collected, below 60 percent in four of seven years. All of its spending is reported as administration or others. Poverty is 36 percent, yet only about 40 pesos of the fund reaches each learner, against 260 pesos in similar towns. The tool recommends a DILG and DepEd division review first, and the 'why' is right there: the risk score is broken down so anyone can check it."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C08</span> search "Malapatan" → profile opens → <span class="clip">C09</span> collected-vs-spent chart and "Why it is flagged" bars. <span class="clip">C10</span> optional B-roll.</p>
+      <span class="ost">Spent 53% of collections · 4 of 7 low years</span><br>
+      <span class="ost">100% of spending untraceable</span><br>
+      <span class="ost">₱40 per learner vs ₱260 in similar towns</span>
+      <span class="lbl" style="margin-top:2mm">Edit notes</span><p>Zoom on the chart's gap (orange line below blue) and on the red dots. Caption the red dots: "years it spent under 60%".</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S8 · From insight to action</b><span>3:20 – 3:45</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"The follow-up queue turns flags into a to-do list: start with priority review, then traceability requests and data checks. The full ranking can be filtered and exported to a spreadsheet for field offices."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C12</span> queue chips clicked → <span class="clip">C11</span> ranking table, group filter, "Export CSV" click.</p></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S9 · Why you can trust it</b><span>3:45 – 4:15</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"There is no black box. Every LGU is compared only with similar LGUs, of the same type and income class. Spending, traceability and need count equally, and every weight and rule can be changed and recomputed live. We re-ran the ranking five different ways; 61 LGUs stay in the top ten percent every time. Those are our most defensible flags."</p></div>
+    <div><span class="lbl">On screen</span><p><span class="clip">C14</span> Settings: drag a weight slider, ranking updates, Reset → <span class="clip">C15</span> Method &amp; Sources page.</p>
+      <span class="ost">Same-type comparisons · equal weights · 61 robust flags</span></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S10 · Impact on accountability</b><span>4:15 – 4:42</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"EDU-Moneytor gives oversight bodies a shortlist, not an accusation. DILG and DepEd divisions know where to review first; Local School Boards get targeted technical assistance; DepEd can see where national support is needed; and BLGF can require spending to be reported by school level, closing the traceability gap. The flags are prompts for review, not findings of wrongdoing."</p></div>
+    <div><span class="lbl">On screen</span><p>Graphic: four action groups → four agencies (arrows). Background <span class="clip">C16</span>.</p>
+      <span class="ost">Priority review → DILG / DepEd division</span><br>
+      <span class="ost">Technical assistance → Local School Board</span><br>
+      <span class="ost">National support → DepEd / equalization</span><br>
+      <span class="ost">Reporting fix → BLGF reporting by school level</span></div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><b>S11 · End card</b><span>4:42 – 4:50</span></div>
+  <div class="scene-body">
+    <div><span class="lbl">Voiceover</span><p class="vo">"EDU-Moneytor: following the school fund, so it reaches every learner."</p></div>
+    <div><span class="lbl">On screen</span><p>Logo centred, tagline, team names, GitHub repository link, "ICARE 2026 Policy Hackathon · Student Track". Hold 6–8 s, then cut. <b>Must end before 5:00.</b></p></div>
+  </div>
+</div>
+
+<h2>4. Look and feel</h2>
+<h3>Brand colours</h3>
+<table>
+  <tr><th>Use</th><th>Colour</th></tr>
+  <tr><td>Brand green (numbers, highlights)</td><td><span class="swatch" style="background:#00BF63"></span>#00BF63</td></tr>
+  <tr><td>Brand blue (titles, arrows)</td><td><span class="swatch" style="background:#004AAD"></span>#004AAD (brighter on dark: #3B82F6)</td></tr>
+  <tr><td>Background for graphics (matches the app)</td><td><span class="swatch" style="background:#070D18"></span>#070D18 navy · panels <span class="swatch" style="background:#0E1729"></span>#0E1729</td></tr>
+  <tr><td>Action-group colours (use exactly)</td><td><span class="swatch" style="background:#FF5A4F"></span>Priority review #FF5A4F · <span class="swatch" style="background:#F2A541"></span>Technical assistance #F2A541 · <span class="swatch" style="background:#A78BFA"></span>National support #A78BFA · <span class="swatch" style="background:#3B82F6"></span>Reporting fix #3B82F6</td></tr>
+</table>
+<h3>Style rules</h3>
+<ul>
+  <li><b>Font:</b> a clean sans-serif (Inter, Poppins or Montserrat). Captions at least 42 px at 1080p.</li>
+  <li><b>Logo:</b> <code>web/public/logo.png</code> in the repository (transparent PNG). On dark backgrounds place it on a white rounded tile, as in the app.</li>
+  <li><b>Pace:</b> calm and confident. Cuts on voiceover sentence breaks. Use zooms (110–140%) instead of fast cuts to point at things.</li>
+  <li><b>Transitions:</b> short cross-dissolves (8–12 frames) or straight cuts. No spins or wipes.</li>
+  <li><b>Music:</b> royalty-free, light, about −24 LUFS under voice (duck under narration). Credit the track in the YouTube description if required.</li>
+  <li><b>Captions:</b> burn in English subtitles for the whole voiceover (judges may watch muted).</li>
+  <li><b>Cursor:</b> the recordings use a highlighted cursor; keep it visible, don't blur it.</li>
+</ul>
+
+<h2>5. Words to use (and avoid)</h2>
+<p>The judges are policy experts; wording matters. Please keep captions and graphics to these terms:</p>
+<table>
+  <tr><th style="width:50%">Say</th><th>Never say</th></tr>
+  <tr><td>"collected but not spent", "collection–spending gap"</td><td>"idle funds", "stolen", "missing money"</td></tr>
+  <tr><td>"flagged for review", "follow-up", "prompt"</td><td>"corrupt LGUs", "guilty", "caught"</td></tr>
+  <tr><td>"can't be traced to schools"</td><td>"hidden spending"</td></tr>
+  <tr><td>"similar LGUs" (same type and income class)</td><td>"worst LGUs in the country"</td></tr>
+</table>
+<div class="callout">The disclaimer must appear at least once (S10 or the end card): <b>"Flags are prompts for review, not findings of wrongdoing."</b></div>
+
+<h2>6. Export and upload</h2>
+<ul>
+  <li>Export: H.264 MP4, 1920×1080, 30 or 60 fps (match the recordings), 12–16 Mbps, AAC 48 kHz.</li>
+  <li><b>Check the final duration is under 5:00</b> before export.</li>
+  <li>Upload to YouTube as <b>Unlisted</b> (not Private). Title: "EDU-Moneytor | ICARE 2026 Policy Hackathon (Student Track)".</li>
+  <li>Send the link back to the team; it goes into section 9 of the project README before the submission cutoff.</li>
+</ul>
+
+<h2>7. What you will receive</h2>
+<table>
+  <tr><th>Item</th><th>Details</th></tr>
+  <tr><td>Screen clips</td><td>Folder <code>recordings/</code>, files <code>C01_…mp4</code> to <code>C16_…mp4</code>, 1080p</td></tr>
+  <tr><td>Voiceover</td><td><code>voiceover/S01.wav</code> … <code>S11.wav</code> (one file per scene), or one full take with scene markers</td></tr>
+  <tr><td>Logo</td><td><code>logo.png</code> (transparent, 256 px) – ask for a larger export if needed</td></tr>
+  <tr><td>Team details</td><td>Names and repository link for the end card</td></tr>
+</table>
+<p class="small">Questions about meaning or numbers: ask the team before changing any figure or wording. All numbers come from the app's default settings (FY 2019–2025, weights 30/30/30/10).</p>
+
+</body>
+</html>

@@ -19,17 +19,33 @@ const CATEGORY_LABELS: Record<string, string> = {
   interest_payment_php: 'Loan interest',
 }
 const CATEGORY_COLORS: Record<string, string> = {
-  general_admin_php: '#a78bfa', others_php: '#6d5fd3', elementary_php: '#2dd4bf', secondary_php: '#5eead4',
+  general_admin_php: '#a78bfa', others_php: '#6d5fd3', elementary_php: '#00bf63', secondary_php: '#4ade80',
 }
 
 const COMPONENTS = [
-  { key: 'S', label: 'Spending', hint: 'spends little of what it collects' },
-  { key: 'T', label: 'Traceability', hint: 'spending not reported by school level' },
-  { key: 'N', label: 'Need', hint: 'high need, little SEF per learner' },
-  { key: 'V', label: 'Consistency', hint: 'spending swings a lot year to year' },
+  { key: 'S', label: 'Low spending', hint: 'spends little of what it collects' },
+  { key: 'T', label: "Can't be traced", hint: 'spending not reported by school level' },
+  { key: 'N', label: 'Need vs funding', hint: 'high need, little SEF per learner' },
+  { key: 'V', label: 'Year-to-year swings', hint: 'its spending rate jumps up and down' },
 ] as const
 
 type Props = { profile: Profile; disclaimer: string; onClose: () => void }
+
+const ordinal = (n: number) => {
+  const v = n % 100
+  return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+}
+// 'municipality__1st' -> '1st-class municipalities'
+function peerLabel(g: string | null | undefined): string {
+  if (!g) return 'similar LGUs'
+  const [type, cls] = g.split('__')
+  const plural: Record<string, string> = {
+    municipality: 'municipalities', component_city: 'component cities', highly_urbanized_city: 'highly urbanized cities',
+    independent_component_city: 'independent component cities', province_government: 'provinces',
+  }
+  const t = plural[type] ?? type.replace(/_/g, ' ')
+  return cls ? `${cls.replace(/_/g, '–')}-class ${t}` : t
+}
 
 export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props) {
   const h = p.header
@@ -50,12 +66,12 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         { x: yrs, y: p.series.map((s) => s.collections_php), name: 'Collected', type: 'scatter', mode: 'lines', line: { color: '#4ea8de', width: 2.5, shape: 'spline', smoothing: 0.4 } },
         { x: yrs, y: p.series.map((s) => s.total_spending_php), name: 'Spent', type: 'scatter', mode: 'lines', fill: 'tonexty', fillcolor: 'rgba(255,90,79,0.16)',
           line: { color: '#f2a541', width: 2.5, shape: 'spline', smoothing: 0.4 } },
-        { x: yrs, y: p.series.map((s) => (s.collections_php != null ? s.collections_php * T : null)), name: `${pct(T)} of collected (threshold)`, type: 'scatter', mode: 'lines',
-          line: { color: '#5d6b79', dash: 'dot', width: 1.2 } },
-        { x: low.map((s) => s.fiscal_year), y: low.map((s) => s.total_spending_php), name: 'Low year', type: 'scatter', mode: 'markers',
+        { x: yrs, y: p.series.map((s) => (s.collections_php != null ? s.collections_php * T : null)), name: `${pct(T)} of collected`, type: 'scatter', mode: 'lines',
+          line: { color: '#5b6880', dash: 'dot', width: 1.2 } },
+        { x: low.map((s) => s.fiscal_year), y: low.map((s) => s.total_spending_php), name: `Spent under ${pct(T)} (low year)`, type: 'scatter', mode: 'markers',
           marker: { size: 9, color: '#ff5a4f', line: { color: C.bg, width: 1.5 } } },
         ...(verify.length ? [{ x: verify.map((s) => s.fiscal_year), y: verify.map(() => 0), name: '₱0 spent reported (verify)', type: 'scatter', mode: 'markers',
-          marker: { symbol: 'triangle-up', size: 9, color: '#8b98a5' } }] : []),
+          marker: { symbol: 'triangle-up', size: 9, color: '#8d9ab0' } }] : []),
         ...(unusual.length ? [{ x: unusual.map((s) => s.fiscal_year), y: unusual.map((s) => s.total_spending_php), name: 'Unusual year vs peers', type: 'scatter', mode: 'markers',
           marker: { symbol: 'diamond-open', size: 13, color: '#c4b5fd', line: { width: 2 } } }] : []),
       ],
@@ -76,12 +92,12 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
       y: COMPONENTS.map((c) => c.label).reverse(),
       x: COMPONENTS.map((c) => p.components[c.key].contribution ?? 0).reverse(),
       customdata: COMPONENTS.map((c) => [c.hint, p.components[c.key].percentile, p.components[c.key].weight]).reverse(),
-      hovertemplate: '<b>%{y}</b> (%{customdata[0]})<br>higher than %{customdata[1]:.0%} of peers × weight %{customdata[2]:.2f}<extra></extra>',
-      marker: { color: ['#64748b', '#2dd4bf', '#a78bfa', '#f2a541'] },
-      text: COMPONENTS.map((c) => (p.components[c.key].percentile == null ? 'n/a' : `${pct(p.components[c.key].percentile)} of peers`)).reverse(),
+      hovertemplate: '<b>%{y}</b>: %{customdata[0]}<br>worse than %{customdata[1]:.0%} of similar LGUs<extra></extra>',
+      marker: { color: ['#64748b', '#00bf63', '#a78bfa', '#f2a541'] },
+      text: COMPONENTS.map((c) => (p.components[c.key].percentile == null ? 'no data' : `worse than ${pct(p.components[c.key].percentile)}`)).reverse(),
       textposition: 'outside', textfont: { color: C.muted, size: 11 }, cliponaxis: false,
     }],
-    layout: { height: 170, margin: { l: 90, r: 80, t: 5, b: 25 }, xaxis: { range: [0, 0.6], title: { text: 'share of the risk score' } }, bargap: 0.35 },
+    layout: { height: 185, margin: { l: 130, r: 100, t: 5, b: 42 }, xaxis: { range: [0, 0.6], title: { text: 'points added to the risk score' } }, bargap: 0.35 },
   }), [p.components])
 
   const compo = useMemo(() => {
@@ -91,7 +107,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
       data: entries.map(([k, v]) => ({
         type: 'bar', orientation: 'h', name: CATEGORY_LABELS[k] ?? k, y: [''], x: [total ? (v ?? 0) / total : 0],
         hovertemplate: `${CATEGORY_LABELS[k] ?? k}: %{x:.0%} (${php(v)})<extra></extra>`,
-        marker: { color: CATEGORY_COLORS[k] ?? '#3a4654' },
+        marker: { color: CATEGORY_COLORS[k] ?? '#3a4a66' },
       })),
       layout: { barmode: 'stack', height: 110, margin: { l: 10, r: 10, t: 5, b: 25 }, xaxis: { tickformat: '.0%', range: [0, 1] }, legend: { orientation: 'h', y: -0.9 }, showlegend: true },
     }
@@ -150,7 +166,9 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         <div className="verdict-top">
           <span className="dot" />
           <b>{h.action_group}</b>
-          <span className="muted">· risk {num(h.risk, 2)} · rank {int(h.risk_rank)}</span>
+          <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with similar LGUs only">
+            · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `${ordinal(h.risk_rank)} highest of ${int(p.peer.size)} ${peerLabel(h.peer_group)}` : 'not ranked'}
+          </span>
         </div>
         <p>{GROUP_PLAIN[h.action_group]} <span className="muted">Suggested follow-up: {p.group_action}.</span></p>
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
@@ -163,15 +181,17 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
       </ul>
 
       <section className="block">
-        <h3>Collected vs spent, FY 2009–2025</h3>
+        <h3>Money collected vs spent each year</h3>
+        <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">orange</b> = SEF spent · <b className="c-red">red dots</b> = years it spent less than {pct(T)} of what it collected (below the dashed line). Only the shaded years, FY {w0}–{w1}, count toward the flags.</p>
         <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
         <p className="source">BLGF SEF panel, nominal PHP. Shaded = gap between collected and spent. Spending above collections can be legitimate (carried-over balances).</p>
       </section>
 
       <section className="block">
-        <h3>What drives the risk score</h3>
+        <h3>Why it is flagged: what makes up the risk score</h3>
+        <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means it spends a smaller share of its collections than ${pct(p.components.S.percentile)} of them. ` : ''} Longer bars add more to the score; the parts are weighted {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
         <Plot ariaLabel="Risk score breakdown" data={comps.data} layout={comps.layout} />
-        <p className="source">Each bar = how this LGU ranks against {p.peer.size} similar LGUs ({h.peer_group}) × its weight. Missing parts are never filled in.</p>
+        <p className="source">Bar length = how it ranks among similar LGUs × that part's weight. Missing parts are never filled in.</p>
       </section>
 
       <details className="more">

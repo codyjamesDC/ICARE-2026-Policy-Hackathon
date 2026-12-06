@@ -46,10 +46,10 @@ export function Sidebar({ view, onView, onSettings, collapsed, queueCount, versi
   return (
     <nav className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Main">
       <div className="logo">
-        <div className="logo-mark" aria-hidden><span>₱</span></div>
+        <div className="logo-mark" aria-hidden><img src="/logo.png" alt="" /></div>
         {!collapsed && (
           <div>
-            <b>EDU-Moneytor</b>
+            <b className="wordmark"><span className="w-edu">EDU</span>-<span className="w-money">Moneytor</span></b>
             <small>School fund accountability DSS</small>
           </div>
         )}
@@ -60,7 +60,9 @@ export function Sidebar({ view, onView, onSettings, collapsed, queueCount, versi
             <button className={`nav-item ${view === n.id ? 'on' : ''}`} onClick={() => onView(n.id)} title={n.label} aria-current={view === n.id ? 'page' : undefined}>
               <Icon name={n.icon} />
               {!collapsed && <span>{n.label}</span>}
-              {!collapsed && n.id === 'queue' && queueCount != null && <em className="badge">{queueCount}</em>}
+              {!collapsed && n.id === 'queue' && queueCount != null && (
+                <em className="badge" title={`${queueCount} LGUs for priority review: high need and repeated low spending. Open the queue to see all rules.`}>{queueCount}</em>
+              )}
             </button>
           </li>
         ))}

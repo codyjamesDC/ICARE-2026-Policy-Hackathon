@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from sefwatch.core import (
+    DEFAULT_WEIGHTS,
     ACTION_GROUPS,
     MANDATORY_DISCLAIMER,
     assign_action_typology,
@@ -380,7 +381,7 @@ def test_missing_components_never_imputed_and_contributions_sum_to_risk() -> Non
     assert np.isnan(m_missing_t["T"])
     assert np.isnan(m_missing_t["contrib_T"])
     assert "T" in m_missing_t["missing_components"]
-    assert m_missing_t["available_weight_sum"] == pytest.approx(0.70)
+    assert m_missing_t["available_weight_sum"] == pytest.approx(1 - DEFAULT_WEIGHTS["traceability"])
     contrib_sum = (
         m_missing_t["contrib_S"] + m_missing_t["contrib_N"] + m_missing_t["contrib_V"]
     )
@@ -390,7 +391,7 @@ def test_missing_components_never_imputed_and_contributions_sum_to_risk() -> Non
     prov_risk = risk_df[risk_df["lgu_type"] == "province_government"]
     assert prov_risk["N"].isna().all()
     assert prov_risk["contrib_N"].isna().all()
-    assert np.allclose(prov_risk["available_weight_sum"], 0.80)
+    assert np.allclose(prov_risk["available_weight_sum"], 1 - DEFAULT_WEIGHTS["need"])
     sums = prov_risk[["contrib_S", "contrib_T", "contrib_V"]].sum(axis=1)
     assert np.allclose(sums, prov_risk["risk"], atol=1e-12)
 

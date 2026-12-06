@@ -218,7 +218,11 @@ Each score is a percentile within the peer group, oriented so that higher means 
 
 `Risk = (w_S·S + w_T·T + w_N·N + w_V·V) / Σ w`, using only the components available for the LGU. A missing component is shown and never imputed.
 
-- **Default weights:** S 0.40, T 0.30, N 0.20, V 0.10. They are published, adjustable with sliders, and recomputed in Python through the API.
+- **Default weights (team decision, 7 Dec 2026):** S 0.30, T 0.30, N 0.30, V 0.10. They are published, adjustable with sliders, and recomputed in Python through the API.
+  - **Why:** the three gaps are the study's three questions (is the fund spent, can it be traced, does it reach need), so they count equally. Volatility is the weakest signal (a swing can be legitimate, e.g. a one-off building project), so it is a small fourth factor that mainly separates near-ties.
+  - The weights are a transparent policy judgment, not estimated from data. The defence is the sensitivity check below, and the fact that the action groups (§6.5) are rule-based and do not use the weights.
+  - **Tested (7 Dec 2026):** the action groups are identical under 40/30/20/10, 30/30/30/10 and equal weights (0 LGUs change group). 88% of the top-10% list is shared with the earlier 40/30/20/10 default. Pure equal weights (25% each) were not chosen because they place more unflagged LGUs in the top 10% (10 vs 6), driven by volatility.
+  - Previous default (v1.0–v1.3): 0.40 / 0.30 / 0.20 / 0.10, carried over from the SEF Watch draft without a documented rationale.
 - **Sensitivity:** risk is recomputed under five alternative settings:
   - equal weights;
   - spending-heavy (0.6 / 0.2 / 0.1 / 0.1);
@@ -226,7 +230,7 @@ Each score is a percentile within the peer group, oriented so that higher means 
   - default weights with poverty CV > 20% excluded from N;
   - default weights with the Need gap computed from poverty only (no crowding).
 
-  The app reports Spearman rank stability against the default. LGUs in the top 10% under every setting are marked **robust flags**.
+  The app reports Spearman rank stability against the default. LGUs in the top 10% under the default and every alternative setting are marked **robust flags** (61 with the 30/30/30/10 default). Stability vs default: equal 0.94, spending-heavy 0.78, traceability-heavy 0.81, CV-excluded 0.98, poverty-only 1.00.
 
 ### 6.5 Action typology (core output)
 

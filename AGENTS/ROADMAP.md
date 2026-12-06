@@ -32,7 +32,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [x] Create `.venv` and pinned Python dependencies (pandas, numpy, scipy, FastAPI, Uvicorn, pytest). Scaffold `web/` with React, TypeScript, Vite and Plotly.js; pin npm dependencies and document install/build/run commands. Docker is not required for the local build. See `docs/SETUP.md`.
 - [x] Write the versioned rule sheet `config/rules.v1.json`: action rules, suppression reasons and a deterministic peer-group merge rule.
 - [ ] **Update `config/rules.v1.json` to PRD v1.2** (coordinate with the teammate who wrote it). The method defaults must be:
-  - weights S 0.40 / T 0.30 / N 0.20 / V 0.10;
+  - weights S 0.30 / T 0.30 / N 0.30 / V 0.10 (team decision 7 Dec 2026; was 0.40 / 0.30 / 0.20 / 0.10);
   - T = 0.60 and K = 4; window FY 2019–2025; ratio cap 1.5;
   - **at least 5 of 7 valid FY 2019–2025 years** for the spending score, the `chronic` flag and an action group (replaces "all seven years for chronic" and "≥ 3 for the score"); fewer means *insufficient coverage*;
   - at least 4 valid years for volatility;
