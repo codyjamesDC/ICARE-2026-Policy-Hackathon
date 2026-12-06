@@ -35,8 +35,23 @@ npm run lint
 ```
 
 For frontend development, run `npm run dev` from `web/` and open the local URL
-Vite prints. The built frontend is in `web/dist/`. The FastAPI service and the
-SEF analytical outputs will be added in later roadmap phases.
+Vite prints. The built frontend is in `web/dist/`.
+
+## Build the data and run the API
+
+```bash
+.venv/bin/python -m pipeline.build_sefwatch      # writes outputs/ (about 25 s)
+.venv/bin/python -m pytest -q                    # pipeline tests read outputs/, so build first
+.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/docs for the interactive API documentation.
+Main endpoints: `/api/meta`, `/api/risk`, `/api/typology`, `/api/map/{lgu|region}`,
+`/api/place/{psgc}`, `/api/regions`, `/api/regions/{code}`, `/api/actions`,
+`/api/coverage`. Settings are query parameters: `w_s`, `w_t`, `w_n`, `w_v`
+(weights), `t` (threshold T), `k` (low years K), `start`, `end` (window) and
+`poverty_weight`. If `web/dist/` exists, the same server also serves the built
+frontend at `/`.
 
 ## Method contract
 

@@ -684,6 +684,13 @@ def build_sefwatch(
         "province_gov_summary": _write_table(
             province_gov_summary_df, out_dir, "province_gov_summary"
         ),
+        # Published so the API can recompute regional aggregates for any setting.
+        "regional_context": _write_table(
+            reg_ctx.assign(rule_version=rule_version, data_version=data_version,
+                           period_context=period_context),
+            out_dir,
+            "regional_context",
+        ),
     }
 
     # Build JSON reports

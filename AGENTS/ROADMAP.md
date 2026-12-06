@@ -116,16 +116,19 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 3: API (Must)
 
-- [ ] FastAPI endpoints:
-  - `/api/risk` (weights, T, K, window);
+- [x] FastAPI endpoints (`api/main.py`, recomputation in `api/engine.py`; tests in `tests/test_api.py`):
+  - `/api/risk` (weights, T, K, window, need weights; filters, search, sort, paging);
   - `/api/typology` (group counts, gap held per group, ranked list per group);
+  - `/api/map/{level}` (`lgu` or `region`; values for the selected layer, used by the map in Phase 4);
   - `/api/place/{psgc}` (LGU profile, including the FY 2009–2025 series and the Need gap panel);
-  - `/api/regions` (regional profiles: aggregates, typology counts, regional Need gap, context);
+  - `/api/regions` and `/api/regions/{code}` (regional profiles: aggregates, typology counts, regional Need gap, context, top LGUs, province governments);
   - `/api/actions`;
   - `/api/meta`;
-  - `/api/coverage`.
-- [ ] Every response carries the level, periods, weights, T, K, data version, rule version and disclaimer.
-- [ ] All calculations stay in Python; the browser never recalculates.
+  - `/api/coverage`;
+  - `/api/health`.
+- [x] Every response carries the level, periods, weights, T, K, data version, rule version and disclaimer.
+- [x] All calculations stay in Python; the browser never recalculates. The API re-runs the same `sefwatch.core` functions as the pipeline; the default setting reproduces `outputs/risk_results` exactly (tested).
+- Measured: cached requests 0.01–0.05 s; a new weight, T/K or need-weight setting about 0.75 s. Changing the year window takes about 3–4 s the first time (the per-LGU window step), then is cached.
 
 **Exit check:** every endpoint returns within about 1 s locally.
 
