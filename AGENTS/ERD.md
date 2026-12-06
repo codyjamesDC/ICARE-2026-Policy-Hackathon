@@ -1,200 +1,77 @@
-# DepEd Basic Education SEF Fairness Dashboard: Provisional Data Model
+# SEF Watch: Provisional Data Model
 
-**Version:** 0.8 (aligned to PRD v0.10)
+**Version:** 1.0 (aligned to PRD v1.0)
 **Date:** 6 December 2026
 **Companion:** [PRD.md](PRD.md)
 
-This model supports a map-based dashboard (PRD v0.10) with two geographic levels, demonstrated on a **2024 data snapshot**, plus an optional generated PDF.
+This model supports SEF Watch, which flags LGUs on three gaps:
+- **Spending:** spending-to-collection ratio over FY 2019–2025.
+- **Traceability:** General Administration + Others as a share of spending.
+- **Need:** 2023 poverty and SY 2024–25 learners per school.
 
-**Snapshot periods**
+There are **two geographic levels only**:
+- **LGU:** every LGU in the SEF panel, identified by its 10-digit PSGC code. Each type (municipality, component city, HUC, province government) is scored within its own peer group.
+- **Region:** 18 regions including NIR. Holds aggregates of city and municipal results plus context.
 
-| Data | Period |
-|---|---|
-| LGU SEF | FY 2024 |
-| DepEd GAA appropriations | FY 2024 |
-| Public enrolment | SY 2024–25 |
-| Functional literacy (PSA FLEMMS) | 2024 |
-| Poverty | 2023 (latest round, labeled) |
-
-**Levels**
-
-- **Municipal:** all cities and municipalities. SEF, public enrolment and schools, and 2023 municipal poverty.
-- **Regional:** all 18 regions, including the Negros Island Region (NIR). Adds 2024 functional literacy, 2023 official regional poverty, city+municipal SEF and FY 2024 region-tagged DepEd GAA.
-
-**Rules**
-
-- **NAT and other school assessments are not used.**
-- Funding streams remain separate.
-- The two levels are never ranked together.
-- Fairness results and decision signals are derived, versioned results with weights, evidence and suppression reasons. They are not source observations or automatic funding decisions.
-- The PDF is rendered from the same result as the dashboard and is not a stored entity.
-- `MAP_AREA` supports the zoomable map.
+There is no province, district or barangay analysis level. Risk scores, simulator results and action prompts are **derived, versioned results** with weights, thresholds and evidence. They are never source observations or automatic funding decisions.
 
 ## Conceptual ERD
 
 ```mermaid
 erDiagram
-    LGU {
-        string lgu_key PK
-        string psgc10
-        string region_key FK
-        string region
-        string province
-        string municipality_or_city
-        string lgu_type
-        string geography_version
-    }
     REGION {
-        string region_key PK
+        string region_code PK
         string region_name
         date valid_from
         string predecessor_regions
+    }
+    LGU {
+        string psgc10 PK
+        string region_code FK
+        string name
+        string province_name
+        string lgu_type
+        string income_class
+        string peer_group FK
         string geography_version
     }
-    MAP_AREA {
-        string map_area_key PK
-        string geography_level
-        string parent_area_key
-        string boundary_version
-        date valid_from
-        date valid_to
-        string geometry_ref
-        string source_version
-        string asset_status
-    }
-    LGU_MAP_MATCH {
-        string lgu_key PK, FK
-        string map_area_key PK, FK
-        date valid_from PK
-        date valid_to
-        string match_status
-        string review_note
-    }
-    REGION_MAP_MATCH {
-        string region_key PK, FK
-        string map_area_key PK, FK
-        date valid_from PK
-        date valid_to
-        string match_status
+    PEER_GROUP {
+        string peer_group PK
+        string lgu_type
+        string income_classes
+        int size
+        string merge_note
     }
     LGU_NAME_CROSSWALK {
         string source_system PK
-        string source_region PK
         string source_province PK
-        string source_locality PK
+        string source_name PK
         string source_lgu_type PK
-        string valid_from PK
-        string lgu_key FK
-        string match_status
-        string review_note
+        string psgc10 FK
+        string match_method
+        string reviewed_by
     }
     FISCAL_YEAR {
         int fiscal_year PK
     }
     SEF_ANNUAL {
-        string lgu_key PK, FK
+        string psgc10 PK, FK
         int fiscal_year PK, FK
-        decimal sef_collections_php
-        decimal sef_elementary_spend_php
-        decimal sef_secondary_spend_php
-        decimal sef_admin_spend_php
-        decimal sef_other_spend_php
-        decimal sef_total_spend_php
+        decimal collections_php
+        decimal total_spending_php
+        decimal general_admin_php
+        decimal others_php
+        decimal elementary_php
+        decimal secondary_php
+        decimal other_categories_php
         string reporting_status
         string source_version
     }
-    SEF_BUDGET_EXECUTION {
-        string lgu_key PK, FK
+    SRE_SEF_CHECK {
+        string psgc10 PK, FK
         int fiscal_year PK, FK
-        decimal approved_available_budget_php
-        decimal obligations_php
-        decimal disbursements_php
-        decimal closing_balance_php
-        string accounting_basis
-        string source_version
-    }
-    ARI_ANNUAL {
-        string lgu_key PK, FK
-        int fiscal_year PK, FK
-        decimal locally_sourced_revenue_php
-        decimal property_tax_general_php
-        decimal national_transfer_php
-        string source_version
-    }
-    SRE_ANNUAL {
-        string lgu_key PK, FK
-        int fiscal_year PK, FK
-        decimal total_expenditure_php
-        decimal broad_education_expenditure_php
-        string source_units
-        string source_version
-    }
-    SCHOOL_YEAR {
-        string school_year PK
-        int start_year
-        int end_year
-    }
-    SCHOOL_YEAR_RECORD {
-        string school_year PK, FK
-        string school_id PK
-        string lgu_key FK
-        string school_name
-        string sector
-        string school_management
-        int kinder_learners
-        int elementary_learners
-        int junior_high_learners
-        int senior_high_learners
-        string source_version
-    }
-    REGIONAL_PUBLIC_ENROLLMENT {
-        string region_key PK, FK
-        string school_year PK, FK
-        int public_k12_learners
-        int public_school_count
-        string source_version
-    }
-    REGIONAL_DEPED_GAA {
-        string region_key PK, FK
-        int fiscal_year PK, FK
-        string department_code
-        string agency_code
-        decimal gaa_appropriation_php
-        string source_region_tag
-        string nir_status
-        string source_version
-    }
-    REGIONAL_LITERACY_OBSERVATION {
-        string region_key PK, FK
-        int survey_year PK
-        string literacy_type PK
-        string sex PK
-        decimal literacy_rate_pct
-        string population_definition
-        string source_version
-    }
-    SCHOOL_RESOURCE_RECORD {
-        string school_year PK, FK
-        string school_id PK, FK
-        string resource_type PK
-        decimal resource_value
-        string source_version
-    }
-    SCHOOL_ALLOCATION {
-        string allocation_id PK
-        string lgu_key FK
-        string school_year FK
-        string school_id FK
-        int fiscal_year FK
-        decimal allocated_php
-        string fund_type
-        string source_version
-    }
-    FISCAL_SCHOOL_YEAR_ALIGNMENT {
-        int fiscal_year PK, FK
-        string school_year PK, FK
-        string alignment_rule
-        string analytical_role
+        decimal sre_rpt_sef_php
+        boolean agrees_within_1pct
     }
     POVERTY_OBSERVATION {
         string geography_key PK
@@ -202,163 +79,162 @@ erDiagram
         string geography_level
         decimal poverty_incidence_pct
         decimal estimate_cv_pct
-        decimal estimate_se
-        string source_version
+        string source_series
+    }
+    LGU_ENROLMENT {
+        string psgc10 PK, FK
+        string school_year PK
+        int public_learners
+        int public_schools
+        string match_method
+    }
+    REGIONAL_CONTEXT {
+        string region_code PK, FK
+        int reference_year PK
+        decimal functional_literacy_pct
+        decimal poverty_pct
+        decimal learners_per_school
+        decimal gaa_per_learner_php
+        string nir_status
+    }
+    MAP_AREA {
+        string map_area_key PK
+        string geography_level
+        string psgc_code
+        string boundary_version
+        string geometry_ref
+    }
+    RULE_SHEET {
+        string rule_version PK
+        string weights
+        decimal threshold_T
+        int low_years_K
+        string window
+        string rules_text
+    }
+    RISK_RESULT {
+        string psgc10 PK, FK
+        string rule_version PK, FK
+        string setting_key PK
+        decimal pooled_ratio
+        int low_years
+        boolean chronic
+        decimal gap_php_total
+        decimal untraceable_share_pooled
+        decimal volatility
+        decimal S
+        decimal T
+        decimal N
+        decimal V
+        decimal risk
+        int rank
+        boolean robust_flag
+        int years_valid
+    }
+    ACTION_PROMPT {
+        string psgc10 PK, FK
+        string rule_version PK, FK
+        string setting_key PK
+        string rule PK
+        string condition_text
+        string follow_up
+        string suppression_reason
     }
 
-    LGU ||--o{ SEF_ANNUAL : reports
     REGION ||--o{ LGU : contains
-    REGION ||--o{ REGION_MAP_MATCH : matched_to
-    MAP_AREA ||--o{ REGION_MAP_MATCH : locates
-    REGION ||--o{ REGIONAL_PUBLIC_ENROLLMENT : has_learners
-    REGION ||--o{ REGIONAL_DEPED_GAA : has_appropriation
-    REGION ||--o{ REGIONAL_LITERACY_OBSERVATION : has_literacy
-    SCHOOL_YEAR ||--o{ REGIONAL_PUBLIC_ENROLLMENT : contains
-    FISCAL_YEAR ||--o{ REGIONAL_DEPED_GAA : contains
-    LGU ||--o{ LGU_MAP_MATCH : matched_to
-    MAP_AREA ||--o{ LGU_MAP_MATCH : locates
-    LGU ||--o{ SEF_BUDGET_EXECUTION : budgets
-    LGU ||--o{ ARI_ANNUAL : reports
-    LGU ||--o{ SRE_ANNUAL : reports
-    FISCAL_YEAR ||--o{ SEF_ANNUAL : contains
-    FISCAL_YEAR ||--o{ ARI_ANNUAL : contains
-    FISCAL_YEAR ||--o{ SRE_ANNUAL : contains
+    REGION ||--o{ REGIONAL_CONTEXT : has_context
+    PEER_GROUP ||--o{ LGU : groups
     LGU ||--o{ LGU_NAME_CROSSWALK : resolves
-    LGU ||--o{ SCHOOL_YEAR_RECORD : hosts
-    SCHOOL_YEAR ||--o{ SCHOOL_YEAR_RECORD : contains
-    SCHOOL_YEAR_RECORD ||--o{ SCHOOL_RESOURCE_RECORD : records
-    SCHOOL_YEAR_RECORD ||--o{ SCHOOL_ALLOCATION : receives
-    LGU ||--o{ SCHOOL_ALLOCATION : allocates
-    FISCAL_YEAR ||--o{ FISCAL_SCHOOL_YEAR_ALIGNMENT : maps_to
-    SCHOOL_YEAR ||--o{ FISCAL_SCHOOL_YEAR_ALIGNMENT : maps_to
+    LGU ||--o{ SEF_ANNUAL : reports
+    FISCAL_YEAR ||--o{ SEF_ANNUAL : contains
+    LGU ||--o{ SRE_SEF_CHECK : validated_by
+    LGU ||--o{ LGU_ENROLMENT : hosts
+    LGU ||--o{ RISK_RESULT : scored_as
+    RULE_SHEET ||--o{ RISK_RESULT : parameterizes
+    LGU ||--o{ ACTION_PROMPT : prompts
+    RULE_SHEET ||--o{ ACTION_PROMPT : defines
+    MAP_AREA }o--|| LGU : shapes
+    MAP_AREA }o--|| REGION : shapes
 ```
 
-`POVERTY_OBSERVATION` is intentionally unconnected in the diagram because its source geography can be municipal, HUC, provincial or regional.
-- Municipal poverty comes from the 2023 PSA SAE workbook (2018/2021/2023), linked to PSGC through the correspondence code.
-- HUC and regional poverty come from the PSA official series. The 2023 regional series includes NIR.
-- Aggregate estimates are never copied onto ordinary municipalities.
+### Notes on the entities
 
-`REGIONAL_LITERACY_OBSERVATION` holds PSA FLEMMS literacy by region, survey year, type (functional / basic) and sex.
-- It measures the **population aged 10–64**, not current pupils.
-- It has no municipal counterpart and is never joined to `LGU` as an LGU value.
-- The `PHL` national-total row is excluded from regional comparisons.
+**`POVERTY_OBSERVATION`** is unconnected in the diagram because its geography can be an LGU or a region.
+- Cities and municipalities use the 2023 municipal SAE, mapped to PSGC through the correspondence code.
+- HUCs and independent cities use the PSA 2023 HUC series.
+- Regions use the PSA 2023 regional series, which includes NIR.
+- Province governments get no poverty value at LGU level, so N is not available for them.
+- Estimates are never copied across levels or interpolated.
 
-`REGION` carries `valid_from` and `predecessor_regions` because NIR was created in 2024 from Negros Occidental and Negros Oriental (formerly Regions VI and VII) and Siquijor (formerly Region VII). `REGIONAL_DEPED_GAA.nir_status` records how the FY 2024 GAA, which has no NIR tag, is treated (join rule 15).
+**`REGIONAL_CONTEXT`** holds region-only values: FLEMMS 2024 functional literacy (population aged 10–64), 2023 regional poverty, learners per school, and FY 2024 GAA per learner. These are never joined to an LGU as its own value.
 
-`MAP_AREA` is a versioned geographic shape or area reference, not a fiscal unit.
-- `LGU_MAP_MATCH` and `REGION_MAP_MATCH` record reviewed, period-compatible matches and let boundary vintages change without altering analytical records.
-- A click selects a region or an LGU only through an approved match. A region shape selects region-level analysis; it does not sum LGU government budgets.
-- The boundary asset's source, permitted use, version and effective dates must be recorded before enabling the map.
-- `geometry_ref` points to a validated geometry asset; shapes are not inferred from fiscal names.
+**`MAP_AREA`** holds simplified PSGC-keyed shapes from faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).
+- LGU-level shapes exist for cities and municipalities only.
+- Province governments have no separate shape and are reached through the table and search.
+- Region shapes include NIR.
 
-`SEF_BUDGET_EXECUTION`, `SCHOOL_RESOURCE_RECORD` and `SCHOOL_ALLOCATION` are future entities. The supplied files do not establish approved budgets, obligations, disbursements, school equipment or allocations to individual schools. They remain empty and unavailable until official compatible records are obtained and validated.
+**`RISK_RESULT` and `ACTION_PROMPT`** are derived per LGU × rule version × setting (weights, T, K, window). The API recomputes them on request. They are stored only as pre-computed defaults and are never treated as source facts.
 
-The school-assessment entity (`ASSESSMENT_OBSERVATION`) and regional NAT entity (`REGIONAL_NAT_OBSERVATION`) from ERD v0.7 are **removed** in v0.8, because PRD v0.10 drops NAT, ELLNA and CRLA.
+**`SEF_BUDGET_EXECUTION`** (approved budgets, obligations, disbursements, balances) is a future entity. It is not supplied, so true budget utilization cannot be computed and the product uses the spending-to-collection ratio.
 
-## Entity grains and source mapping
+## Entity grains and sources
 
-| Entity | Grain / key | Source | Purpose |
-|---|---|---|---|
-| `LGU` | One government unit per geography version | PSGC 3Q 2026, with fiscal and enrolment names resolved through crosswalks | Stable join target; distinguishes province, city and municipality governments |
-| `REGION` | One administrative region per geography version | PSGC regions, reviewed against DepEd, PSA and BetterGov labels | Regional analysis key (18 regions incl. NIR); excludes national-total and Central/Nationwide pseudo-regions |
-| `MAP_AREA` | One geographic area per boundary version and validity period | Permitted administrative-boundary asset (e.g. OCHA HDX COD-AB) | Map shape, level, parent area and provenance; no fiscal amount stored |
-| `LGU_MAP_MATCH` | LGU × map area × validity period | Reviewed join between LGUs and boundary asset | Maps an LGU to the correct geometry |
-| `REGION_MAP_MATCH` | Region × map area × validity period | Reviewed join; NIR may be dissolved from province shapes | Lets a region shape select the regional analysis |
-| `LGU_NAME_CROSSWALK` | One reviewed source-name mapping per validity period | Fiscal `PROVINCE/LGU NAME/LGU TYPE`; enrolment `region/province/municipality` | Prevents accidental joins between similarly named places |
-| `SEF_ANNUAL` | LGU × fiscal year | `lgu_sef_2009_2025.csv` | Collections and expenditure by category; `reporting_status` separates true zero from non-reporting |
-| `SEF_BUDGET_EXECUTION` | LGU × fiscal year × accounting basis | Future official records | True budget utilization, if available |
-| `ARI_ANNUAL` | LGU × fiscal year | `lgu_ari_2009_2025.csv` | Revenue capacity and transfer context |
-| `SRE_ANNUAL` | LGU × fiscal year | `lgu_finance_1992_2025.csv` | Total and broad sectoral expenditure context |
-| `SCHOOL_YEAR_RECORD` | School ID × school year, if unique after validation | `enrollment_2024-25.csv` for the snapshot; other years for a later year selector | School location, sector, management and grade-level enrolment |
-| `REGIONAL_PUBLIC_ENROLLMENT` | Region × school year | Validated public school enrolment aggregated by school region | Regional learner and school counts; not PSA enrolment rates |
-| `REGIONAL_DEPED_GAA` | Region × fiscal year for a validated DepEd agency selection | BetterGov `open_budget_gaa_agency_region_panel_2020_2026.csv` | Region-tagged GAA appropriations, separate from LGU SEF and actual expenditure |
-| `REGIONAL_LITERACY_OBSERVATION` | Region × survey year × literacy type × sex | PSA `region_learning_literacy_2013_2024.csv` literacy columns (FLEMMS 2013, 2019, 2024) | Regional learning-outcome criterion (2024 functional literacy) |
-| `SCHOOL_RESOURCE_RECORD` | School × school year × resource type | Future official school inventory | Equipment and facilities context |
-| `SCHOOL_ALLOCATION` | One documented allocation decision | Future official LGU-to-school records | Trace allocations to schools, if available |
-| `FISCAL_SCHOOL_YEAR_ALIGNMENT` | Fiscal year × school year × rule | Product-defined | Makes FY 2024 ↔ SY 2024–25 explicit |
-| `POVERTY_OBSERVATION` | Source geography × survey year | 2023 municipal SAE workbook; PSA HUC/province/regional files | Poverty at its measured geography, with CV/SE |
-
-## Required transformation and join rules
-
-1. **Preserve source rows.** Store source filename, row number, version and extraction date in staging tables. Never overwrite the original files.
-2. **Normalize SEF sheets.** The SEF file stacks `Income` and `Expenditures` rows. Separate them using `source_sheet`, validate one record of each type per LGU-year, then assemble `SEF_ANNUAL`. Sum mutually exclusive expenditure leaves; do not add parent totals to their children. Flag zero or missing collections for non-reporting review before any per-learner or fairness use.
-3. **Resolve fiscal geography.** Derive `lgu_key` from the reviewed crosswalk (region, province, locality, LGU type, period). Reject ambiguous or unmatched names from analytical joins and report their counts.
-4. **Build school-year records.** Preserve school ID as text. Calculate enrolment from the documented grade/sex fields; distinguish missing from zero. Filter to `sector == "Public"` and the observed DepEd management value. The SY 2024–25 CSV uses `school_management == "DepEd"`, while its README says `DepEd Managed`.
-5. **Aggregate learners to LGUs.** Join school location to `lgu_key` through the reviewed enrolment crosswalk. Sum enrolment and count schools only after verifying unique school-year records. School location is where learners attend, not necessarily where they live.
-6. **Align time explicitly.** The snapshot pairs FY 2024 with SY 2024–25, literacy 2024 and poverty 2023. Show every period label in the interface. Never interpolate or project poverty to 2024.
-7. **Keep fiscal measures distinct.** SEF elementary and secondary expenditure are the identifiable basic education categories. Do not sum SEF and SRE without proving they don't overlap.
-8. **Join poverty only at its measured level.** Map SAE 6-digit codes to 10-digit PSGC through the correspondence code, restricted to City/Mun/SubMun levels. HUCs use the PSA HUC series. Province and regional estimates are never copied onto municipalities. Flag CV > 20%.
-9. **Separate accounting stages.** Collections, approved budget, obligations, disbursements and expenditure are distinct measures. Expenditure ÷ collections is a spending-to-collection ratio, not budget utilization.
-10. **Treat outcomes as context.** Literacy and enrolment are shown alongside finance after valid joins. They do not establish that spending caused an outcome.
-11. **Join map areas explicitly.** Require one approved `LGU_MAP_MATCH` per selectable LGU and boundary version; suppress and report ambiguous, unmatched or obsolete shapes. Never merge province-government values with component LGUs. Search works without the map.
-12. **Render the PDF from dashboard results.** The report consumes the exact result object and filter/weight state used on screen. It does not recalculate.
-13. **Build regional learners from schools.** Sum validated public K–12 enrolment and school counts by the school's current PSGC region (NIR included).
-14. **Assign LGUs to current regions.** Roll up city and municipal SEF using the current PSGC region code, so Negros Occidental, Negros Oriental and Siquijor LGUs belong to NIR. Province-government SEF is reported separately, never summed with component LGUs.
-15. **Keep regional appropriations separate, with the NIR rule.**
-    - Filter the BetterGov panel to DepEd Office of the Secretary (`department_code == "07"`, `agency_code == "001"`) and validate scope and units.
-    - `Central/Nationwide` amounts are disclosed separately and never assigned to a region.
-    - **FY 2024 GAA has no NIR tag.** Store `source_region_tag` as published and set `nir_status`. GAA-per-learner comparisons either use Regions VI + VII + NIR as one combined group, or show NIR as "not separately appropriated". Never split VI/VII amounts by assumption.
-    - GAA is never summed with SEF or called actual spending.
-16. **Store literacy at its measured grain.** Keep FLEMMS values by region, survey year, type and sex, with the population definition (10–64 for functional literacy). Exclude `PHL` from comparisons. Never join regional literacy to an LGU as its own value; municipal profiles may display it only as labeled regional context.
-17. **Derive level-specific results.**
-    - **Municipal object:** all non-HUC cities and municipalities, with HUCs as a separate peer set. Carries FY 2024 SEF, SY 2024–25 public learners and schools, and 2023 poverty with CV.
-    - **Regional object:** all 18 regions. Carries FY 2024 region-tagged GAA with NIR status, FY 2024 city+municipal SEF, SY 2024–25 public learners and schools, 2023 official regional poverty, and 2024 functional literacy.
-    - Both carry source versions, rule version, thresholds, evidence, follow-up action and suppression reasons.
-    - Never join the two into one ranked cohort.
-18. **Compute fairness (PRD §10).** `FAIRNESS_RESULT` is derived per place × level × snapshot × weight setting × method version. It stores:
-    - need percentiles and the need index (municipal: poverty + learners per school; regional: + low literacy);
-    - resource percentile, fairness gap and quadrant;
-    - needs-weighted benchmark, fair-share ratio and top-up;
-    - for regions, need with and without literacy.
-
-    System summaries (concentration index with bootstrap CI, Gini) are stored per comparison set. Weights and method version are stored with every row.
-19. **Gate action rules before display.** Apply prespecified peer-size, denominator, poverty-reliability, zero-SEF, geographic-match and period rules. Each fired rule prompts a review task:
-    - High need with low SEF prompts a national-support review.
-    - A region with low literacy and low resources prompts a regional learning-needs review.
-    - An unusual spending-to-collection ratio prompts a request for official execution records.
-
-    Store and display inputs and suppression reasons; these are derived outputs, not measured facts.
-
-## Analytical outputs
-
-| Output | Grain | Required inputs |
+| Entity | Grain / key | Source |
 |---|---|---|
-| LGU fiscal profile | LGU × fiscal year | `SEF_ANNUAL`, optionally `ARI_ANNUAL` and `SRE_ANNUAL` |
-| Verified budget utilization | LGU × fiscal year × accounting basis | `SEF_BUDGET_EXECUTION`, only after official validation |
-| LGU enrolment profile | LGU × school year | Validated `SCHOOL_YEAR_RECORD` rows |
-| Municipal profile | City/municipality × FY 2024 / SY 2024–25 / poverty 2023 | `SEF_ANNUAL`, public `SCHOOL_YEAR_RECORD` (learners, schools), municipal `POVERTY_OBSERVATION` 2023, `FISCAL_SCHOOL_YEAR_ALIGNMENT` |
-| Regional profile | One of 18 regions × 2024 snapshot | `REGIONAL_PUBLIC_ENROLLMENT`, `REGIONAL_DEPED_GAA` (with NIR status), city+municipal `SEF_ANNUAL` sum (labeled), regional `POVERTY_OBSERVATION` 2023, `REGIONAL_LITERACY_OBSERVATION` 2024 |
-| Fairness result (derived) | Place × level × snapshot × weight setting × method version | Municipal or regional profile; need percentiles, need index, gap, quadrant, benchmark, fair-share ratio; regional need with/without literacy; concentration index and Gini per comparison set |
-| Evidence-gated action queue (derived view) | Level × geography × snapshot × rule version | One profile and its fairness result, gates, peer reference, source versions, follow-up text and suppression reason; no cross-level ranking |
-| Optional indicator heatmap (derived view, later) | Level × geography × indicator × snapshot | Reuses validated peer-table values; missing/suppressed cells are distinct from low values; never mixes levels |
-| Poverty overlay | Measured municipal, HUC, province or region × survey year | `POVERTY_OBSERVATION` plus reviewed PSGC correspondence |
-| Map selection | LGU or region × boundary version | Approved `LGU_MAP_MATCH` / `REGION_MAP_MATCH`, `MAP_AREA` |
-| Optional PDF payload | Selected place × level × snapshot × filter, weights and data version | Same profile, fairness result and action queue as the dashboard; generated on request |
+| `REGION` | One of 18 regions (PSGC 2-digit) | PSGC 3Q 2026 |
+| `LGU` | One LGU (PSGC 10-digit) | PSGC 3Q 2026, restricted to LGUs in the SEF panel |
+| `PEER_GROUP` | LGU type × income class (merged to ≥ 15) | Derived from PSGC income class (ARI fallback) |
+| `LGU_NAME_CROSSWALK` | One reviewed source-name mapping | `data/External/sef_psgc_crosswalk.csv` + fix tables; enrolment fix table |
+| `SEF_ANNUAL` | LGU × fiscal year, FY 2009–2025 | `data/LGF/SEF/lgu_sef_2009_2025.csv` |
+| `SRE_SEF_CHECK` | LGU × fiscal year | `data/LGF/SRE/lgu_finance_1992_2025.csv` |
+| `POVERTY_OBSERVATION` | Geography × survey year | 2023 municipal SAE workbook; PSA HUC and regional series |
+| `LGU_ENROLMENT` | LGU × school year (SY 2024–25) | DepEd enrolment, public schools, aggregated by school location |
+| `REGIONAL_CONTEXT` | Region × reference year | FLEMMS 2024, PSA poverty 2023, enrolment, BetterGov DepEd GAA FY 2024 |
+| `MAP_AREA` | Area × boundary version | faeldon/philippines-json-maps (PSGC 3Q 2026) |
+| `RULE_SHEET` | One version of weights / T / K / window / rules | Product-defined (PRD §6–7) |
+| `RISK_RESULT` | LGU × rule version × setting | Derived (PRD §6.1–6.4) |
+| `ACTION_PROMPT` | LGU × rule version × setting × rule | Derived (PRD §7.6) |
+
+## Transformation and join rules
+
+1. **Preserve source rows.** Raw files are never overwritten. Transformations write to `outputs/`.
+2. **Normalize SEF.**
+   - Split by `source_sheet`, then merge on (fiscal year, province, LGU name, **LGU type**).
+   - Report duplicate counts with and without LGU type. The 99 "duplicates" without type are distinct LGUs that share a name and are **not dropped**.
+   - Spending = `Total Expenditures`; never also sum the category columns.
+3. **Flag reporting status.** Zero or missing collections, and zero spending with positive collections, are marked as possible non-reporting. These years are excluded from ratio scoring and trigger a data-verification prompt.
+4. **Resolve LGU identity.** Link SEF names to PSGC only through the reviewed crosswalk. Where one PSGC code carries two SEF names in different years (cityhood), sum by PSGC and year after verifying there is no overlap. Report matched, excluded and unmatched counts.
+5. **Assign type, income class and region** from PSGC 3Q 2026:
+   - HUC = city class HUC; other cities are component cities.
+   - Income class falls back to ARI when blank.
+   - The region is the current PSGC region, so Negros Occidental, Negros Oriental and Siquijor LGUs belong to NIR.
+6. **Build peer groups.** LGU type × income class. Groups smaller than 15 are merged with the adjacent income class, and the merge is recorded in `PEER_GROUP.merge_note` and the rule sheet.
+7. **Join need inputs to cities and municipalities only.**
+   - Poverty comes from the SAE (City/Mun correspondence codes only) or the HUC series.
+   - Enrolment is linked through the reviewed enrolment crosswalk: Manila districts roll up to the City of Manila, and Maguindanao resolves to del Norte / del Sur.
+   - Report unmatched places and learners.
+8. **Validate against SRE.** Compare SEF collections with SRE `Real Property Tax | Special Education Fund` by LGU-year and report the agreement rate.
+9. **Build regional context.**
+   - Exclude `PHL` rows.
+   - Use only the DepEd OSEC GAA subset and keep Central/Nationwide separate.
+   - FY 2024 GAA has no NIR tag, so VI + VII + NIR share one combined GAA-per-learner value and amounts are never split.
+10. **Aggregate to regions** from city and municipal `RISK_RESULT` rows only. Province governments are reported in a separate regional table, never added in.
+11. **Derive results only from a `RULE_SHEET`.**
+    - Window metrics, peer percentiles and the risk score follow PRD §6.1–6.4.
+    - Robust flags compare the current setting with the four sensitivity settings (PRD §6.4).
+    - Action prompts follow PRD §7.6.
+    - Every result stores its rule version and setting.
+12. **Keep the two levels separate.** Regional and LGU results are never ranked together. Province governments are never ranked against cities or municipalities, since each type is ranked within its own peer group.
 
 ## Validation gates
 
-- Confirm uniqueness of `(school_year, school_id)` and `(lgu_key, fiscal_year)` after normalization. If a key is not unique, retain source-row identifiers and resolve the cause before aggregation.
-- Reconcile SY 2024–25 enrolment grade sums with published totals. Validate other school years before enabling the later year selector.
-- Check every crosswalk match and publish unmatched/ambiguous counts per source and year.
-- Detect school-ID changes, school relocations and boundary changes (including the 2024 NIR creation) before regional or longitudinal analysis.
-- Review zero or missing FY 2024 SEF collections (e.g. Hadji Muhtamad, Basilan) for non-reporting before per-learner or fairness use.
-- Keep per-learner measures disabled for LGU-years without a verified enrolment match. Keep per-capita measures disabled until population data are validated and joined.
-- Validate the 2023 SAE workbook's PSGC correspondence and reliability. Reproduce the 2024-snapshot prototype figures (₱580 vs ₱125 per-learner quintile medians; concentration index +0.45) in the pipeline before citing them.
-- Reconcile regional learner sums to included school records; confirm 18 regions with NIR; exclude `PHL` rows from literacy comparisons.
-- Verify the regional GAA subset, report Central/Nationwide separately, and confirm the NIR rule is applied in every GAA-per-learner view.
-- Confirm that no NAT or other school-assessment value enters any table, view or PDF, and that regional literacy is never stored or shown as an LGU's own value.
-- Verify snapshot periods, distinct funding measures, peer cohorts, weights, rule versions and suppression reasons in every result and PDF. No cross-level rank may enter the output.
-- If the heatmap is enabled, reconcile every cell to the peer table and show missing/suppressed values distinctly from low values.
-- Confirm a PDF's values, source versions, weights and filter state match the dashboard; PDF generation is never required for basic use.
-- Record source versions and update dates so each chart can be reproduced.
-- Validate boundary source rights, identifiers, topology and validity periods, including NIR. Report mapped, unmatched and obsolete areas; compare every map value with its table row.
-
-## Source files reviewed for this model
-
-- Fiscal CSV headers: `data/LGF/SEF/lgu_sef_2009_2025.csv`, `data/LGF/ARI/lgu_ari_2009_2025.csv`, `data/LGF/SRE/lgu_finance_1992_2025.csv`
-- Enrolment: `data/External/Enrollment/Enrollment-in-SY-2024-2025/.../enrollment_2024-25.csv` (uses NIR for Negros Occidental, Negros Oriental and Siquijor) and READMEs for other years
-- Municipal SAE workbooks and SEF-to-PSGC crosswalk: `data/External/2_2023 SAE_with PSGC_noHUC_06Feb2026.xlsx` (2018/2021/2023; all 1,612 codes map to PSGC in the prototype), `data/External/2018 - 2021 SAE_with PSGC_noHUC.xlsx` (earlier rounds), `data/External/sef_psgc_crosswalk.csv`
-- Regional literacy: `data/PSA/Education/Regional_Learning_Literacy/region_learning_literacy_2013_2024.csv` (FLEMMS 2024: 18 regions + PHL)
-- Regional poverty: `data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.csv` (2023 regional series includes NIR)
-- Regional GAA: `data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.csv` (FY 2024 has no NIR tag)
-- Dictionaries: `docs/DATA_DICTIONARY_SEF.md`, `docs/DATA_DICTIONARY_ARI.md`, `docs/SRE_DATA_DICTIONARY.md`, `docs/DATA_DICTIONARY_POVERTY_THRESHOLDS_INCIDENCE.md`, `docs/DATA_DICTIONARY_Regional_Learning_Literacy.md`
+- 0 duplicate SEF keys when keyed with LGU type; SEF totals reconcile with no double counting.
+- Every join reports matched, excluded and unmatched counts (SEF → PSGC, SAE → PSGC, enrolment → PSGC, regional context).
+- The SRE agreement rate is reported in the coverage panel.
+- Metrics match a hand calculation for 3 sample LGUs (one HUC, one with zero collections).
+- Missing components are never imputed; an LGU with fewer than 3 valid years gets no spending score and is marked "insufficient data".
+- Poverty CV > 20% is flagged and tested in the sensitivity setting that excludes it.
+- Province governments are never shaded on the LGU map layer and never summed with their municipalities.
+- Regional literacy and poverty never appear as an LGU's own value.
+- Every displayed value carries its source, unit, level and period; missing values are distinct from low values.
+- The wording rules (PRD §2) hold in every label, export and document.
