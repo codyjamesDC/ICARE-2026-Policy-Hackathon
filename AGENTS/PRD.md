@@ -30,7 +30,7 @@ SEF Watch is decision support only. Every output is a **review prompt**, not a f
 ### Goals
 
 - **G1:** Rank LGUs by SEF accountability risk using the three gaps.
-- **G2:** Let a user test a policy rule (a minimum spending-to-collection benchmark) and see its reach in LGUs and pesos.
+- **G2:** Assign every flagged LGU to one **action group** (the typology in section 6.5) so each ranking comes with a recommended follow-up.
 - **G3:** Show where repeated low spending sits relative to poverty and school resources.
 - **G4:** Be fully reproducible by judges from the public repository.
 
@@ -135,11 +135,24 @@ The Python pipeline uses the BLGF SEF panel as the source of truth for **reporte
 
 5. **Reconcile and validate.** Compare the sum of mutually exclusive expenditure categories with the reported total, using a documented rounding tolerance. Check negative or nonnumeric amounts, missing sheets, year coverage, duplicate annual keys and SEF-versus-SRE collection agreement. Publish machine-readable exceptions and a coverage report. Unexplained total mismatches or duplicate annual keys block scoring for affected rows; SRE values never replace SEF values.
 
-6. **Derive and publish results.** Calculate section 6.1 metrics for eligible rows, then window metrics for the selected years. Add peer attributes and separately dated poverty, enrolment and regional context through reviewed joins. Calculate peer percentiles, risk, sensitivity, simulator results and action rules from the same versioned metrics. Publish `sef_window`, peer/risk, regional summary and action outputs with source versions, periods, coverage and suppression reasons. Never fill missing context from another geography or year.
+6. **Derive and publish results.** Calculate section 6.1 metrics for eligible rows, then window metrics for the selected years. Add peer attributes and separately dated poverty, enrolment and regional context through reviewed joins. Calculate peer percentiles, risk, sensitivity, the action typology and action rules from the same versioned metrics. Publish `sef_window`, peer/risk, regional summary and action outputs with source versions, periods, coverage and suppression reasons. Never fill missing context from another geography or year.
 
-**Coverage and interpretation gates:** The default “4 of 7 years” chronic flag requires valid collection and spending observations for all seven FY 2019–2025 years. Label incomplete windows *insufficient coverage* rather than counting missing years as non-low. A ratio requires collections greater than zero. Positive collections with zero reported spending trigger verification and suppress conclusions that money remained available. The nonnegative `gap_php` in section 6.1 is a same-year arithmetic difference, not a cash balance or an amount available for reallocation.
+**Coverage and interpretation gates:** **Coverage rule (resolved 7 Dec 2026):** an LGU needs **at least 5 of the 7** FY 2019–2025 years with valid collection and spending observations to receive a spending score (S), a `chronic` flag or an action group from section 6.5. Low years are counted only among valid years; missing or non-reporting years are never counted as low or as non-low. LGUs with fewer than 5 valid years are labeled *insufficient coverage*, placed in the "Insufficient data" group, and shown with their coverage (e.g. "4 of 7 years"). A ratio requires collections greater than zero. Positive collections with zero reported spending trigger verification and suppress conclusions that money remained available. The nonnegative `gap_php` in section 6.1 is a same-year arithmetic difference, not a cash balance or an amount available for reallocation.
 
-**Release order:** Publish the annual SEF table and quality report first. Enable rankings, map values and simulator totals only after their input gates pass. The API, charts, exports and optional PDF consume the same versioned outputs so every displayed figure traces to source rows and its calculation rule.
+**Why 5 of 7 (tested 7 Dec 2026):**
+
+| Rule | Eligible LGUs | Chronic | Priority review |
+|---|---|---|---|
+| ≥ 3 valid years | 1,560 | 257 | 63 |
+| **≥ 5 valid years (adopted)** | **1,466** | **257** | **63** |
+| All 7 valid years | 1,229 | 229 | 53 |
+
+- Requiring all 7 years would drop about 330 LGUs (20%). They are poorer than average (median poverty 23% vs 18%) and concentrated in BARMM, Eastern Visayas and CAR, which are the places the Need gap is meant to catch. Losing them would bias the tool away from high-need areas.
+- At least 3 years is too thin for a 7-year pattern.
+- At least 5 years keeps every chronic and priority case found under the looser rule, while still requiring most of the window.
+- Gaps in reporting are not hidden: they are surfaced in the "Insufficient data" group as a data-verification task. Incomplete reporting in those regions is itself an accountability finding.
+
+**Release order:** Publish the annual SEF table and quality report first. Enable rankings, typology groups and map values only after their input gates pass. The API, charts, exports and optional PDF consume the same versioned outputs so every displayed figure traces to source rows and its calculation rule.
 
 ## 6. Methods
 
@@ -162,11 +175,11 @@ All methods are rank- or ratio-based, deterministic, computed in Python, and pub
 |---|---|
 | `pooled_ratio` | Σ spending ÷ Σ collections over valid years |
 | `low_years` | count of `low_year` |
-| `chronic` | `low_years ≥ K` (default K = 4 of 7) |
+| `chronic` | `low_years ≥ K` (default K = 4) among valid years, and `years_valid ≥ 5` |
 | `gap_php_total` | Σ `gap_php` |
 | `volatility` | std. dev. of `ratio_capped`; requires ≥ 4 valid years |
 | `untraceable_share_pooled` | Σ (GA + Others) ÷ Σ spending |
-| `years_valid` | number of years with a defined ratio, shown as coverage |
+| `years_valid` | number of years with a defined ratio, shown as coverage ("x of 7"); minimum 5 for scoring |
 
 ### 6.3 Component scores
 
@@ -215,17 +228,26 @@ Each score is a percentile within the peer group, oriented so that higher means 
 
   The app reports Spearman rank stability against the default. LGUs in the top 10% under every setting are marked **robust flags**.
 
-### 6.5 Simulator: "What if we set a rule?"
+### 6.5 Action typology (core output)
 
-- **Inputs:** threshold T (40–90%), low years K (2–7, counted in total over the window), the year window, and a "need first" toggle.
-- **Outputs:**
-  - the number of LGUs flagged;
-  - the total collection–spending gap of flagged LGUs;
-  - a breakdown by region and province;
-  - the share of flagged LGUs in the top need quartile;
-  - the flagged list.
-- With "need first" on, the list is sorted by N descending, and the app shows the gap held by top-need-quartile LGUs.
-- All outputs are labeled **hypothetical**. They show the reach of a rule, not money available for reallocation.
+The ranking says **how strongly** an LGU is flagged. The typology says **what kind of problem** it is and **what to do**. Every LGU is placed in exactly one group, checked in this order:
+
+| # | Group | Rule | Recommended action | Count in test (FY 2019–25, T 0.60, K 4) |
+|---|---|---|---|---|
+| 1 | **Priority review** | `chronic` **and** Need gap ≥ 0.5 | DILG / DepEd division review first: high-need area with repeated low spending relative to collections | 63 |
+| 2 | **Technical assistance** | `chronic`, Need gap < 0.5 or not available | Technical assistance to the Local School Board on planning and spending; request approved budget, obligations and balances | 194 |
+| 3 | **National support candidate** | Need gap ≥ 0.5, **not** chronic | The LGU spends what it collects, but little SEF reaches each learner. Candidate for DepEd or equalization support; resources, not management, are the likely issue | 169 |
+| 4 | **Reporting fix** | Not in groups 1–3, and `untraceable_share_pooled` = 100% (all spending under General Administration + Others) | Require SEF expenditure reporting by school level | 429 |
+| 5 | **Insufficient data** | Fewer than 5 of 7 valid years, or possible non-reporting | Data-verification prompt; no group assigned until verified | — |
+| 6 | **No major flag** | None of the above | Routine monitoring; compare with peers | 748 |
+
+- **Secondary tags** are shown alongside the group, because an LGU can have more than one issue: untraceable (if in groups 1–3), crowding alert, robust flag, unusual year.
+- **Ranking within groups:** each group has its own sorted list.
+  - Groups 1–2: by spending score S, then gap PHP.
+  - Group 3: by Need gap.
+  - Group 4: by total SEF spending (largest untraced amounts first).
+- **Thresholds** (T, K, Need gap 0.5) are published in the rule sheet and adjustable in the app. Changing them updates group membership live.
+- Labels describe follow-up, not fault. The disclaimer appears beside every group: *"Associations and flags do not establish inefficiency or wrongdoing."*
 
 ### 6.6 Regional aggregates (cities and municipalities only)
 
@@ -262,26 +284,24 @@ A single page with no tabs, collapsible sections and one shared filter state. Th
 - Each level has its own colour scale, and its legend names the level, indicator, unit and period. "Not available" is hatched or grey, never shaded as low.
 - Clicking a shape opens the place profile. Search and filters work without the map.
 
-### 7.2 Triage table (the main list)
+### 7.2 Ranking and typology (the core view)
 
-- **Columns:** rank, LGU, province, region, type, income class, risk, S/T/N/V percentiles, pooled ratio, low years, chronic, gap PHP, untraceable share, robust flag, coverage.
-- Sortable, and filterable by region, province, LGU type and income class.
+- **Typology summary** at the top: one card per action group (section 6.5) showing its count and the collection–spending gap it holds. Clicking a card filters the table to that group.
+- **Ranked table columns:** rank, LGU, province, region, type, income class, **action group**, secondary tags, risk, S/T/N/V percentiles, pooled ratio, low years, chronic, gap PHP, untraceable share, Need gap, robust flag, coverage.
+- Sortable, and filterable by region, province, LGU type, income class and action group.
 - CSV export of the displayed rows.
 
-### 7.3 Weights and sensitivity
+### 7.3 Weights, thresholds and sensitivity
 
 - Four weight sliders, with the defaults shown and a reset button.
+- Threshold **T** and low-years **K** as simple settings. Changing them updates chronic flags, the ranking and typology group counts.
 - A Spearman rank-stability readout and a robust-flag count.
 
-### 7.4 Simulator
-
-- The sliders and toggle from section 6.5, a live results card, a regional bar chart, and a flagged list linked to the profile.
-
-### 7.5 Place profile
+### 7.4 Place profile
 
 The profile opens from the map, search or any table. It shows, in order:
 
-1. **Header:** name, level, type, income class, peer group and size, periods, data version.
+1. **Header:** name, level, type, income class, peer group and size, **action group and secondary tags**, rank, periods, data version.
 2. **Collections vs spending, FY 2009–2025.** The gap area is shaded, the threshold line is drawn and low years are marked. This is the signature chart.
 3. **Component breakdown:** S/T/N/V percentiles with their weights and contributions to the risk score.
 4. **Spending composition:** General Administration, Others, Elementary, Secondary and the other categories, for the reference year and pooled.
@@ -289,7 +309,9 @@ The profile opens from the map, search or any table. It shows, in order:
 6. **Need gap panel:** need score and its inputs (poverty 2023 with CV flag, learners per school), SEF spending per learner (FY 2022–2024 average) against the peer median, the gap value, the crowding alert, the school-level (Elementary + Secondary) amount as information, and the region's literacy as labeled regional context.
 7. **Fired action rules**, sources and calculation details.
 
-### 7.6 Action queue (versioned rule sheet)
+### 7.5 Action queue (versioned rule sheet)
+
+The action queue lists the detailed rules behind each typology group, plus data-quality prompts.
 
 | Condition | Follow-up action |
 |---|---|
@@ -302,23 +324,23 @@ The profile opens from the map, search or any table. It shows, in order:
 | Modified z-score unusual year | Verify that year's records |
 | Zero collections or spending (possible non-reporting), poverty CV > 20%, or invalid join | Data-verification prompt; suppress dependent flags |
 
-### 7.7 Context strip
+### 7.6 Context strip
 
 Shows level, place, type, peer group, spending window, need periods, weights, T and K, and data version.
 
 ## 8. Policy recommendations (shown in "About this method", the README and the policy paper)
 
-1. **Spending gap:** set a minimum SEF spending-to-collection benchmark, with technical assistance to Local School Boards after K years below it. The simulator shows the rule's reach.
+1. **Spending gap:** set a minimum SEF spending-to-collection benchmark, with technical assistance to Local School Boards after K years below it. The ranking and the "Technical assistance" and "Priority review" groups show who it would reach.
 2. **Traceability gap:** require SEF expenditure reporting by school level instead of lumping it under General Administration. The traceability score shows why.
 3. **Need gap:** direct national support (DepEd funds or an equalization mechanism) first to LGUs and regions where need is high but little SEF reaches each learner, and prioritize review where repeated low spending coincides with high need. Publish a public SEF scorecard per LGU; the map is the prototype.
 
 ## 9. Technical approach
 
 - **Pipeline:** a Python pipeline (`pipeline/build_sefwatch.py`, pandas, SciPy) writes pre-computed tables to `outputs/`. No ML.
-- **Method layer:** `sefwatch/core.py` holds the pure functions (window metrics, peer percentiles, risk, sensitivity, simulator, regional aggregates), which are unit-tested.
+- **Method layer:** `sefwatch/core.py` holds the pure functions (window metrics, peer percentiles, risk, sensitivity, action typology, regional aggregates), which are unit-tested.
 - **API:** a FastAPI read-only JSON API (`api/main.py`). Every response carries level, periods, weights, T, K and data version. Endpoints:
   - `/api/risk`
-  - `/api/simulate`
+  - `/api/typology` (group counts, gap held per group, ranked list per group)
   - `/api/place/{psgc}`
   - `/api/map/{level}`
   - `/api/actions`
@@ -336,8 +358,8 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 2. The API.
 3. The LGU-level map risk layer and the triage table.
 4. The profile charts (collections vs spending; component breakdown).
-5. The simulator.
-6. Weight sliders with live recompute.
+5. The action typology: group assignment, summary cards and group filter.
+6. Weight sliders and T/K settings with live recompute.
 7. Source and period labels and the wording rules.
 8. The README (9 sections), `LICENSE.md` (MIT) and tested setup.
 
@@ -345,11 +367,18 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 **Could:** the PDF, the equity context panel, the modified z-score, and literacy by sex.
 
+**Future work (not in this release):** a **rule simulator** ("What if we set a rule?").
+- Inputs: threshold T, low years K, year window, and a "need first" toggle.
+- Outputs: LGUs flagged, collection–spending gap held, breakdown by region and province, and share in the top need quartile. All outputs are labeled hypothetical.
+
+It was deferred so the release can focus on the ranking and typology, which already answer "who first, and what to do". T and K remain adjustable settings, so the reach of a threshold can still be seen in the typology counts.
+
 ## 11. Acceptance checks
 
 - [ ] SEF totals reconcile with no double counting and no unexplained duplicate keys. Join counts are reported.
 - [ ] The metrics in sections 6.1–6.4 match a hand calculation for 3 sample LGUs, including one HUC and one with zero collections.
-- [ ] Changing a weight, T or K updates the map, table, profile, simulator and context strip consistently.
+- [ ] Changing a weight, T or K updates the map, ranking, typology counts, profile and context strip consistently.
+- [ ] Every scorable LGU is in exactly one action group, and group counts match the table.
 - [ ] No UI text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Province governments never appear summed with their municipalities and are never shaded on the LGU map layer.
 - [ ] Regional literacy never appears as a municipality's own value.
@@ -359,7 +388,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 ## 12. Changes in v1.0
 
-- Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, a rule simulator and a new action queue.
+- Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, an **action typology** (priority review, technical assistance, national support candidate, reporting fix) as the core output, and a new action queue. The rule simulator is deferred to future work.
 - Kept the v0.10 design: zoomable map, single page, place profile, context strip, search fallback, missing-value hatching, provenance and validation rules, and the FastAPI + React architecture.
 - Added mandatory wording rules (section 2).
 - Clarified that the SEF raw file has 0 duplicate LGU-year keys when keyed with LGU type, so nothing is dropped.
