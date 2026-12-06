@@ -1,0 +1,124 @@
+{
+  "version": "1.0.0",
+  "status": "adopted_for_implementation",
+  "source": "AGENTS/PRD.md v1.1, sections 2, 5, 6 and 7.6",
+  "window": {
+    "start_fiscal_year": 2019,
+    "end_fiscal_year": 2025,
+    "min_valid_years_for_score": 3,
+    "complete_window_required_for_chronic": true
+  },
+  "metrics": {
+    "low_ratio_threshold": 0.6,
+    "chronic_low_year_count": 4,
+    "ratio_score_cap": 1.5,
+    "min_valid_years_for_volatility": 4,
+    "zero_collections_ratio": "undefined",
+    "positive_collections_zero_spending": "verify_reporting",
+    "gap_php_meaning": "same-year nonnegative collection minus spending difference; not a cash balance"
+  },
+  "peers": {
+    "dimensions": [
+      "lgu_type",
+      "income_class"
+    ],
+    "lgu_types": [
+      "municipality",
+      "component_city",
+      "highly_urbanized_city",
+      "province_government"
+    ],
+    "minimum_cohort_size": 15,
+    "small_cohort_policy": "Within each LGU type, form disjoint income-class bins. Repeatedly select the smallest bin below 15 (tie: lower class number) and merge it with the adjacent bin having more units (tie: lower class number). If the whole LGU type has fewer than 15 units, suppress peer percentiles. Record final bin membership.",
+    "province_need_component": "unavailable",
+    "income_class_order": [
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "5th",
+      "6th"
+    ],
+    "missing_income_class_policy": "suppress_peer_percentiles_until_class_verified"
+  },
+  "risk": {
+    "default_weights": {
+      "spending": 0.4,
+      "traceability": 0.3,
+      "need": 0.2,
+      "volatility": 0.1
+    },
+    "missing_component_policy": "exclude_and_renormalize_available_weights; disclose_missing_component",
+    "robust_top_fraction": 0.1,
+    "sensitivity_weights": {
+      "equal": {
+        "spending": 0.25,
+        "traceability": 0.25,
+        "need": 0.25,
+        "volatility": 0.25
+      },
+      "spending_heavy": {
+        "spending": 0.6,
+        "traceability": 0.2,
+        "need": 0.1,
+        "volatility": 0.1
+      },
+      "traceability_heavy": {
+        "spending": 0.2,
+        "traceability": 0.6,
+        "need": 0.1,
+        "volatility": 0.1
+      }
+    },
+    "poverty_cv_sensitivity_cutoff_pct": 20
+  },
+  "simulator": {
+    "threshold_min": 0.4,
+    "threshold_max": 0.9,
+    "low_year_count_min": 2,
+    "low_year_count_max": 7,
+    "outputs_are_hypothetical": true
+  },
+  "actions": [
+    {
+      "id": "chronic_low_ratio",
+      "when": "complete window and low_years >= K",
+      "request": "Local School Board technical assistance and official approved budget, obligations, disbursements and balances"
+    },
+    {
+      "id": "high_need_chronic",
+      "when": "chronic_low_ratio and need percentile >= 0.75",
+      "request": "Priority review of education need and current SEF records"
+    },
+    {
+      "id": "high_traceability_share",
+      "when": "traceability share >= 90th percentile of eligible peer group",
+      "request": "School-level expenditure breakdown"
+    },
+    {
+      "id": "robust_risk",
+      "when": "risk in top 10% under default and all sensitivity settings",
+      "request": "DILG and DepEd division review"
+    },
+    {
+      "id": "unusual_year",
+      "when": "absolute modified z-score > 3.5 with valid cohort and nonzero MAD",
+      "request": "Verify source records for that fiscal year",
+      "priority": "could"
+    }
+  ],
+  "suppression_reasons": [
+    "missing_or_ambiguous_psgc",
+    "duplicate_or_conflicting_source_rows",
+    "missing_income_or_expenditure_sheet",
+    "invalid_or_zero_collections",
+    "positive_collections_zero_spending_pending_verification",
+    "category_total_mismatch",
+    "incomplete_window",
+    "insufficient_valid_years",
+    "missing_or_unreliable_need_context",
+    "peer_group_below_minimum",
+    "zero_median_absolute_deviation"
+  ],
+  "mandatory_label": "Associations and flags do not establish inefficiency or wrongdoing."
+}

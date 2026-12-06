@@ -12,3 +12,9 @@ data/**/raw/
 
 # Local Claude Code project notes
 CLAUDE.md
+
+# Local application environments and generated output
+.venv/
+__pycache__/
+.pytest_cache/
+outputs/

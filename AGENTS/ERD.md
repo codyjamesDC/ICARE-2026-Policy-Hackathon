@@ -97,13 +97,6 @@ erDiagram
         decimal gaa_per_learner_php
         string nir_status
     }
-    MAP_AREA {
-        string map_area_key PK
-        string geography_level
-        string psgc_code
-        string boundary_version
-        string geometry_ref
-    }
     RULE_SHEET {
         string rule_version PK
         string weights
@@ -153,8 +146,6 @@ erDiagram
     RULE_SHEET ||--o{ RISK_RESULT : parameterizes
     LGU ||--o{ ACTION_PROMPT : prompts
     RULE_SHEET ||--o{ ACTION_PROMPT : defines
-    MAP_AREA }o--|| LGU : shapes
-    MAP_AREA }o--|| REGION : shapes
 ```
 
 ### Notes on the entities
@@ -168,10 +159,6 @@ erDiagram
 
 **`REGIONAL_CONTEXT`** holds region-only values: FLEMMS 2024 functional literacy (population aged 10–64), 2023 regional poverty, learners per school, and FY 2024 GAA per learner. These are never joined to an LGU as its own value.
 
-**`MAP_AREA`** holds simplified PSGC-keyed shapes from faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).
-- LGU-level shapes exist for cities and municipalities only.
-- Province governments have no separate shape and are reached through the table and search.
-- Region shapes include NIR.
 
 **`RISK_RESULT` and `ACTION_PROMPT`** are derived per LGU × rule version × setting (weights, T, K, window). The API recomputes them on request. They are stored only as pre-computed defaults and are never treated as source facts.
 
@@ -190,7 +177,6 @@ erDiagram
 | `POVERTY_OBSERVATION` | Geography × survey year | 2023 municipal SAE workbook; PSA HUC and regional series |
 | `LGU_ENROLMENT` | LGU × school year (SY 2024–25) | DepEd enrolment, public schools, aggregated by school location |
 | `REGIONAL_CONTEXT` | Region × reference year | FLEMMS 2024, PSA poverty 2023, enrolment, BetterGov DepEd GAA FY 2024 |
-| `MAP_AREA` | Area × boundary version | faeldon/philippines-json-maps (PSGC 3Q 2026) |
 | `RULE_SHEET` | One version of weights / T / K / window / rules | Product-defined (PRD §6–7) |
 | `RISK_RESULT` | LGU × rule version × setting | Derived (PRD §6.1–6.4) |
 | `ACTION_PROMPT` | LGU × rule version × setting × rule | Derived (PRD §7.6) |
@@ -234,7 +220,7 @@ erDiagram
 - Metrics match a hand calculation for 3 sample LGUs (one HUC, one with zero collections).
 - Missing components are never imputed; an LGU with fewer than 3 valid years gets no spending score and is marked "insufficient data".
 - Poverty CV > 20% is flagged and tested in the sensitivity setting that excludes it.
-- Province governments are never shaded on the LGU map layer and never summed with their municipalities.
+- Province governments are never summed with their municipalities.
 - Regional literacy and poverty never appear as an LGU's own value.
 - Every displayed value carries its source, unit, level and period; missing values are distinct from low values.
 - The wording rules (PRD §2) hold in every label, export and document.
