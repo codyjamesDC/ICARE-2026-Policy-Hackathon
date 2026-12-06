@@ -94,7 +94,7 @@ There are only **two levels: Regional and LGU.** This matches the grains of the 
 | PSA FLEMMS 2024 | `data/PSA/Education/Regional_Learning_Literacy/` | Regional functional literacy (context) |
 | DepEd GAA agency-region panel | `data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.csv` | Regional DepEd appropriations per learner (context) |
 | ARI | `data/LGF/ARI/lgu_ari_2009_2025.csv` | Income-class fallback |
-| Boundaries | `data/External/boundaries/` (faeldon/philippines-json-maps, PSGC 3Q 2026, MIT) | Region and city/municipality shapes |
+| Boundaries | `data/Boundaries/geojson-medres/geojson/` (Philippine Administrative Boundaries JSON Maps, PSGC 3Q 2026; underlying OCHA/NAMRIA/PSA attribution) | Region and city/municipality shapes |
 
 Team-supplied outside sources (SAE, PSGC, Census, boundaries) are cited in the README and on charts, and the Organizing Committee is notified with links (HACKATHON_GUIDE §4.1).
 

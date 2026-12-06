@@ -23,27 +23,33 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 0: Setup and contract (Must)
 
-- [ ] Create `.venv` and pinned `requirements.txt` (pandas, numpy, scipy, fastapi, uvicorn, pytest). Scaffold `web/` (React + TypeScript + Vite, Plotly.js).
-- [ ] Fix the method defaults:
+- [x] Create `.venv` and pinned Python dependencies (pandas, numpy, scipy, FastAPI, Uvicorn, pytest). Scaffold `web/` with React, TypeScript, Vite and Plotly.js; pin npm dependencies and document install/build/run commands. Docker is not required for the local build. See `docs/SETUP.md`.
+- [x] Fix the method defaults in `config/rules.v1.json`:
   - weights S 0.40 / T 0.30 / N 0.20 / V 0.10;
   - T = 0.60 and K = 4;
   - window FY 2019–2025;
   - ratio cap 1.5;
-  - at least 3 valid years to score, at least 4 for volatility;
+  - all seven valid FY 2019–2025 observations for the default chronic “4 of 7” flag; label incomplete windows *insufficient coverage*;
+  - at least 3 valid years for the pooled score;
+  - at least 4 valid years for volatility;
   - peer minimum 15;
   - top 10% for robust flags.
-- [ ] Write the versioned rule sheet: the action rules (PRD §7.6), suppression reasons and peer-group merges.
-- [ ] Obtain the boundary files (faeldon/philippines-json-maps, PSGC 3Q 2026, MIT). Cite them and notify the Organizing Committee together with the SAE, PSGC and Census sources.
+- [x] Write the versioned rule sheet: `config/rules.v1.json` records action rules (PRD §7.6), suppression reasons and a deterministic peer-group merge rule.
+- [x] Inventory and validate the needed files in `data/Boundaries/geojson-medres/geojson/`: 18 region shapes and 1,642 city/municipality shapes match the supplied PSGC workbook. The repeatable check is `pipeline/validate_boundaries.py`; see `docs/BOUNDARY_PROVENANCE.md`.
+- [x] Confirm the extracted boundary package against upstream release v1.1.1 and its published SHA-256 checksum. Record both the GeoJSON project and underlying OCHA/NAMRIA/PSA attribution in `docs/BOUNDARY_PROVENANCE.md` and `config/boundaries.v1.json`.
+- [ ] Notify the Organizing Committee about team-supplied boundaries, SAE, PSGC and Census sources through the official channel. A source-linked draft is in `docs/EXTERNAL_SOURCE_NOTICE.md`; the team must confirm its acquisition records and authorize sending it.
 
 **Exit check:** the environment rebuilds from documented commands; defaults and rules are written down before results are looked at.
 
 ## Phase 1: Data pipeline (Must)
 
-- [ ] **SEF:**
-  - Split by `source_sheet` and merge on (fiscal year, province, LGU name, **LGU type**). Report duplicate counts with and without LGU type; expect 0 with it, and drop nothing.
-  - Use `Total Expenditures` for spending and never also sum the categories. Keep General Admin, Others, Elementary, Secondary and the other categories.
-  - Flag zero collections and zero spending (possible non-reporting).
-- [ ] **PSGC:** link SEF through the existing reviewed crosswalk (`pipeline/build_sef_psgc_crosswalk.py`). Attach LGU type (municipality / component city / HUC / province government), income class (PSGC, with ARI as fallback) and current region (NIR included).
+- [ ] **Snapshot and profile SEF:** read the CSV without changing it. Record checksum, source file, CSV row number, extraction date and pipeline version; verify FY 2009–2025 coverage, `source_sheet`, nominal PHP units, required columns, types and row counts by year, type and sheet.
+- [ ] **Audit SEF keys:** check `(fiscal_year, Region, Province, LGU Name, LGU Type, source_sheet)` uniqueness. Report apparent duplicates when LGU type is omitted; inspect exact or conflicting rows rather than dropping the stated 99 apparent duplicates. Keep missing, zero and possible non-reporting distinct. Block publication on unresolved conflicting keys.
+- [ ] **Resolve PSGC:** use the existing reviewed SEF crosswalk and fix tables (`pipeline/build_sef_psgc_crosswalk.py`). Retain original place names, PSGC, match method, LGU type and current region; report matched, excluded, ambiguous and unmatched counts by year. Keep province governments separate and exclude unresolved places from PSGC-based rankings.
+- [ ] **Build `sef_annual`:** split Income and Expenditures, then join one of each on the full LGU-year key including LGU type. Use `Income | RPT Collections (SEF)` and `Expenditures | Total Expenditures` as the authoritative reported amounts. Preserve category columns and both source-row references; record missing-sheet status. Never add the total to its category children.
+- [ ] **Reconcile and gate:** check mutually exclusive category sums against reported total using a documented rounding tolerance; inspect negative/nonnumeric values, missing sheets, unexpected years and duplicate annual keys. Compare SEF collections with SRE `Real Property Tax | Special Education Fund` and report the agreement rate, without replacing SEF values. Write machine-readable exceptions and `outputs/coverage.json`; suppress affected rows from scoring.
+- [ ] **Derive SEF metrics:** compute the section 6.1 ratios, shares and same-year collection–spending gap only on eligible rows. Verify zero-collection and zero-spending behavior. Build window metrics with explicit `years_valid`; require complete FY 2019–2025 coverage for the default chronic flag.
+- [ ] **Add peers:** attach income class (PSGC, with ARI as fallback) and create documented LGU-type × income-class cohorts. Record every small-cohort merge before calculating peer percentiles.
 - [ ] **Need inputs** (cities and municipalities only):
   - 2023 SAE poverty and CV, mapped to PSGC through the correspondence code (City/Mun levels only);
   - HUC and independent-city poverty from the PSA 2023 series;
@@ -53,10 +59,10 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - 2023 regional poverty;
   - learners per school;
   - FY 2024 DepEd OSEC GAA per learner, with the NIR rule (VI + VII + NIR combined, never split).
-- [ ] **Validation:** compare SEF collections with SRE `Real Property Tax | Special Education Fund`, and report every join's matched / excluded / unmatched counts in `outputs/coverage.json`.
-- [ ] Write the pre-computed tables to `outputs/`: `lgu.csv`, `lgu_year.csv`, `regions.csv`, `coverage.json`, and simplified PSGC-keyed GeoJSON for regions and cities/municipalities.
+- [ ] **Publish versioned outputs:** write the annual SEF table, LGU window table, peer/risk results, regional summaries, action results, coverage and exceptions to `outputs/`. Each result carries source versions, periods, rule version, coverage and suppression reason. Do not fill missing context from a different geography or year.
+- [ ] **Prepare map assets:** use `country/medres/` for region shapes and `provdists/medres/` for city/municipality shapes. The `municities/medres/` files contain barangay/submunicipality children and are not needed for the LGU map. Convert numeric feature PSGC values to zero-padded 10-digit strings, report unmatched/duplicate shapes and SEF units, and publish simplified map assets only after validation.
 
-**Exit check:** a clean rebuild reproduces the same totals; no unexplained duplicate keys or row multiplication.
+**Exit check:** a clean rebuild reproduces the same totals; no unexplained duplicate keys, row multiplication or category-total mismatches; every ranked LGU has valid input coverage and a traceable source row.
 
 ## Phase 2: Method layer and tests (Must)
 
@@ -66,7 +72,9 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - the simulator (§6.5).
 - [ ] Unit tests (`tests/`):
   - formulas checked by hand for 3 sample LGUs (one HUC, one with zero collections);
-  - the dedupe rule and no double counting;
+  - full-key uniqueness, no accidental dropping of same-named LGUs and no category double counting;
+  - incomplete seven-year windows suppress the default chronic flag;
+  - zero spending with positive collections triggers verification, not a cash-balance claim;
   - missing components never imputed;
   - contributions sum to the risk score.
 
@@ -133,6 +141,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   Keep the organizers' dataset README as `docs/DATA_REPOSITORY_README.md`.
 - [ ] `LICENSE.md` (MIT).
 - [ ] Test setup on a clean machine: install, rebuild the data, build the frontend, start one FastAPI server.
+- [ ] Verify the boundary release and all outside-source citations, including the underlying OCHA/NAMRIA/PSA attribution; report PSGC map coverage and leave unmatched areas unavailable.
 - [ ] Wording check: no UI or document text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Run the PRD §11 acceptance checks.
 - [ ] Record the 5-minute video and add its unlisted YouTube link to the README before the cutoff.
