@@ -5,16 +5,16 @@ The SEF panel identifies LGUs by name only. This script assigns each unique
 joined to PSA poverty (SAE) and population data by code, not by name.
 
 Matching order (first rule that applies wins):
-  1. Reviewed name-fix table      data/sef_psgc_name_fixes.csv     (human-checked)
+  1. Reviewed name-fix table      data/External/sef_psgc_name_fixes.csv (human-checked)
   2. Automatic match              official PSGC name or a listed old name, within
                                   the same province (province names resolved through
-                                  data/sef_psgc_province_fixes.csv where needed)
-  3. Otherwise UNRESOLVED         listed in data/sef_psgc_review_queue.csv with
+                                  data/External/sef_psgc_province_fixes.csv where needed)
+  3. Otherwise UNRESOLVED         listed in data/External/sef_psgc_review_queue.csv with
                                   suggested candidates, for a person to decide
 
 Outputs:
-  data/sef_psgc_crosswalk.csv     one row per SEF (province, LGU name, LGU type)
-  data/sef_psgc_review_queue.csv  only written while unresolved names remain
+  data/External/sef_psgc_crosswalk.csv     one row per SEF (province, LGU name, LGU type)
+  data/External/sef_psgc_review_queue.csv  only written while unresolved names remain
 
 Validation (the script exits with an error if any check fails):
   * every fix-table code exists in the PSGC file
@@ -36,12 +36,13 @@ from xlsx_reader import read_sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+EXT = DATA / "External"  # team-added supplemental sources and derived crosswalk files
 SEF_CSV = DATA / "LGF" / "SEF" / "lgu_sef_2009_2025.csv"
-PSGC_XLSX = DATA / "PSGC-3Q-2026-Publication-Datafile.xlsx"
-PROVINCE_FIXES = DATA / "sef_psgc_province_fixes.csv"
-NAME_FIXES = DATA / "sef_psgc_name_fixes.csv"
-OUT_CROSSWALK = DATA / "sef_psgc_crosswalk.csv"
-OUT_REVIEW = DATA / "sef_psgc_review_queue.csv"
+PSGC_XLSX = EXT / "PSGC-3Q-2026-Publication-Datafile.xlsx"
+PROVINCE_FIXES = EXT / "sef_psgc_province_fixes.csv"
+NAME_FIXES = EXT / "sef_psgc_name_fixes.csv"
+OUT_CROSSWALK = EXT / "sef_psgc_crosswalk.csv"
+OUT_REVIEW = EXT / "sef_psgc_review_queue.csv"
 
 TYPE_TO_LEVEL = {"City": "City", "Municipality": "Mun", "Province": "Prov"}
 
