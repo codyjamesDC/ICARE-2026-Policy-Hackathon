@@ -1,12 +1,12 @@
 # DepEd Basic Education SEF Fairness Dashboard: Roadmap
 
-**Status:** Proposed implementation plan (aligned to PRD v0.9)
+**Status:** Proposed implementation plan (aligned to PRD v0.9.1)
 **Date:** 6 December 2026
 **Companions:** [PRD.md](PRD.md) · [ERD.md](ERD.md)
 
 ## Objective and release rule
 
-Deliver one filterable decision-support dashboard built around a zoomable Philippine map.
+Deliver one self-hosted browser decision-support dashboard (Python/FastAPI API + React/TypeScript frontend, served from one local process) built around a zoomable Philippine map.
 
 - **Zoomed out, all 17 regions:** regional fairness using published SY 2021–22 Grade 6 NAT, 2021 regional poverty, learners per school, city+municipal SEF per learner, and FY 2021 DepEd GAA appropriations. GAA is kept separate from SEF.
 - **Zoomed in, all cities and municipalities:** fairness using FY 2023 SEF, SY 2023–24 public enrolment and 2023 municipal poverty. Municipal NAT (SY 2023–24) is added only where it can be computed, in CAR and Regions I, III, VIII and IX.
@@ -35,7 +35,9 @@ Complete phases in dependency order. An indicator can remain unavailable when it
   - suppression reasons.
 - [ ] Create an indicator catalog with formula, unit, geography, period, source and enablement rule.
 - [ ] Use "spending-to-collection ratio" wording everywhere. Agree on plain-language labels for missing data, fairness results and review flags.
-- [ ] Establish the project environment (`.venv`, pinned dependencies), directory conventions and rebuild/launch commands.
+- [ ] Adopt Python/FastAPI for all calculations and JSON endpoints, and React + TypeScript with Vite for the browser interface. Document a frontend build served with the API from one local FastAPI process; public hosting is not required.
+- [ ] Define the selected-place profile and first charts: peer comparison dot plot and assessment-coverage bar, then municipal SEF trend and spending-category charts. The heatmap stays a later enhancement.
+- [ ] Establish pinned Python (`.venv`) and JavaScript dependencies, directory conventions, and commands to rebuild data, build the frontend and start the server. Default to a host-local address; private-network access is an explicit operator choice.
 - [ ] Record open source and licensing questions in a decision log. Notify the Organizing Committee of outside sources (SAE, PSGC, Census Table B, boundaries).
 
 **Exit check:** The team can state exactly what each screen may claim, how fairness is computed, and can reproduce the environment.
@@ -84,14 +86,17 @@ Complete phases in dependency order. An indicator can remain unavailable when it
   - Gini/Lorenz;
   - NAT-adjusted variant within the NAT set only;
   - sensitivity runs.
+- [ ] Define typed API response contracts for place profiles, map layers, fairness results (per weight setting), peer rows, coverage, rule evidence, source drill-down and unavailable states. Keep all calculations in Python so map, charts and PDF use the same values.
 - [ ] Derive action results from the approved rule sheet. Keep both fired and suppressed rules, with inputs and reasons.
 - [ ] Generate lineage and reconciliation reports. Reject unexplained duplicate keys or row multiplication.
 
 **Exit check:** A clean rebuild yields the same amounts and fairness results, and flags any unexplained change.
 
-## Phase 4: Core dashboard (search first)
+## Phase 4: Self-hosted application and place profile (search first)
 
-- [ ] Implement the one-page layout, level selector, place search, shared filters and persistent context strip (place, FY/SY/poverty year, weights, data version).
+- [ ] Implement read-only FastAPI endpoints: place search, place profile, fairness result for given weights, fiscal indicators, source/calculation details and CSV export. Serve the built React frontend from the same local process.
+- [ ] Implement the React single-page shell: level selector, place search, shared filters and persistent context strip (place, FY/SY/poverty year, weights, data version). Selecting a place opens one profile.
+- [ ] Place profile charts: peer comparison dot plot (funding per learner and NAT as separate measures), eligible-vs-matched Grade 6 school coverage bar for NAT municipalities, then the municipal SEF fiscal-year trend and spending-category bar. No one-wave NAT trend.
 - [ ] Fairness panel:
   - criteria values and percentiles;
   - need index, gap, quadrant, fair-share ratio and benchmark;
@@ -103,7 +108,7 @@ Complete phases in dependency order. An indicator can remain unavailable when it
 - [ ] Action queue beside the evidence, with rule version, inputs and suppression reasons.
 - [ ] Test representative LGUs, missing values, zero collections, a HUC, a CV > 20% place, a NAT municipality and a province-government record.
 
-**Exit check:** A user can find any LGU, see its fairness result and trace every number to its source. **First usable milestone.**
+**Exit check:** A user can start the local server, find any LGU in the browser, see its fairness result and trace every number to its source. **First usable milestone.**
 
 ## Phase 5: Map, peers and patterns
 
@@ -136,7 +141,7 @@ Complete phases in dependency order. An indicator can remain unavailable when it
 - [ ] Scatterplots and Spearman correlations (e.g. poverty vs SEF per learner; NAT vs SEF per learner within the NAT set) with n, missingness and exclusions.
 - [ ] Sensitivity report: rank stability across weight presets and exclusions; list of places that are "high need, low SEF" under every setting.
 - [ ] Benjamini–Hochberg only for predefined batches.
-- [ ] Optional PDF from the same result object, including weights, method, periods, coverage, sources and suppressed rules.
+- [ ] Optional PDF through a FastAPI download endpoint, from the same result object, including weights, method, periods, coverage, sources and suppressed rules.
 - [ ] Test statistical edge cases: ties, constant variables, small cohorts, MAD = 0, empty NAT set.
 
 **Exit check:** A researcher can reproduce any displayed result with its weights and assumptions. The PDF matches the screen.
@@ -144,6 +149,7 @@ Complete phases in dependency order. An indicator can remain unavailable when it
 ## Phase 8: End-to-end verification and release
 
 - [ ] Test planner and resident journeys: map → region → municipality → fairness → source → PDF.
+- [ ] Verify a clean local build starts the built React app and JSON API from one FastAPI server, with no public hosting or account dependency. Test the host-local address and any configured private-network access.
 - [ ] Reconcile map, chart, table, drill-down, CSV and PDF values for sampled places.
 - [ ] Verify:
   - no regional NAT is copied to a municipality;
