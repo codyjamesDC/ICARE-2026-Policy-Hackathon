@@ -1,4 +1,4 @@
-"""SEF Watch API engine: recompute results for any user setting (PRD v1.2 §9).
+"""EDU-Moneytor API engine: recompute results for any user setting (PRD v1.2 §9).
 
 The pipeline (``pipeline/build_sefwatch.py``) publishes the static inputs to
 ``outputs/``. This module loads them once and re-runs the same ``sefwatch.core``

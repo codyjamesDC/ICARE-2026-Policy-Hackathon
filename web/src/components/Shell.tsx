@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from 'react'
+import { api, type LguRow, type Setting } from '../api'
+import { GROUP_COLORS, TYPE_LABELS } from '../format'
+
+export type View = 'dashboard' | 'ranking' | 'regions' | 'queue' | 'method'
+
+// Minimal inline icons (no icon library needed).
+const ICONS: Record<string, string> = {
+  dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+  ranking: 'M3 17h4v4H3v-4zm7-6h4v10h-4V11zm7-8h4v18h-4V3z',
+  regions: 'M15 4l-6-2-6 2v16l6-2 6 2 6-2V2l-6 2zm-6 14V4m6 16V6',
+  queue: 'M4 6h16M4 12h16M4 18h10',
+  method: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 6v.01M11 11h1v6h1',
+  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-3a7.4 7.4 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14.5 2h-5l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2l.4 2.6h5l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
+  search: 'M11 4a7 7 0 105.3 11.6L21 20M11 4a7 7 0 010 14',
+  info: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 9v6m0-10v.01',
+  collapse: 'M15 6l-6 6 6 6',
+}
+
+export function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICONS[name]} />
+    </svg>
+  )
+}
+
+const NAV: { id: View; label: string; icon: string }[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { id: 'ranking', label: 'LGU Ranking', icon: 'ranking' },
+  { id: 'regions', label: 'Regions', icon: 'regions' },
+  { id: 'queue', label: 'Follow-up Queue', icon: 'queue' },
+  { id: 'method', label: 'Method & Sources', icon: 'method' },
+]
+
+type SidebarProps = {
+  view: View
+  onView: (v: View) => void
+  onSettings: () => void
+  collapsed: boolean
+  queueCount: number | null
+  version: string
+}
+
+export function Sidebar({ view, onView, onSettings, collapsed, queueCount, version }: SidebarProps) {
+  return (
+    <nav className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Main">
+      <div className="logo">
+        <div className="logo-mark" aria-hidden><span>₱</span></div>
+        {!collapsed && (
+          <div>
+            <b>EDU-Moneytor</b>
+            <small>School fund accountability DSS</small>
+          </div>
+        )}
+      </div>
+      <ul>
+        {NAV.map((n) => (
+          <li key={n.id}>
+            <button className={`nav-item ${view === n.id ? 'on' : ''}`} onClick={() => onView(n.id)} title={n.label} aria-current={view === n.id ? 'page' : undefined}>
+              <Icon name={n.icon} />
+              {!collapsed && <span>{n.label}</span>}
+              {!collapsed && n.id === 'queue' && queueCount != null && <em className="badge">{queueCount}</em>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="sidebar-foot">
+        <button className="nav-item" onClick={onSettings} title="Settings">
+          <Icon name="settings" />
+          {!collapsed && <span>Settings</span>}
+        </button>
+        {!collapsed && <p className="ver">{version}</p>}
+      </div>
+    </nav>
+  )
+}
+
+// Global search in the top bar: type a name, province or PSGC; pick a result to open its profile.
+export function GlobalSearch({ setting, onPick }: { setting: Setting; onPick: (psgc: string) => void }) {
+  const [q, setQ] = useState('')
+  const [rows, setRows] = useState<LguRow[]>([])
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (q.trim().length < 2) return
+    let alive = true
+    const id = setTimeout(() => {
+      api.risk(setting, { level: 'all', q: q.trim(), limit: 8, sort: 'risk_rank' })
+        .then((r) => alive && setRows(r.rows))
+        .catch(() => alive && setRows([]))
+    }, 250)
+    return () => {
+      alive = false
+      clearTimeout(id)
+    }
+  }, [q, setting])
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false)
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
+
+  const shown = q.trim().length >= 2 ? rows : []
+  return (
+    <div className="search" ref={box}>
+      <Icon name="search" size={16} />
+      <input
+        type="search" value={q} placeholder="Search city, municipality, province or PSGC…" aria-label="Search LGUs"
+        onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)}
+      />
+      {open && shown.length > 0 && (
+        <ul className="search-results" role="listbox">
+          {shown.map((r) => (
+            <li key={r.psgc10}>
+              <button onClick={() => { onPick(r.psgc10); setOpen(false) }}>
+                <i className="dot" style={{ background: GROUP_COLORS[r.action_group] }} />
+                <span><b>{r.name}</b><small>{TYPE_LABELS[r.lgu_type] ?? r.lgu_type} · {r.province_name ?? r.region_name}</small></span>
+                <em>{r.action_group}</em>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

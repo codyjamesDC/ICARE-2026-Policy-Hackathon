@@ -329,10 +329,10 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
 }
 
 // ================================================================= method note
-export function MethodNote({ meta }: { meta: Meta }) {
+export function MethodNote({ meta, open }: { meta: Meta; open?: boolean }) {
   return (
-    <details className="card method">
-      <summary>How SEF Watch works — method, sources and wording</summary>
+    <details className="card method" open={open}>
+      <summary>How EDU-Moneytor works — method, sources and wording</summary>
       <div className="method-grid">
         <div>
           <h4>The three gaps</h4>

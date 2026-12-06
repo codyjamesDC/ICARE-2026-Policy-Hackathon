@@ -1,4 +1,4 @@
-// Thin client for the SEF Watch FastAPI service. The browser only displays
+// Thin client for the EDU-Moneytor FastAPI service. The browser only displays
 // values returned here; all scoring is computed in Python (PRD v1.2 §9).
 
 export type Setting = {

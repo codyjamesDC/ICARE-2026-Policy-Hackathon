@@ -1,4 +1,4 @@
-# SEF Watch: Roadmap
+# EDU-Moneytor: Roadmap
 
 **Status:** Proposed implementation plan (aligned to PRD v1.2)
 **Date:** 7 December 2026
@@ -7,7 +7,7 @@
 
 ## Objective and release rule
 
-Deliver **SEF Watch**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry points are **ranked tables, regional summaries, place search, and LGU profiles**.
+Deliver **EDU-Moneytor**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry points are **ranked tables, regional summaries, place search, and LGU profiles**.
 
 The tool flags LGUs on three gaps:
 
@@ -207,4 +207,4 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [ ] Seek SEF expenditure reports by school level to close the traceability gap.
 - [ ] Add a year selector for other need periods (e.g. poverty 2021 / SY 2021–22).
 
-Automatic funding decisions, reallocation and optimization stay out of scope. SEF Watch produces review prompts only.
+Automatic funding decisions, reallocation and optimization stay out of scope. EDU-Moneytor produces review prompts only.
