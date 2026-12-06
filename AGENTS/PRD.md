@@ -1,7 +1,7 @@
 # Product Requirements Document
 
 **Product:** SEF Watch: Following the School Fund
-**Version:** 1.1: three-gap SEF accountability method with table-first design
+**Version:** 1.2: three-gap SEF accountability method with an interactive Philippine map plus ranked tables
 **Date:** 7 December 2026
 **Event:** ICARE 2026 Policy Hackathon, Student Track, "Debugging the Bureaucracy"
 **Deadline:** 7 December 2026, 1:30 PM PHT (internal; official cutoff 2:00 PM PHT)
@@ -67,7 +67,7 @@ There are only **two levels: Regional and LGU.** This matches the grains of the 
 
 - **LGU level: every LGU in the SEF panel.** The three-gap risk score is computed here, one row per LGU, identified by its 10-digit PSGC code.
   - LGU types are municipality, component city, HUC and province government. Each type is scored only within its own peer group (section 5.3), so a province government is never compared with a town.
-  - Cities, municipalities, HUCs and province governments are all accessible through search and the triage table.
+  - Cities, municipalities and HUCs are shaded and clickable on the map. Province governments have no separate shape (their area overlaps their towns), so they, like every LGU, are also reachable through search and the triage table.
   - A province government's SEF is never summed with its municipalities' SEF; they are separate funds.
   - The Need gap (N) uses municipal or HUC poverty and learners per school, so it is not available for province governments.
 - **Regional level (zoomed out): all 18 regions, including NIR.** Shows regional aggregates of city and municipal results (section 6.6) plus regional context:
@@ -94,8 +94,9 @@ There are only **two levels: Regional and LGU.** This matches the grains of the 
 | PSA FLEMMS 2024 | `data/PSA/Education/Regional_Learning_Literacy/` | Regional functional literacy (context) |
 | DepEd GAA agency-region panel | `data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.csv` | Regional DepEd appropriations per learner (context) |
 | ARI | `data/LGF/ARI/lgu_ari_2009_2025.csv` | Income-class fallback |
+| Map boundaries | `data/External/boundaries/` (faeldon/philippines-json-maps, PSGC 3Q 2026, MIT licence) | Region and city/municipality shapes for the interactive map, joined on PSGC |
 
-Team-supplied outside sources used by the product (such as SAE and PSGC) are cited in the README and on charts, and the Organizing Committee is notified with links (HACKATHON_GUIDE §4.1).
+Team-supplied outside sources used by the product (PSGC, 2023 SAE, DepEd enrolment and map boundaries) are cited in the README and on charts, and the Organizing Committee is notified with links (HACKATHON_GUIDE §4.1).
 
 ### 5.2 Periods
 
@@ -151,7 +152,7 @@ The Python pipeline uses the BLGF SEF panel as the source of truth for **reporte
 - At least 5 years keeps every chronic and priority case found under the looser rule, while still requiring most of the window.
 - Gaps in reporting are not hidden: they are surfaced in the "Insufficient data" group as a data-verification task. Incomplete reporting in those regions is itself an accountability finding.
 
-**Release order:** Publish the annual SEF table and quality report first. Enable rankings, typology groups and regional summaries only after their input gates pass. The API, charts, exports and optional PDF consume the same versioned outputs so every displayed figure traces to source rows and its calculation rule.
+**Release order:** Publish the annual SEF table and quality report first. Enable rankings, typology groups, map layers and regional summaries only after their input gates pass. The API, charts, exports and optional PDF consume the same versioned outputs so every displayed figure traces to source rows and its calculation rule.
 
 ## 6. Methods
 
@@ -218,7 +219,7 @@ Each score is a percentile within the peer group, oriented so that higher means 
 `Risk = (w_S·S + w_T·T + w_N·N + w_V·V) / Σ w`, using only the components available for the LGU. A missing component is shown and never imputed.
 
 - **Default weights:** S 0.40, T 0.30, N 0.20, V 0.10. They are published, adjustable with sliders, and recomputed in Python through the API.
-- **Sensitivity:** risk is recomputed under four alternative settings:
+- **Sensitivity:** risk is recomputed under five alternative settings:
   - equal weights;
   - spending-heavy (0.6 / 0.2 / 0.1 / 0.1);
   - traceability-heavy (0.2 / 0.6 / 0.1 / 0.1);
@@ -267,9 +268,9 @@ Context layers: 2024 functional literacy, 2023 regional poverty, learners per sc
 
 ## 7. Dashboard design
 
-A single page with no tabs, collapsible sections and one shared filter state. Tables and charts label missing values distinctly and retain the context strip and accessibility rules.
+A single page with no tabs, collapsible sections and one shared filter state. **An interactive Philippine map is the main entry point**; the ranked tables, search and profiles sit beside it and share its selection. Tables, map and charts label missing values distinctly and keep the context strip and accessibility rules.
 
-### 7.1 Place finder and regional overview
+### 7.1 Interactive Philippine map and place finder
 
 - **Zoomed out:** 18 regions, shaded by a selectable regional layer from section 6.6.
 - **Zoomed in (LGU level):** cities and municipalities, shaded by a selectable layer. Province governments are reached through search and the triage table:
@@ -281,7 +282,11 @@ A single page with no tabs, collapsible sections and one shared filter state. Ta
   - need gap;
   - crowding alert.
 - Each level has its own colour scale, and its legend names the level, indicator, unit and period. "Not available" is hatched or grey, never shaded as low.
-- Clicking a shape opens the place profile. Search and filters work without the map.
+- **Click a region** to open its regional profile: the region's aggregates (section 6.6), typology group counts, regional Need gap, context (literacy, poverty, learners per school, GAA per learner) and its ranked LGU list. The map then zooms to that region's cities and municipalities.
+- **Click a city or municipality** to open its place profile (section 7.4).
+- Hovering shows the name, the selected layer's value, unit and period.
+- The map, tables and search share one selection: choosing a place in any of them highlights it everywhere.
+- Search and filters work without the map, so every LGU (including province governments and places without a shape) stays reachable.
 
 ### 7.2 Ranking and typology (the core view)
 
@@ -315,10 +320,11 @@ The action queue lists the detailed rules behind each typology group, plus data-
 | Condition | Follow-up action |
 |---|---|
 | `chronic` | Technical assistance to the Local School Board; request approved budget, obligations and balances before drawing conclusions |
-| `chronic` and N ≥ 0.75 | Priority review: high-need area with repeated low spending relative to collections |
+| `chronic` and Need gap ≥ 0.5 | Priority review: high-need area with repeated low spending relative to collections (typology group 1) |
 | Need gap ≥ 0.5 and **not** chronic | Candidate for national support or equalization review: the LGU spends what it collects, but too little SEF reaches each learner. Resources, not management, are the likely issue |
 | Crowding alert | Flag for DepEd division school-capacity review; context only |
-| `untraceable_share_pooled` ≥ peer 90th percentile | Request SEF expenditure reports broken down by school level |
+| `untraceable_share_pooled` = 100% | Request SEF expenditure reports broken down by school level (typology group 4) |
+| `untraceable_share_pooled` ≥ peer 90th percentile (but below 100%) | Secondary "untraceable" tag; same request, lower priority |
 | Robust flag | Include in the DILG / DepEd division priority list |
 | Modified z-score unusual year | Verify that year's records |
 | Zero collections or spending (possible non-reporting), poverty CV > 20%, or invalid join | Data-verification prompt; suppress dependent flags |
@@ -339,13 +345,14 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 - **Method layer:** `sefwatch/core.py` holds the pure functions (window metrics, peer percentiles, risk, sensitivity, action typology, regional aggregates), which are unit-tested.
 - **API:** a FastAPI read-only JSON API (`api/main.py`). Every response carries level, periods, weights, T, K and data version. Endpoints:
   - `/api/risk`
+  - `/api/map/{level}` (level = `region` or `lgu`; values for the selected layer)
   - `/api/typology` (group counts, gap held per group, ranked list per group)
   - `/api/place/{psgc}`
   - `/api/actions`
   - `/api/coverage`
   - `/api/regions`
   - `/api/meta`
-- **Frontend:** React + TypeScript + Vite with Plotly.js (`web/`). The browser only displays API values and never recalculates.
+- **Frontend:** React + TypeScript + Vite with Plotly.js (`web/`). The map is a Plotly choropleth using simplified PSGC-keyed GeoJSON. The browser only displays API values and never recalculates.
 - **Hosting:** one self-hosted FastAPI process serves the built frontend and the API, host-local by default.
 - **PDF:** an optional WeasyPrint PDF built from the same result object (Could priority).
 
@@ -354,7 +361,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 **Must:**
 1. The pipeline and metrics, with tests.
 2. The API.
-3. Place search, the LGU triage table and a regional summary table.
+3. The interactive Philippine map (region layer and clickable city/municipality layer), place search, the LGU triage table and a regional summary table.
 4. The profile charts (collections vs spending; component breakdown).
 5. The action typology: group assignment, summary cards and group filter.
 6. Weight sliders and T/K settings with live recompute.
@@ -377,6 +384,7 @@ It was deferred so the release can focus on the ranking and typology, which alre
 - [ ] The metrics in sections 6.1–6.4 match a hand calculation for 3 sample LGUs, including one HUC and one with zero collections.
 - [ ] Changing a weight, T or K updates the ranking, typology counts, regional summary, profile and context strip consistently.
 - [ ] Every scorable LGU is in exactly one action group, and group counts match the table.
+- [ ] Clicking a region or a city/municipality on the map opens the same profile as search and the table; map values match table values.
 - [ ] Search reaches every LGU type, and regional summary values match the source output for all 18 regions.
 - [ ] No UI text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Province governments remain separate from their municipalities in rankings and regional totals.
@@ -385,9 +393,15 @@ It was deferred so the release can focus on the ranking and typology, which alre
 - [ ] Weights, thresholds and formulas are visible in the app.
 - [ ] A clean environment can rebuild the data, build the frontend and start the single FastAPI server from documented commands.
 
-## 12. Changes in v1.1
+## 12. Changes in v1.2
 
-- Made place search, ranked tables, regional summaries and profiles the geographic access points.
+- Restored the **interactive Philippine map** as the main entry point (click a region for its regional profile and zoom; click a city/municipality for its place profile), alongside search, ranked tables and regional summaries.
+- Re-added the map boundary source and `/api/map/{level}`.
+- Aligned the action queue with the typology rules and corrected the sensitivity count to five settings.
+
+### v1.1 changes
+
+- Made place search, ranked tables, regional summaries and profiles the geographic access points (now alongside the map).
 
 ### Earlier v1.0 changes
 
@@ -407,5 +421,6 @@ Earlier history: v0.10 had the 2024 snapshot, no NAT and regional literacy conte
 - `../docs/DATA_DICTIONARY_SEF.md`, `../docs/SRE_DATA_DICTIONARY.md`, `../docs/DATA_DICTIONARY_POVERTY_THRESHOLDS_INCIDENCE.md`, `../docs/DATA_DICTIONARY_Regional_Learning_Literacy.md`
 - [PSA: 2023 City and Municipal Level Poverty Estimates](https://psa.gov.ph/content/881-cities-and-municipalities-recorded-poverty-incidence-20-percent-or-lower-2023)
 - [PSA Philippine Standard Geographic Code](https://psa.gov.ph/classification/psgc)
+- [faeldon/philippines-json-maps (MIT)](https://github.com/faeldon/philippines-json-maps)
 - [NIST: detection of outliers (modified z-score)](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm)
 - [DBM: obligation rate and budget utilization](https://www.dbm.gov.ph/wp-content/uploads/Our%20Budget/Our%20Budget/2016/2016%20People%27s%20Budget%20PART%202%20OLD.pdf#page=77)

@@ -72,12 +72,15 @@
     },
     "poverty_cv_sensitivity_cutoff_pct": 20
   },
-  "simulator": {
-    "threshold_min": 0.4,
-    "threshold_max": 0.9,
-    "low_year_count_min": 2,
-    "low_year_count_max": 7,
-    "outputs_are_hypothetical": true
+  "future_work": {
+    "simulator": {
+      "status": "future work - not implemented in this release (PRD v1.2 section 10)",
+      "threshold_min": 0.4,
+      "threshold_max": 0.9,
+      "low_year_count_min": 2,
+      "low_year_count_max": 7,
+      "outputs_are_hypothetical": true
+    }
   },
   "actions": [
     {
