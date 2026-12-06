@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "status": "adopted_for_implementation",
-  "source": "AGENTS/PRD.md v1.0, sections 2, 5, 6 and 7.6",
+  "source": "AGENTS/PRD.md v1.1, sections 2, 5, 6 and 7.6",
   "window": {
     "start_fiscal_year": 2019,
     "end_fiscal_year": 2025,

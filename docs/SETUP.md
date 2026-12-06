@@ -8,7 +8,7 @@ placeholder page. Docker is not required.
 
 - Python 3.14
 - Node.js 22.12 or newer and npm
-- The supplied `data/` files, including the PSGC workbook and boundary GeoJSON
+- The supplied `data/` files, including the PSGC workbook
 
 ## Install
 
@@ -29,7 +29,6 @@ npm dependency tree. On Windows, use `.venv\Scripts\python` in place of
 ## Check the setup
 
 ```bash
-.venv/bin/python pipeline/validate_boundaries.py --output outputs/boundaries_validation.json
 cd web
 npm run build
 npm run lint

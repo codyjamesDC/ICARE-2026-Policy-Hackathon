@@ -1,7 +1,7 @@
 # SEF Watch: Roadmap
 
-**Status:** Proposed implementation plan (aligned to PRD v1.0)
-**Date:** 6 December 2026
+**Status:** Proposed implementation plan (aligned to PRD v1.1)
+**Date:** 7 December 2026
 **Deadline:** 7 December 2026, 1:30 PM PHT (internal; official cutoff 2:00 PM PHT)
 **Companions:** [PRD.md](PRD.md) · [ERD.md](ERD.md)
 
@@ -16,8 +16,8 @@ Deliver **SEF Watch**, a self-hosted browser decision-support tool: Python pipel
 | Need | 2023 poverty and SY 2024–25 learners per school |
 
 The tool has **two geographic levels**:
-- **Regional (zoomed out):** 18 regions including NIR. Shows aggregates of city and municipal results plus context (literacy 2024, poverty 2023, GAA FY 2024).
-- **LGU (zoomed in):** every LGU in the SEF panel. Each type (municipality, component city, HUC, province government) is scored within its own peer group. Cities and municipalities are shaded on the map; province governments are reached through the table and search.
+- **Regional:** 18 regions including NIR. Shows aggregates of city and municipal results plus context (literacy 2024, poverty 2023, GAA FY 2024).
+- **LGU:** every LGU in the SEF panel. Each type (municipality, component city, HUC, province government) is scored within its own peer group. Search and the triage table reach every type.
 
 Follow the PRD §10 build priority. Finish every **Must** end to end before any **Should**, and every Should before any **Could**. If time runs short, ship a working Must set. The wording rules in PRD §2 apply to every screen, label, export and document.
 
@@ -35,9 +35,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - peer minimum 15;
   - top 10% for robust flags.
 - [x] Write the versioned rule sheet: `config/rules.v1.json` records action rules (PRD §7.6), suppression reasons and a deterministic peer-group merge rule.
-- [x] Inventory and validate the needed files in `data/Boundaries/geojson-medres/geojson/`: 18 region shapes and 1,642 city/municipality shapes match the supplied PSGC workbook. The repeatable check is `pipeline/validate_boundaries.py`; see `docs/BOUNDARY_PROVENANCE.md`.
-- [x] Confirm the extracted boundary package against upstream release v1.1.1 and its published SHA-256 checksum. Record both the GeoJSON project and underlying OCHA/NAMRIA/PSA attribution in `docs/BOUNDARY_PROVENANCE.md` and `config/boundaries.v1.json`.
-- [ ] Notify the Organizing Committee about team-supplied boundaries, SAE, PSGC and Census sources through the official channel. A source-linked draft is in `docs/EXTERNAL_SOURCE_NOTICE.md`; the team must confirm its acquisition records and authorize sending it.
+- [ ] Notify the Organizing Committee about team-supplied sources used by the product through the official channel. A source-linked draft is in `docs/EXTERNAL_SOURCE_NOTICE.md`; the team must confirm its acquisition records and authorize sending it.
 
 **Exit check:** the environment rebuilds from documented commands; defaults and rules are written down before results are looked at.
 
@@ -60,7 +58,6 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - learners per school;
   - FY 2024 DepEd OSEC GAA per learner, with the NIR rule (VI + VII + NIR combined, never split).
 - [ ] **Publish versioned outputs:** write the annual SEF table, LGU window table, peer/risk results, regional summaries, action results, coverage and exceptions to `outputs/`. Each result carries source versions, periods, rule version, coverage and suppression reason. Do not fill missing context from a different geography or year.
-- [ ] **Prepare map assets:** use `country/medres/` for region shapes and `provdists/medres/` for city/municipality shapes. The `municities/medres/` files contain barangay/submunicipality children and are not needed for the LGU map. Convert numeric feature PSGC values to zero-padded 10-digit strings, report unmatched/duplicate shapes and SEF units, and publish simplified map assets only after validation.
 
 **Exit check:** a clean rebuild reproduces the same totals; no unexplained duplicate keys, row multiplication or category-total mismatches; every ranked LGU has valid input coverage and a traceable source row.
 
@@ -85,7 +82,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [ ] FastAPI endpoints:
   - `/api/risk` (weights, T, K, window);
   - `/api/place/{psgc}` (profile, including the FY 2009–2025 series);
-  - `/api/map/{level}` (level = `region` or `lgu`; layer);
+  - `/api/regions` (regional summaries and context);
   - `/api/simulate`;
   - `/api/meta`;
   - `/api/coverage`.
@@ -96,7 +93,8 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 4: Core screens (Must)
 
-- [ ] LGU-level map layer (risk score by default; city and municipal shapes), with "not available" hatched or grey.
+- [ ] Place search by name or PSGC, with region, province, LGU type and income-class filters. Search and the triage table open the same LGU profile.
+- [ ] Sortable regional summary table for all 18 regions, including NIR. Selecting a region filters the LGU triage table; missing values are labeled explicitly.
 - [ ] Triage table:
   - columns: rank, LGU, province, region, type, income class, risk, S/T/N/V, pooled ratio, low years, chronic, gap PHP, untraceable share, coverage;
   - filters: region, province, LGU type, income class;
@@ -106,14 +104,14 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - **collections vs spending FY 2009–2025** with the shaded gap, the threshold line and low years marked;
   - component breakdown (S/T/N/V with weights and contributions).
 - [ ] Simulator: T and K sliders, the window and the "need first" toggle. A results card (LGUs flagged, gap PHP, share in the top need quartile), a regional bar chart and the flagged list. Every output is labeled **hypothetical**.
-- [ ] Weight sliders with reset; changes recompute through the API and update the map, table, profile, simulator and context strip together.
+- [ ] Weight sliders with reset; changes recompute through the API and update the table, profile, simulator and context strip together.
 - [ ] Source, unit, level and period on every chart; the disclaimer beside every flag; the context strip.
 
-**Exit check:** a user can start the server, open the map, find any LGU, see why it is flagged, and test a rule.
+**Exit check:** a user can start the server, find any LGU through search or the table, and see why it is flagged.
 
 ## Phase 5: Should items
 
-- [ ] Regional map layer (pooled ratio, % chronic, untraceable share, gap PHP, median risk) and context layers (literacy, poverty, learners per school, GAA per learner with the NIR rule). Clicking a region zooms to its LGUs.
+- [ ] Regional context charts (literacy, poverty, learners per school and GAA per learner with the NIR rule), sourced from the same regional summary as the table.
 - [ ] Sensitivity panel: Spearman rank stability for the four alternative settings, and robust flags in the table.
 - [ ] Action queue (PRD §7.6) with rule version, inputs and suppression reasons.
 - [ ] Province-government view in the triage table (own peer group, filter by LGU type).
@@ -141,7 +139,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   Keep the organizers' dataset README as `docs/DATA_REPOSITORY_README.md`.
 - [ ] `LICENSE.md` (MIT).
 - [ ] Test setup on a clean machine: install, rebuild the data, build the frontend, start one FastAPI server.
-- [ ] Verify the boundary release and all outside-source citations, including the underlying OCHA/NAMRIA/PSA attribution; report PSGC map coverage and leave unmatched areas unavailable.
+- [ ] Verify all outside-source citations for data used by the product and report PSGC join coverage.
 - [ ] Wording check: no UI or document text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Run the PRD §11 acceptance checks.
 - [ ] Record the 5-minute video and add its unlisted YouTube link to the README before the cutoff.
