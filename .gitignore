@@ -9,3 +9,6 @@ data/**/raw/
 # Keep raw files locally only; exclude from GitHub
 **/raw/
 data/**/raw/
+
+# Local Claude Code project notes
+CLAUDE.md
