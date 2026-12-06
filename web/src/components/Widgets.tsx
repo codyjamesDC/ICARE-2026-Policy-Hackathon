@@ -23,7 +23,7 @@ export function Section({ step, title, sub, children }: { step: number; title: s
 }
 
 // ---------------------------------------------------------------- KPI cards
-type Kpi = { label: string; value: number | null; fmt: (v: number) => string; sub: string; icon: string; tone: string; help: string }
+type Kpi = { label: string; value: number | null; fmt: (v: number) => string; sub: ReactNode; icon: string; tone: string; help: string }
 
 const KPI_ICONS: Record<string, string> = {
   flag: 'M5 21V4m0 0h11l-2 4 2 4H5',
@@ -36,15 +36,22 @@ const KPI_ICONS: Record<string, string> = {
 function KpiCard({ k, i }: { k: Kpi; i: number }) {
   const v = useCountUp(k.value)
   return (
-    <div className="kpi" style={{ ['--tone' as string]: k.tone, ['--i' as string]: i }} title={k.help}>
+    <div className="kpi-wrap" style={{ ['--tone' as string]: k.tone, ['--i' as string]: i }}>
+    <div className="kpi" tabIndex={0} aria-describedby={`kpi-how-${i}`}>
       <div className="kpi-top">
         <span className="kpi-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={KPI_ICONS[k.icon]} /></svg>
         </span>
         <span className="kpi-label">{k.label}</span>
+        <span className="kpi-info" aria-hidden>i</span>
       </div>
       {v == null ? <span className="skeleton kpi-skel" /> : <b>{k.fmt(v)}</b>}
       <small>{k.sub}</small>
+    </div>
+    <div className="kpi-how" id={`kpi-how-${i}`} role="tooltip">
+      <span>How it's calculated</span>
+      <p>{k.help}</p>
+    </div>
     </div>
   )
 }
@@ -55,6 +62,9 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
   const total = g.reduce((a, x) => a + x.count, 0)
   const spendGap = g.filter((x) => SPENDING.includes(x.group)).reduce((a, x) => a + x.gap_php, 0)
   const reporting = g.find((x) => x.group === 'Reporting fix')?.count ?? 0
+  const cnt = (name: string) => g.find((x) => x.group === name)?.count ?? 0
+  const underspend = cnt('Priority review') + cnt('Technical assistance')
+  const underfunded = cnt('National support candidate')
   const spent = useMemo(() => {
     if (!regions?.length) return null
     const r = regions as (RegionRow & { total_collections_window_php?: number; total_spending_window_php?: number })[]
@@ -64,48 +74,60 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
   }, [regions])
   const ready = groups !== null
   const kpis: Kpi[] = [
-    { label: 'LGUs flagged for follow-up', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: '#ff5a4f',
-      sub: ready ? `${pct(total ? flagged / total : null)} of ${int(total)} LGUs · ${scope}` : 'loading…',
-      help: 'LGUs in Priority review, Technical assistance, National support candidate or Reporting fix' },
+    { label: 'LGUs flagged', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: '#ff5a4f',
+      sub: ready ? (
+        <span className="kpi-split">
+          <span><i style={{ background: GROUP_COLORS['Technical assistance'] }} />{int(underspend)} underspend</span>
+          <span><i style={{ background: GROUP_COLORS['National support candidate'] }} />{int(underfunded)} underfunded</span>
+          <span><i style={{ background: GROUP_COLORS['Reporting fix'] }} />{int(reporting)} reporting only</span>
+        </span>
+      ) : 'loading…',
+      help: `${pct(total ? flagged / total : null)} of ${int(total)} LGUs in ${scope}. Underspend = Priority review + Technical assistance (repeatedly spend little of what they collect). Underfunded = National support candidates (spend what they collect, but too little per learner). Reporting only = all spending filed as admin/"Others"; a reporting issue, not proof of misuse.` },
     { label: 'Collected but not spent', value: ready ? spendGap : null, fmt: (v) => php(v), icon: 'peso', tone: '#f2a541',
-      sub: 'same-year gap of repeated low spenders, FY 2019–25 total',
-      help: 'Sum of (collected − spent) in valid years for Priority review + Technical assistance LGUs. Not idle funds: some may be spent later.' },
-    { label: 'Spending untraceable', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: '#a78bfa',
-      sub: 'LGUs reporting 100% as admin / "others"', help: 'Reporting fix group: no spending reported by school level' },
-    { label: 'Share of SEF spent', value: spent, fmt: (v) => pct(v), icon: 'coins', tone: '#2dd4bf',
-      sub: 'all cities & municipalities, FY 2019–25', help: 'Total spending ÷ total collections over valid years' },
-    { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#4ea8de',
-      sub: 'top 10% under every weight setting', help: 'LGUs that stay in the top 10% of risk under all five sensitivity settings' },
+      sub: 'repeated low spenders · FY 2019–25',
+      help: 'Sum of (collected − spent) in each valid year, for Priority review and Technical assistance LGUs only. Not idle funds: unspent SEF can carry over and be spent later.' },
+    { label: 'Spending untraceable', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: '#3b82f6',
+      sub: 'LGUs in the Reporting fix group',
+      help: 'All of their SEF spending is reported under General Administration or "Others", so none of it can be traced to elementary or secondary schools.' },
+    { label: 'Share of SEF spent', value: spent, fmt: (v) => pct(v), icon: 'coins', tone: '#00bf63',
+      sub: 'cities & municipalities · FY 2019–25',
+      help: 'Total SEF spending ÷ total SEF collections over valid years. Above 100% in a year means the LGU also spent balances from earlier years.' },
+    { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#7aa7ff',
+      sub: 'the most defensible flags',
+      help: 'LGUs that stay in the top 10% of risk under the default setting and all five alternatives: equal weights, spending-heavy, traceability-heavy, poverty-only need, and unreliable poverty estimates removed.' },
   ]
   return <div className="kpi-row">{kpis.map((k, i) => <KpiCard key={k.label} k={k} i={i} />)}</div>
 }
 
-// ---------------------------------------------------------------- action-group donut
+// ---------------------------------------------------------------- action-group donut (compact: donut beside its legend)
 export function GroupDonut({ groups, active, onPick }: { groups: Group[] | null; active: string | null; onPick: (g: string | null) => void }) {
+  const total = (groups ?? []).reduce((a, g) => a + g.count, 0)
   const fig = useMemo(() => {
     if (!groups) return null
-    const total = groups.reduce((a, g) => a + g.count, 0)
     return {
       data: [{
-        type: 'pie', hole: 0.72, sort: false, direction: 'clockwise',
+        type: 'pie', hole: 0.7, sort: false, direction: 'clockwise',
         labels: groups.map((g) => g.group), values: groups.map((g) => g.count),
-        marker: { colors: groups.map((g) => (active && active !== g.group ? '#1f2a36' : GROUP_COLORS[g.group])), line: { color: C.panel, width: 2 } },
+        marker: { colors: groups.map((g) => (active && active !== g.group ? '#1a2740' : GROUP_COLORS[g.group])), line: { color: C.panel, width: 2 } },
         textinfo: 'none', hovertemplate: '%{label}: %{value} LGUs (%{percent})<extra></extra>',
       }],
       layout: {
-        height: 210, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false,
-        annotations: [{ text: `<b style="font-size:22px;color:${C.text}">${int(total)}</b><br><span style="font-size:11px">LGUs</span>`, showarrow: false, font: { color: C.muted } }],
+        height: 168, width: 168, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false,
+        annotations: [{ text: `<b style="font-size:20px;color:${C.text}">${int(total)}</b><br><span style="font-size:10px">LGUs</span>`, showarrow: false, font: { color: C.muted } }],
       },
     }
-  }, [groups, active])
+  }, [groups, active, total])
   return (
-    <div className="card">
+    <div className="card donut-card">
       <div className="card-head">
         <div><h2>Action groups</h2><p className="muted small">One suggested follow-up per LGU. Click to filter.</p></div>
         {active && <button className="btn ghost sm" onClick={() => onPick(null)}>Clear</button>}
       </div>
       <div className="donut-wrap">
-        <div className="donut">{!fig && <span className="skeleton" style={{ width: 180, height: 180, borderRadius: '50%', margin: '15px auto' }} />}{fig ? <Plot ariaLabel="Action groups donut" data={fig.data} layout={fig.layout} onClick={(p) => p && onPick(String((p as { label?: string }).label ?? ''))} /> : null}</div>
+        <div className="donut">
+          {fig ? <Plot ariaLabel="Action groups donut" data={fig.data} layout={fig.layout} onClick={(p) => p && onPick(String((p as { label?: string }).label ?? ''))} />
+            : <span className="skeleton" style={{ width: 150, height: 150, borderRadius: '50%', margin: 9 }} />}
+        </div>
         <ul className="legend-list">
           {(groups ?? []).map((g) => (
             <li key={g.group}>
@@ -113,6 +135,7 @@ export function GroupDonut({ groups, active, onPick }: { groups: Group[] | null;
                 <i className="dot" style={{ background: GROUP_COLORS[g.group] }} />
                 <span>{g.group}</span>
                 <b>{int(g.count)}</b>
+                <em>{total ? pct(g.count / total) : ''}</em>
               </button>
             </li>
           ))}
@@ -122,36 +145,82 @@ export function GroupDonut({ groups, active, onPick }: { groups: Group[] | null;
   )
 }
 
-// ---------------------------------------------------------------- stacked bar: groups by region
+// ---------------------------------------------------------------- what each flagged group means and what to do
+export function GroupGuide({ groups, active, onPick }: { groups: Group[] | null; active: string | null; onPick: (g: string | null) => void }) {
+  const rows = (groups ?? []).filter((g) => FLAGGED.includes(g.group))
+  return (
+    <div className="card guide-card">
+      <div className="card-head"><div><h2>What to do</h2><p className="muted small">Each flagged group and its suggested follow-up.</p></div></div>
+      <ul className="guide">
+        {!groups && Array.from({ length: 4 }, (_, i) => <li key={i}><span className="skeleton" style={{ height: 44, width: '100%' }} /></li>)}
+        {rows.map((g) => (
+          <li key={g.group}>
+            <button className={active === g.group ? 'on' : ''} style={{ ['--tone' as string]: GROUP_COLORS[g.group] }}
+              onClick={() => onPick(active === g.group ? null : g.group)}>
+              <span className="guide-top"><b>{g.group}</b><em>{int(g.count)} LGUs</em></span>
+              <span className="guide-why">{GROUP_PLAIN[g.group]}</span>
+              <span className="guide-act">→ {g.action}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- horizontal bars: which regions need the most follow-up
+const SHORT: Record<string, string> = {
+  'Priority review': 'underspends in a needy area',
+  'Technical assistance': 'underspends',
+  'National support candidate': 'spends, but too little per learner',
+  'Reporting fix': "spending can't be traced",
+}
 export function RegionStack({ regions, selected, onPick, groupOrder }: { regions: RegionRow[] | null; selected: string | null; onPick: (c: string) => void; groupOrder: string[] }) {
-  const fig = useMemo(() => {
+  const view = useMemo(() => {
     if (!regions) return null
-    const rows = [...regions].sort((a, b) => {
-      const fa = FLAGGED.reduce((s, g) => s + (a.action_group_counts?.[g] ?? 0), 0) / Math.max(1, a.lgu_count)
-      const fb = FLAGGED.reduce((s, g) => s + (b.action_group_counts?.[g] ?? 0), 0) / Math.max(1, b.lgu_count)
-      return fb - fa
-    })
-    const x = rows.map((r) => r.region_short ?? r.region_name)
+    const share = (r: RegionRow, g: string) => (r.action_group_counts?.[g] ?? 0) / Math.max(1, r.lgu_count)
+    const rows = regions.map((r) => ({ r, name: r.region_short ?? r.region_name, total: FLAGGED.reduce((s, g) => s + share(r, g), 0) }))
+      .sort((a, b) => b.total - a.total)
+    const groups = groupOrder.filter((g) => FLAGGED.includes(g))
+    const y = rows.map((x) => x.name)
+    const data = groups.map((g) => ({
+      type: 'bar', orientation: 'h', name: g, y, x: rows.map((x) => share(x.r, g)),
+      customdata: rows.map((x) => [x.r.region_code, x.r.action_group_counts?.[g] ?? 0, x.r.lgu_count, SHORT[g]]),
+      marker: { color: GROUP_COLORS[g], opacity: rows.map((x) => (selected && x.r.region_code !== selected ? 0.3 : 1)) },
+      hovertemplate: `<b>%{y}</b><br>%{customdata[1]} of %{customdata[2]} LGUs: ${g}<br><i>%{customdata[3]}</i><extra></extra>`,
+    }))
+    const top = rows[0]
+    const topGroup = top ? groups.reduce((best, g) => (share(top.r, g) > share(top.r, best) ? g : best), groups[0]) : null
+    const prio = [...rows].sort((a, b) => share(b.r, 'Priority review') - share(a.r, 'Priority review'))[0]
+    const low = rows[rows.length - 1]
     return {
-      data: groupOrder.filter((g) => FLAGGED.includes(g)).map((g) => ({
-        type: 'bar', name: g, x, y: rows.map((r) => (r.action_group_counts?.[g] ?? 0) / Math.max(1, r.lgu_count)),
-        customdata: rows.map((r) => [r.region_code, r.action_group_counts?.[g] ?? 0]),
-        marker: { color: GROUP_COLORS[g], opacity: rows.map((r) => (selected && r.region_code !== selected ? 0.35 : 1)) },
-        hovertemplate: `%{x} · ${g}: %{customdata[1]} LGUs (%{y:.0%})<extra></extra>`,
-      })),
-      layout: {
-        barmode: 'stack', height: 330, margin: { l: 40, r: 10, t: 46, b: 64 },
-        yaxis: { tickformat: '.0%' }, xaxis: { tickangle: -40 },
-        legend: { orientation: 'h', y: 1.02, x: 0, yanchor: 'bottom', font: { size: 11 } }, bargap: 0.35,
+      takeaway: top && topGroup && prio && low
+        ? `${top.name} has the largest share of cities & municipalities needing follow-up (${pct(top.total)}), mostly because ${SHORT[topGroup]}. Priority review cases are most common in ${prio.name} (${pct(share(prio.r, 'Priority review'))}); ${low.name} has the fewest flags overall (${pct(low.total)}).`
+        : '',
+      fig: {
+        data,
+        layout: {
+          barmode: 'stack', height: rows.length * 23 + 50, margin: { l: 92, r: 46, t: 6, b: 24 },
+          xaxis: { tickformat: '.0%', range: [0, Math.min(1, Math.max(...rows.map((x) => x.total)) + 0.12)], showgrid: true },
+          yaxis: { autorange: 'reversed', automargin: true, tickfont: { size: 11.5 } },
+          bargap: 0.28, showlegend: false,
+          annotations: rows.map((x) => ({ x: x.total, y: x.name, text: pct(x.total), showarrow: false, xanchor: 'left', xshift: 5, font: { size: 11, color: C.text } })),
+        },
       },
     }
   }, [regions, selected, groupOrder])
   return (
     <div className="card">
       <div className="card-head">
-        <div><h2>Follow-up needs by region</h2><p className="muted small">Share of each region's cities & municipalities in each action group. Click a bar to open the region.</p></div>
+        <div><h2>Which regions need the most follow-up?</h2><p className="muted small">Share of each region's cities & municipalities in a flagged group. Click a bar to open the region.</p></div>
       </div>
-      {fig ? <Plot ariaLabel="Action groups by region" data={fig.data} layout={fig.layout}
+      {view?.takeaway && <p className="takeaway">{view.takeaway}</p>}
+      <ul className="plain-legend">
+        {groupOrder.filter((g) => FLAGGED.includes(g)).map((g) => (
+          <li key={g}><i className="dot" style={{ background: GROUP_COLORS[g] }} /><b>{g}</b><span>{SHORT[g]}</span></li>
+        ))}
+      </ul>
+      {view ? <Plot ariaLabel="Share of LGUs needing follow-up, by region" data={view.fig.data} layout={view.fig.layout}
         onClick={(p) => { const cd = p.customdata as [string, number] | undefined; if (cd) onPick(cd[0]) }} /> : <p className="muted">Loading…</p>}
     </div>
   )

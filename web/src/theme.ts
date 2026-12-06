@@ -1,16 +1,16 @@
 // Shared dark theme for Plotly charts so every chart matches the page.
 export const C = {
-  bg: '#0b1016',
-  panel: '#121a23',
-  line: '#223040',
-  text: '#e6edf3',
-  muted: '#8b98a5',
-  accent: '#2dd4bf',
+  bg: '#070d18',
+  panel: '#0e1729',
+  line: '#1d2c47',
+  text: '#e8eef7',
+  muted: '#8d9ab0',
+  accent: '#00bf63',
   warn: '#ff6b5e',
 }
 
 const FONT = { family: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif', color: C.muted, size: 12 }
-const AXIS = { gridcolor: '#1c2733', zerolinecolor: '#2a3846', linecolor: '#2a3846', tickfont: { color: C.muted }, title: { font: { color: C.muted } } }
+const AXIS = { gridcolor: '#18263f', zerolinecolor: '#24365a', linecolor: '#24365a', tickfont: { color: C.muted }, title: { font: { color: C.muted } } }
 
 type L = Record<string, unknown>
 
@@ -25,7 +25,7 @@ export function dark(layout: L): L {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: FONT,
-    hoverlabel: { bgcolor: '#1b2633', bordercolor: '#2f4052', font: { color: C.text } },
+    hoverlabel: { bgcolor: '#14223b', bordercolor: '#2c4675', font: { color: C.text } },
     legend: { font: { color: C.muted, size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
     ...layout,
     xaxis: mergeAxis(layout.xaxis),
@@ -45,5 +45,5 @@ export const SCALE = {
 export const DARK_MAP_STYLE = {
   version: 8,
   sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0e151d' } }],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0a1222' } }],
 }

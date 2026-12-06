@@ -22,10 +22,11 @@ MANDATORY_DISCLAIMER = (
     "Associations and flags do not establish inefficiency or wrongdoing."
 )
 
+# Team decision 2026-12-07: the three gaps count equally; volatility is a small fourth factor.
 DEFAULT_WEIGHTS: dict[str, float] = {
-    "spending": 0.40,
+    "spending": 0.30,
     "traceability": 0.30,
-    "need": 0.20,
+    "need": 0.30,
     "volatility": 0.10,
 }
 

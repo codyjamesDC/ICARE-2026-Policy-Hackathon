@@ -26,6 +26,20 @@ type Props = {
 type MapLayout = { center?: { lon: number; lat: number }; zoom?: number; pitch?: number }
 const FLY_MS = 1300
 
+type FullMap = { center?: unknown; zoom?: number; pitch?: number; _input?: Record<string, unknown> }
+// Programmatic camera moves (flyTo) don't update Plotly's stored layout, so a later relayout (e.g. a resize)
+// would snap back. Copy the live camera into the layout first, as Plotly does for mouse moves.
+const synced = new WeakSet<object>()
+function syncCamera(el: HTMLDivElement) {
+  const gl = glOf(el)
+  const m = (el as unknown as { _fullLayout?: { map?: FullMap } })._fullLayout?.map
+  if (!gl || !m) return
+  const c = gl.getCenter()
+  const v = { center: { lon: c.lng, lat: c.lat }, zoom: gl.getZoom(), pitch: gl.getPitch() }
+  Object.assign(m, v)
+  if (m._input) Object.assign(m._input, v)
+}
+
 // Minimal React wrapper around Plotly.react (no extra dependency). Applies the dark theme.
 export default function Plot({ data, layout, config, onClick, onHover, onReady, className, ariaLabel, themed = true, flyKey, fadeKey }: Props) {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -35,6 +49,20 @@ export default function Plot({ data, layout, config, onClick, onHover, onReady, 
   const lastFly = useRef<string | undefined>(undefined)
   const lastFade = useRef<string | undefined>(undefined)
   const flight = useRef<{ to: MapLayout; end: number } | null>(null)
+  // Last arguments given to Plotly, so a container resize can redraw at the chart's own fixed height.
+  const last = useRef<{ data: unknown[]; layout: Record<string, unknown>; config: Record<string, unknown> } | null>(null)
+
+  // Start (or continue, after a re-render or resize) the camera flight to its target.
+  const resumeFlight = (el: HTMLDivElement) => {
+    const f = flight.current
+    const gl = glOf(el)
+    if (!f || !gl || !f.to.center) return
+    if (!f.end) f.end = performance.now() + FLY_MS
+    if (performance.now() >= f.end) { flight.current = null; return }
+    const left = Math.max(350, f.end - performance.now())
+    gl.stop()
+    gl.flyTo({ center: [f.to.center.lon, f.to.center.lat], zoom: f.to.zoom, pitch: f.to.pitch ?? 0, duration: left, curve: 1.3, essential: true })
+  }
   useEffect(() => {
     clickRef.current = onClick
     hoverRef.current = onHover
@@ -73,15 +101,25 @@ export default function Plot({ data, layout, config, onClick, onHover, onReady, 
     lastFly.current = flyKey
     lastFade.current = fadeKey
 
-    Promise.resolve(Plotly.react(el, data, themed ? dark(l) : l, { responsive: true, displaylogo: false, displayModeBar: false, ...config })).then(() => {
+    // Plotly's own "responsive" resize drops a fixed layout height (the chart collapses to 0 px), so it is off;
+    // the ResizeObserver below handles resizes instead.
+    const finalLayout = themed ? dark(l) : l
+    const finalConfig = { responsive: false, displaylogo: false, displayModeBar: false, ...config }
+    last.current = { data, layout: finalLayout, config: finalConfig }
+    Promise.resolve(Plotly.react(el, data, finalLayout, finalConfig)).then(() => {
       readyRef.current?.(el)
-      const f = flight.current
+      // Keep Plotly's stored camera equal to the real one once a move ends (so resizes don't snap back).
       const gl = glOf(el)
-      if (!f || !gl || !f.to.center) return
-      if (!f.end) f.end = performance.now() + FLY_MS
-      const left = Math.max(350, f.end - performance.now())
-      gl.stop()
-      gl.flyTo({ center: [f.to.center.lon, f.to.center.lat], zoom: f.to.zoom, pitch: f.to.pitch ?? 0, duration: left, curve: 1.3, essential: true })
+      if (gl && !synced.has(gl)) {
+        synced.add(gl)
+        gl.on('moveend', () => {
+          const f = flight.current
+          if (f && (!f.end || performance.now() < f.end - 30)) return // flight not started or still running
+          flight.current = null
+          syncCamera(el)
+        })
+      }
+      resumeFlight(el)
     })
   }, [data, layout, config, themed, flyKey, fadeKey])
 
@@ -100,6 +138,35 @@ export default function Plot({ data, layout, config, onClick, onHover, onReady, 
       const id = setInterval(() => attach() && clearInterval(id), 100)
       return () => clearInterval(id)
     }
+  }, [])
+
+  // Resize the chart when its container changes size (not only on window resize), e.g. when a card grows.
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let raf = 0
+    let lastSize = ''
+    const ro = new ResizeObserver(([entry]) => {
+      const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`
+      if (size === lastSize) return
+      lastSize = size
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        if (!(el as unknown as { _fullLayout?: unknown })._fullLayout || !last.current) return
+        const a = last.current
+        if (a.layout.height != null) {
+          // Fixed-height chart: redraw with the same arguments; Plotly refits the width to the container.
+          Plotly.react(el, a.data, { ...a.layout }, a.config)
+          return
+        }
+        // Map (height comes from the container): keep the camera, resize, and resume any flight.
+        const flying = !!flight.current
+        if (!flying) syncCamera(el)
+        Promise.resolve(Plotly.Plots.resize(el)).then(() => { if (flying) resumeFlight(el) })
+      })
+    })
+    ro.observe(el)
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
   }, [])
 
   useEffect(() => {

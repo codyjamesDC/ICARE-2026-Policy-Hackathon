@@ -6,7 +6,7 @@ import MapView from './components/MapView'
 import { ActionQueue, LguTable, MethodNote, RegionPanel, RegionsCompare, SettingsDrawer } from './components/Panels'
 import PlaceProfile from './components/PlaceProfile'
 import { GlobalSearch, Icon, Sidebar, type View } from './components/Shell'
-import { GroupDonut, KpiRow, RegionStack, Section, TopTable } from './components/Widgets'
+import { GroupDonut, GroupGuide, KpiRow, RegionStack, Section, TopTable } from './components/Widgets'
 import { TYPE_LABELS, download, pct, toCSV } from './format'
 import { useAsync, useDebounced } from './hooks'
 
@@ -14,17 +14,24 @@ const PAGE = 25
 const RULE_ORDER = ['high_need_chronic', 'chronic_low_ratio', 'national_support_candidate', 'high_traceability_share', 'robust_risk', 'crowding_alert', 'unusual_year', 'data_verification']
 
 // Map layers grouped the same way at both levels (Overview / Spending / Traceability / Need).
+// Map menus are phrased as plain questions; technical layers sit under "More detail".
 const LGU_LAYER_GROUPS: { label: string; layers: [string, string][] }[] = [
-  { label: 'Overview', layers: [['action_group', 'Action group'], ['risk', 'Risk score']] },
-  { label: 'Spending', layers: [['pooled_ratio', 'Share of collections spent'], ['gap_php', 'Collected, not spent (₱)']] },
-  { label: 'Traceability', layers: [['untraceable', 'Share of spending untraceable']] },
-  { label: 'Need', layers: [['need_gap', 'Need gap'], ['crowding_alert', 'Crowded schools']] },
+  { label: 'Key questions', layers: [
+    ['action_group', 'What follow-up does each LGU need?'],
+    ['pooled_ratio', 'How much of the school fund gets spent?'],
+    ['untraceable', "How much spending can't be traced to schools?"],
+    ['need_gap', 'Where is need high but school funding low?'],
+  ] },
+  { label: 'More detail', layers: [['risk', 'Overall risk score (0–1)'], ['gap_php', 'How much money went unspent? (₱ total)'], ['crowding_alert', 'Crowded schools']] },
 ]
 const REGION_LAYER_GROUPS: { label: string; layers: [string, string][] }[] = [
-  { label: 'Overview', layers: [['median_risk', 'Median risk score'], ['pct_chronic', 'Share of LGUs with chronic low spending']] },
-  { label: 'Spending', layers: [['pooled_ratio', 'Share of collections spent'], ['gap_php', 'Collected, not spent (₱)']] },
-  { label: 'Traceability', layers: [['untraceable', 'Share of spending untraceable']] },
-  { label: 'Need', layers: [['need_gap', 'Regional need gap'], ['literacy', 'Functional literacy (2024)']] },
+  { label: 'Key questions', layers: [
+    ['median_risk', 'Where is follow-up most needed?'],
+    ['pooled_ratio', 'How much of the school fund gets spent?'],
+    ['untraceable', "How much spending can't be traced to schools?"],
+    ['need_gap', 'Where is need high but school funding low?'],
+  ] },
+  { label: 'More detail', layers: [['pct_chronic', 'How many LGUs repeatedly underspend? (% of LGUs)'], ['gap_php', 'How much money went unspent? (₱ total)'], ['literacy', 'Functional literacy (2024)']] },
 ]
 
 const VIEW_TITLES: Record<View, { title: string; sub: string }> = {
@@ -127,7 +134,8 @@ function Dashboard({ meta }: { meta: Meta }) {
   const busy = riskQ.loading || mapQ.loading || typQ.loading || rawSetting !== setting
   const custom = JSON.stringify(rawSetting) !== JSON.stringify(defaults)
   const filtersOn = Boolean(region || group || lguType || q)
-  const queueTotal = counts ? (counts.high_need_chronic ?? 0) + (counts.chronic_low_ratio ?? 0) : null
+  // Badge = the queue's first tab (Priority review), so the number matches what opens.
+  const queueTotal = counts ? (counts.high_need_chronic ?? 0) : null
 
   const onSort = (c: string) => {
     if (c === sort) setDesc(!desc)
@@ -230,7 +238,7 @@ function Dashboard({ meta }: { meta: Meta }) {
         <div className="content view-enter" key={view}>
           {view === 'dashboard' && (
             <>
-              <Section step={1} title="Overview" sub={`The headline numbers for ${scope}. Hover a card for its definition.`}>
+              <Section step={1} title="Overview" sub={`The headline numbers for ${scope}. Hover or tap a card to see how it is calculated.`}>
                 <KpiRow groups={typQ.data?.groups ?? null} robust={riskQ.data?.sensitivity.robust_count ?? null} regions={regionsQ.data?.regions ?? null} scope={scope} />
               </Section>
 
@@ -240,7 +248,10 @@ function Dashboard({ meta }: { meta: Meta }) {
                   <div className="dash-side">
                     {region && regionQ.data
                       ? <RegionPanel r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} />
-                      : <GroupDonut groups={typQ.data?.groups ?? null} active={group} onPick={pickGroup} />}
+                      : <>
+                        <GroupDonut groups={typQ.data?.groups ?? null} active={group} onPick={pickGroup} />
+                        <GroupGuide groups={typQ.data?.groups ?? null} active={group} onPick={pickGroup} />
+                      </>}
                   </div>
                 </div>
               </Section>

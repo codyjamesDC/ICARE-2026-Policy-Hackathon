@@ -60,7 +60,7 @@ The product uses the official ICARE 2026 repository and the listed outside conte
 | 3 | **Compute the gap numbers** | Utilization, unspent pesos, low years, chronic flag, traceability share, and year-to-year swings. |
 | 4 | **Add fair comparisons** | Group LGUs by type + income class and rank each LGU only inside its group. |
 | 5 | **Add the need layer** | Join province poverty rates and regional teacher-per-school numbers. |
-| 6 | **Make one risk score** | Spending gap 40% + traceability 30% + need 20% + swings 10%. Users can change the weights. |
+| 6 | **Make one risk score** | Spending gap 30% + traceability 30% + need 30% + swings 10% (the three gaps count equally). Users can change the weights. |
 | 7 | **Build the app** | A dashboard with LGU triage, place profiles and regional context. |
 | 8 | **Write the policy paper and video** | One policy for each gap. A 5-minute video showing the app working. |
 

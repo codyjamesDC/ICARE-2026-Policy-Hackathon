@@ -45,7 +45,7 @@ const SCALES: Record<string, { scale: [number, string][]; reverse?: boolean; mid
 
 const MAP_CONFIG = { scrollZoom: true }
 const TILT = 40
-const MISSING = '#3a4654'
+const MISSING = '#3a4a66'
 const reduceMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 function fmt(layer: string, v: unknown): string {
@@ -95,7 +95,7 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     const ids = features.map((f) => f.id)
     const name = (id: string) => data.names[id] ?? id
     const hover = (id: string) => `<b>${name(id)}</b><br>${data.label}: ${fmt(layer, data.values[id])}<extra></extra>`
-    const edge = level === 'region' ? { width: 1, color: '#0e151d' } : { width: 0.4, color: '#0e151d' }
+    const edge = level === 'region' ? { width: 1, color: '#0a1222' } : { width: 0.4, color: '#0a1222' }
     const base = { type: 'choroplethmap', geojson: fc, featureidkey: 'id', marker: { line: edge } }
     const traces: Record<string, unknown>[] = []
     const missing = ids.filter((id) => data.values[id] === null || data.values[id] === undefined)
@@ -104,8 +104,8 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     if (layer === 'action_group' || layer === 'crowding_alert') {
       const cats = layer === 'action_group' ? meta.action_groups.map((g) => g.group) : ['Crowded schools', 'Not crowded']
       const colorOf = (c: string) => {
-        if (layer === 'crowding_alert') return c === 'Crowded schools' ? '#f2a541' : '#24313f'
-        if (highlightGroup && c !== highlightGroup) return '#1f2a36'
+        if (layer === 'crowding_alert') return c === 'Crowded schools' ? '#f2a541' : '#203050'
+        if (highlightGroup && c !== highlightGroup) return '#1a2740'
         return GROUP_COLORS[c]
       }
       const catOf = (id: string) => (layer === 'action_group' ? String(data.values[id]) : data.values[id] ? 'Crowded schools' : 'Not crowded')
@@ -129,11 +129,11 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
       }
       traces.push({ ...base, name: data.label, locations: loc, z: loc.map((id) => data.values[id] as number), colorscale: s.scale, reversescale: !!s.reverse,
         ...(s.mid !== undefined ? { zmid: s.mid } : {}),
-        colorbar: { title: { text: data.unit, side: 'right', font: { color: '#8b98a5' } }, thickness: 10, len: 0.6, x: 0.99, outlinewidth: 0, tickfont: { color: '#8b98a5' } },
+        colorbar: { title: { text: data.unit, side: 'right', font: { color: '#8d9ab0' } }, thickness: 10, len: 0.6, x: 0.99, outlinewidth: 0, tickfont: { color: '#8d9ab0' } },
         hovertemplate: loc.map(hover) })
     }
     if (missing.length) {
-      traces.push({ ...base, name: `Not available (${missing.length})`, locations: missing, z: missing.map(() => 1), colorscale: [[0, '#3a4654'], [1, '#3a4654']],
+      traces.push({ ...base, name: `Not available (${missing.length})`, locations: missing, z: missing.map(() => 1), colorscale: [[0, '#3a4a66'], [1, '#3a4a66']],
         showscale: false, showlegend: true, hovertemplate: missing.map(hover), marker: { ...base.marker, opacity: 0.6 } })
     }
     if (selectedPsgc && level === 'lgu' && ids.includes(selectedPsgc)) {
@@ -147,7 +147,7 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
       layout: {
         map: { style: DARK_MAP_STYLE, center: v.center, zoom: v.zoom, pitch: tilt ? TILT : 0 },
         margin: { l: 0, r: 0, t: 0, b: 0 },
-        legend: { orientation: 'h', y: 0.01, x: 0.01, bgcolor: 'rgba(14,21,29,0.85)', font: { size: 11, color: '#c9d4df' } },
+        legend: { orientation: 'h', y: 0.01, x: 0.01, bgcolor: 'rgba(10,18,34,0.85)', font: { size: 11, color: '#c8d3e6' } },
         uirevision: `${level}-${regionFilter ?? 'all'}`,
       },
     }

@@ -45,7 +45,7 @@ export function SettingsDrawer({ setting, defaults, onChange, onClose, sensitivi
       {slider('w_s', 'Spending', 'spends little of what it collects', 0, 1, 0.05, share)}
       {slider('w_t', 'Traceability', 'spending not reported by school level', 0, 1, 0.05, share)}
       {slider('w_n', 'Need', 'high need, little SEF per learner', 0, 1, 0.05, share)}
-      {slider('w_v', 'Consistency', 'spending swings a lot year to year', 0, 1, 0.05, share)}
+      {slider('w_v', 'Year-to-year swings', 'its spending rate jumps up and down', 0, 1, 0.05, share)}
       {total === 0 && <p className="warn">At least one weight must be above zero.</p>}
 
       <h4>Rules</h4>
@@ -302,7 +302,7 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
   return (
     <div className="card">
       <div className="card-head">
-        <div><h2>Follow-up queue</h2><p className="muted small">What to request or check next, by rule — {scope}.</p></div>
+        <div><h2>Follow-up queue</h2><p className="muted small">What to request or check next, by rule — {scope}. Start with Priority review. An LGU can appear under more than one rule (all Priority review LGUs are also chronic low spenders).</p></div>
       </div>
       <div className="rule-chips" aria-label="Follow-up rules">
         {RULE_ORDER.filter((r) => counts?.[r]).map((r) => (
@@ -342,7 +342,7 @@ export function MethodNote({ meta, open }: { meta: Meta; open?: boolean }) {
         </div>
         <div>
           <h4>Scoring</h4>
-          <p>Each gap is a percentile among similar LGUs (same type and income class). Risk = weighted mix (default 40/30/20/10, the last for year-to-year volatility). Missing parts are never filled in; LGUs need 5 of 7 valid years.</p>
+          <p>Each gap is a percentile among similar LGUs (same type and income class). Risk = weighted mix: by default the three gaps count equally (30% each) and year-to-year volatility adds 10%. Missing parts are never filled in; LGUs need 5 of 7 valid years.</p>
           <p>Action groups are checked in order: {meta.action_groups.map((g) => g.group).join(' → ')}.</p>
         </div>
         <div>

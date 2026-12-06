@@ -3,9 +3,9 @@ export const GROUP_COLORS: Record<string, string> = {
   'Priority review': '#ff5a4f',
   'Technical assistance': '#f2a541',
   'National support candidate': '#a78bfa',
-  'Reporting fix': '#2dd4bf',
-  'Insufficient data': '#64748b',
-  'No major flag': '#2a3a4a',
+  'Reporting fix': '#3b82f6',
+  'Insufficient data': '#5f6f8c',
+  'No major flag': '#26385a',
 }
 
 // One plain-language line per group, shown wherever the group appears.
@@ -26,10 +26,10 @@ export const TYPE_LABELS: Record<string, string> = {
 }
 
 export const TAG_LABELS: Record<string, string> = {
-  untraceable: 'Untraceable',
-  crowding_alert: 'Crowded schools',
-  robust_flag: 'Robust flag',
-  unusual_year: 'Unusual year',
+  untraceable: 'Also flagged: spending untraceable',
+  crowding_alert: 'Also flagged: crowded schools',
+  robust_flag: 'Robust flag: stays high under every setting',
+  unusual_year: 'Has an unusual year to check',
 }
 
 export function tagLabel(tag: string): string {

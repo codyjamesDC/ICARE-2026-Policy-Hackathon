@@ -43,11 +43,12 @@
   },
   "risk": {
     "default_weights": {
-      "spending": 0.4,
+      "spending": 0.3,
       "traceability": 0.3,
-      "need": 0.2,
+      "need": 0.3,
       "volatility": 0.1
     },
+    "default_weights_note": "Team decision 2026-12-07: the three gaps (spending, traceability, need) count equally; year-to-year volatility is a small fourth factor (10%) that mainly separates near-ties. Previous default 0.40/0.30/0.20/0.10.",
     "missing_component_policy": "exclude_and_renormalize_available_weights; disclose_missing_component",
     "robust_top_fraction": 0.1,
     "sensitivity_weights": {
