@@ -8,7 +8,7 @@
 
 ## 1. Product purpose
 
-**One-line idea:** SEF Watch is a map-based decision support tool. It flags cities and municipalities where Special Education Fund (SEF) money is **not being spent**, **cannot be traced** to a school level, or sits in **high-need places**, so DepEd, DILG, COA and Local School Boards know where to look first.
+**One-line idea:** SEF Watch is a map-based decision support tool. It flags cities and municipalities where Special Education Fund (SEF) money is **not being spent**, **cannot be traced** to a school level, or **does not reach the learners who need it most**, so DepEd, DILG, COA and Local School Boards know where to look first.
 
 The SEF is a 1% real property tax that LGUs collect for public schools. The BLGF panel (FY 2009–2025) shows three recurring problems:
 - a large share of collections is not spent in the same year;
@@ -23,7 +23,7 @@ Oversight bodies have no simple tool that says which LGUs to review first, or wh
 |---|---|---|
 | **Spending gap** | SEF was collected but not spent in the same year, repeatedly | Spending-to-collection ratio over FY 2019–2025; years below threshold; collection–spending gap in PHP |
 | **Traceability gap** | SEF was spent, but reports do not say which school level received it | Share of spending under "General Administration" + "Others" |
-| **Need context** | The above happens where schools need resources most | Need index from municipal poverty (2023 SAE) and public learners per school (SY 2024–25) |
+| **Need gap** | Learners here need the most support, but the least SEF money reaches each of them | Need (75% poverty 2023 + 25% crowding, i.e. public learners per school SY 2024–25; regions also add low functional literacy 2024) minus SEF spending per public learner (FY 2022–2024 average), ranked within peer groups |
 
 SEF Watch is decision support only. Every output is a **review prompt**, not a finding of misuse, and never an automatic allocation.
 
@@ -69,7 +69,7 @@ There are only **two levels: Regional and LGU.** This matches the grains of the 
   - LGU types are municipality, component city, HUC and province government. Each type is scored only within its own peer group (section 5.3), so a province government is never compared with a town.
   - On the map, cities and municipalities are shaded. Province governments have no separate shape (their area overlaps their municipalities), so they appear in the triage table and through search only.
   - A province government's SEF is never summed with its municipalities' SEF; they are separate funds.
-  - Need (N) uses municipal or HUC poverty and learners per school, so it is not available for province governments.
+  - The Need gap (N) uses municipal or HUC poverty and learners per school, so it is not available for province governments.
 - **Regional level (zoomed out): all 18 regions, including NIR.** Shows regional aggregates of city and municipal results (section 6.6) plus regional context:
   - 2024 functional literacy;
   - 2023 regional poverty;
@@ -101,7 +101,7 @@ Team-supplied outside sources (SAE, PSGC, Census, boundaries) are cited in the R
 ### 5.2 Periods
 
 - **Spending and traceability:** the FY 2019–2025 window, year-parameterized. The default reference year is FY 2024.
-- **Need:** 2023 municipal SAE poverty and SY 2024–25 public learners per school.
+- **Need gap:** 2023 municipal SAE poverty, SY 2024–25 public learners and schools, and SEF spending per learner averaged over FY 2022–2024 (regions add 2024 functional literacy).
 - **Regional context:** literacy 2024, regional poverty 2023, GAA FY 2024.
 
 ### 5.3 Data handling
@@ -143,7 +143,7 @@ The Python pipeline uses the BLGF SEF panel as the source of truth for **reporte
 
 ## 6. Methods
 
-All methods are rank- or ratio-based, deterministic, computed in Python, and published in the app and PDF. The v0.10 fairness method (need-vs-resource gap, benchmark, concentration index) is retired from the main method; at most it appears as an optional "Equity context" panel.
+All methods are rank- or ratio-based, deterministic, computed in Python, and published in the app and PDF. The v0.10 fairness benchmark and concentration index are retired from the main method (at most an optional "Equity context" panel). Its need-versus-resource idea returns in simplified form as the **Need gap** (section 6.3.1).
 
 ### 6.1 Per LGU-year metrics
 
@@ -174,8 +174,32 @@ Each score is a percentile within the peer group, oriented so that higher means 
 
 - **S (spending):** percentile of −min(`pooled_ratio`, 1.5).
 - **T (traceability):** percentile of `untraceable_share_pooled`.
-- **N (need):** the v0.10 need index (equal-weight mean of the poverty percentile and the learners-per-school percentile), re-ranked as a percentile within the same peer group. It is not available for province governments.
+- **N (need gap):** percentile of the Need gap (section 6.3.1) within the peer group. It is not available for province governments.
 - **V (volatility):** percentile of `volatility`.
+
+#### 6.3.1 Need gap
+
+**Plain meaning:** learners here need the most support, but the least SEF money reaches each of them.
+
+1. **Need score** (percentiles within the peer group, higher = more need):
+   - **LGU:** `Need = 0.75 · poverty_pct + 0.25 · crowding_pct`, where crowding = public learners ÷ public schools (SY 2024–25).
+   - **Region:** `Need = 0.50 · poverty_pct + 0.25 · crowding_pct + 0.25 · low_literacy_pct`, where low literacy = −functional literacy 2024 (PSA FLEMMS).
+   - The poverty/crowding weight is adjustable with a slider (default 75/25).
+2. **SEF reaching learners:** `sef_per_learner` = average of SEF total spending ÷ public learners over FY 2022–2024, using valid years only. At least 2 valid years are required; otherwise the LGU is marked "insufficient data" and no value is imputed. `resource_pct` is its percentile within the peer group.
+3. **Need gap** = `Need − resource_pct`, ranging from −1 to 1. A large positive value means high need with little SEF per learner (under-served).
+4. **Crowding alert:** a separate flag for LGUs in the top quarter for learners per school within their peer group. It is shown in the profile and on the map, not mixed into the gap's sign.
+
+**Why these choices (tested on the data, 6 Dec 2026):**
+- Poverty and crowding move in opposite directions: Spearman −0.22 within peer groups, because poorer towns tend to have smaller schools. An equal-weight average cancels the signal (need vs SEF per learner ρ = −0.14). Poverty-led weighting restores it (75/25: ρ = −0.35; poverty only: ρ = −0.43). The 75/25 and poverty-only gaps rank LGUs almost identically (ρ = 0.98).
+- **Total** SEF spending is used, not Elementary + Secondary only. Most LGUs report ₱0 under those categories (median ₱0 per learner), and that reporting problem is already measured by the traceability gap. The school-level amount is shown in the profile as information only.
+- A 3-year average keeps the 93 LGUs with no FY 2024 spending from dropping out and smooths unusual years.
+
+**Coverage at the time of testing:** 1,517 of 1,634 cities and municipalities have all inputs. 182 are high need (top quarter) with low SEF per learner (bottom quarter) within peers. Only 7 of the large gaps rely on poverty CV > 20%.
+
+**Cautions shown in the app:**
+- It measures **SEF reaching each learner**, not total school funding; DepEd's national budget is larger.
+- Learners are counted by school location, and cross-border enrolment can inflate a town's count.
+- Literacy is regional only. It is used as a sign of need, never as an effect of spending.
 
 ### 6.4 Risk score
 
@@ -186,7 +210,8 @@ Each score is a percentile within the peer group, oriented so that higher means 
   - equal weights;
   - spending-heavy (0.6 / 0.2 / 0.1 / 0.1);
   - traceability-heavy (0.2 / 0.6 / 0.1 / 0.1);
-  - default weights with poverty CV > 20% excluded from N.
+  - default weights with poverty CV > 20% excluded from N;
+  - default weights with the Need gap computed from poverty only (no crowding).
 
   The app reports Spearman rank stability against the default. LGUs in the top 10% under every setting are marked **robust flags**.
 
@@ -210,6 +235,8 @@ Each score is a percentile within the peer group, oriented so that higher means 
 - total collection–spending gap
 - median risk
 
+Plus the **regional Need gap** (section 6.3.1, including low literacy), ranked across the 18 regions as a descriptive comparison (n = 18).
+
 Context layers: 2024 functional literacy, 2023 regional poverty, learners per school, and GAA per learner (NIR rule applies). Province-government figures appear in a separate table and are never added in.
 
 ### 6.7 Supporting methods
@@ -230,7 +257,8 @@ A single page with no tabs, collapsible sections and one shared filter state. Th
   - % low years;
   - untraceable share;
   - gap PHP;
-  - need index.
+  - need gap;
+  - crowding alert.
 - Each level has its own colour scale, and its legend names the level, indicator, unit and period. "Not available" is hatched or grey, never shaded as low.
 - Clicking a shape opens the place profile. Search and filters work without the map.
 
@@ -258,7 +286,7 @@ The profile opens from the map, search or any table. It shows, in order:
 3. **Component breakdown:** S/T/N/V percentiles with their weights and contributions to the risk score.
 4. **Spending composition:** General Administration, Others, Elementary, Secondary and the other categories, for the reference year and pooled.
 5. **Peer comparison:** pooled ratio and untraceable share against the peer median.
-6. **Need context:** poverty 2023 (with a CV flag), learners per school, and the region's literacy shown only as labeled regional context.
+6. **Need gap panel:** need score and its inputs (poverty 2023 with CV flag, learners per school), SEF spending per learner (FY 2022–2024 average) against the peer median, the gap value, the crowding alert, the school-level (Elementary + Secondary) amount as information, and the region's literacy as labeled regional context.
 7. **Fired action rules**, sources and calculation details.
 
 ### 7.6 Action queue (versioned rule sheet)
@@ -267,6 +295,8 @@ The profile opens from the map, search or any table. It shows, in order:
 |---|---|
 | `chronic` | Technical assistance to the Local School Board; request approved budget, obligations and balances before drawing conclusions |
 | `chronic` and N ≥ 0.75 | Priority review: high-need area with repeated low spending relative to collections |
+| Need gap ≥ 0.5 and **not** chronic | Candidate for national support or equalization review: the LGU spends what it collects, but too little SEF reaches each learner. Resources, not management, are the likely issue |
+| Crowding alert | Flag for DepEd division school-capacity review; context only |
 | `untraceable_share_pooled` ≥ peer 90th percentile | Request SEF expenditure reports broken down by school level |
 | Robust flag | Include in the DILG / DepEd division priority list |
 | Modified z-score unusual year | Verify that year's records |
@@ -280,7 +310,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 1. **Spending gap:** set a minimum SEF spending-to-collection benchmark, with technical assistance to Local School Boards after K years below it. The simulator shows the rule's reach.
 2. **Traceability gap:** require SEF expenditure reporting by school level instead of lumping it under General Administration. The traceability score shows why.
-3. **Need context:** prioritize review and assistance where repeated low spending coincides with high need, and publish a public SEF scorecard per LGU. The map is the prototype.
+3. **Need gap:** direct national support (DepEd funds or an equalization mechanism) first to LGUs and regions where need is high but little SEF reaches each learner, and prioritize review where repeated low spending coincides with high need. Publish a public SEF scorecard per LGU; the map is the prototype.
 
 ## 9. Technical approach
 
@@ -329,7 +359,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 ## 12. Changes in v1.0
 
-- Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and need context. It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, a rule simulator and a new action queue.
+- Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, a rule simulator and a new action queue.
 - Kept the v0.10 design: zoomable map, single page, place profile, context strip, search fallback, missing-value hatching, provenance and validation rules, and the FastAPI + React architecture.
 - Added mandatory wording rules (section 2).
 - Clarified that the SEF raw file has 0 duplicate LGU-year keys when keyed with LGU type, so nothing is dropped.
