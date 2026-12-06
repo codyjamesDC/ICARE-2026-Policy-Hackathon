@@ -209,6 +209,7 @@ Wording rules: a gap between collections and spending is never called "idle fund
 - Reproducibility: fixed seeds, logged configuration, and versioned inputs.
 
 ## 13. Shared interface requirements
+Separate modules for ingestion, validation, indicators, statistics, geography, and presentation. All three views must consume the same validated analytical tables and indicator definitions.
 
 - Persistent context strip: geography, year, peer group, indicator definitions and data version.
 - Explicit states for loading, empty, insufficient data, incompatible selection and errors.
@@ -219,6 +220,34 @@ Wording rules: a gap between collections and spending is never called "idle fund
 ## 14. Technical approach
 
 Python, Streamlit, Plotly, Pandas/DuckDB, SciPy, Statsmodels and scikit-learn. Separate modules for ingestion (`pipeline/`), validation, indicators, statistics and presentation. All tabs use the same validated analytical tables. Pin package versions once the environment is set up.
+- [ ] Every enabled indicator has a verified source, unit, geography, period, and denominator.
+- [ ] All education outcomes refer to DepEd kindergarten through senior high; higher education, TVET, and adult education are excluded from core indicators.
+- [ ] SEF elementary and secondary expenditure are identifiable; mixed or broad education categories are labeled and excluded from basic education totals until validated.
+- [ ] Validated analytical tables contain no unexplained duplicate unit-year keys.
+- [ ] No join increases row counts unexpectedly; unmatched records are reported.
+- [ ] Missing, zero, and suppressed values remain distinguishable.
+- [ ] Invalid or incompatible selections return explanatory states rather than fabricated results.
+- [ ] Spearman results agree with a trusted implementation on known examples, including ties and constant inputs.
+- [ ] Permutation/bootstrap outputs are reproducible with the same data and configuration.
+- [ ] Multiple-testing results match the defined family and correction method.
+- [ ] Modified Z-scores handle ordinary, extreme, and zero-MAD examples correctly.
+- [ ] Peer flags match displayed cohorts and thresholds; display-only filtering does not silently alter peers.
+- [ ] Zero collections do not produce infinite ratios or automatic poor-performance labels.
+- [ ] Per-learner and per-capita comparisons are disabled without compatible denominators; the peer table remains usable with other valid indicators.
+- [ ] The map is disabled until boundary provenance, version, permitted use, and fiscal-LGU joins are validated; the table and search remain usable.
+- [ ] Map and table agree on LGU, government level, fiscal year, measure, unit, value, missingness, and source; map selection opens the same profile as table selection.
+- [ ] Province-government and component-government records are shown in separate map layers, without implied aggregation or duplicate totals.
+- [ ] Map legends distinguish zero, missing, suppressed, and unmatched areas; every mapped place can also be reached by keyboard-accessible search or table.
+- [ ] Total SEF and identified basic education ratios remain separate and correctly labeled in views and exports.
+- [ ] No screen, export, or flag calls a collections-based ratio true budget utilization, idle funds, or over-utilization.
+- [ ] No school-level funding allocation or equipment measure is shown without a validated source at that level.
+- [ ] Education outcomes and poverty context show geographic, period, and selected-school coverage and are not described as caused by LGU spending.
+- [ ] Persistence counts only valid comparable years.
+- [ ] Chart, table, drill-down, and export values agree.
+- [ ] All three views support a complete place-to-source workflow; the optional investigation panel can reproduce a valid analysis, including a weak or null finding.
+- [ ] Source citations and all material analytical assumptions are visible.
+- [ ] A clean documented environment can rebuild the tables and launch the application.
+- [ ] A manual source refresh records its as-of date, coverage changes, validation outcome, and source version before publication.
 
 ## 15. Acceptance criteria
 
