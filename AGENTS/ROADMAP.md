@@ -7,7 +7,7 @@
 
 ## Objective and release rule
 
-Deliver **SEF Watch**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry point is an **interactive Philippine map**: click a region or a city/municipality to see its results. Ranked tables, search and profiles sit beside the map.
+Deliver **SEF Watch**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry points are **ranked tables, regional summaries, place search, and LGU profiles**.
 
 The tool flags LGUs on three gaps:
 
@@ -23,7 +23,7 @@ The tool flags LGUs on three gaps:
 
 **Two geographic levels:**
 - **Regional:** 18 regions including NIR. Aggregates of city and municipal results, the regional Need gap, and context (literacy 2024, poverty 2023, GAA FY 2024).
-- **LGU:** every LGU in the SEF panel, scored within its own peer group (LGU type × income class). Cities, municipalities and HUCs are clickable on the map. Province governments are reached through search and the table.
+- **LGU:** every LGU in the SEF panel, scored within its own peer group (LGU type × income class). Search and the triage table reach every type, including province governments.
 
 Follow the PRD §10 build priority. Finish every **Must** end to end before any **Should**, and every Should before any **Could**. If time runs short, ship a working Must set. The wording rules in PRD §2 apply to every screen, label, export and document. The rule simulator is **future work**, not part of this release.
 
@@ -40,55 +40,53 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - typology rules and order (PRD §6.5); action-queue rules matching the typology (PRD §7.5);
   - peer minimum 15; top 10% for robust flags; five sensitivity settings;
   - **remove the `simulator` block.**
-- [ ] Download the map boundaries (faeldon/philippines-json-maps, PSGC 3Q 2026, MIT) into `data/External/boundaries/`, recording the version and licence.
-- [ ] Notify the Organizing Committee about the team-supplied sources used by the product (PSGC, 2023 SAE, DepEd enrolment, map boundaries) through the official channel. A source-linked draft is in `docs/EXTERNAL_SOURCE_NOTICE.md`; the team must confirm the acquisition records and authorize sending it.
+- [ ] Notify the Organizing Committee about the team-supplied sources used by the product (PSGC, 2023 SAE, DepEd enrolment) through the official channel. A source-linked draft is in `docs/EXTERNAL_SOURCE_NOTICE.md`; the team must confirm the acquisition records and authorize sending it.
 
 **Exit check:** the environment rebuilds from documented commands; defaults and rules match PRD v1.2 and are written down before results are looked at.
 
 ## Phase 1: Data pipeline (Must)
 
-- [ ] **Snapshot and profile SEF:**
+- [x] **Snapshot and profile SEF:**
   - Read the CSV without changing it.
   - Record the checksum, source file, CSV row number, extraction date and pipeline version.
   - Verify FY 2009–2025 coverage, `source_sheet`, nominal PHP units, required columns, types, and row counts by year, type and sheet.
-- [ ] **Audit SEF keys:**
+- [x] **Audit SEF keys:**
   - Check uniqueness of `(fiscal_year, Region, Province, LGU Name, LGU Type, source_sheet)`.
   - Report the apparent duplicates that appear when LGU type is omitted. Inspect exact or conflicting rows rather than dropping the stated 99 apparent duplicates.
   - Keep missing, zero and possible non-reporting distinct.
   - Block publication on unresolved conflicting keys.
-- [ ] **Resolve PSGC:**
+- [x] **Resolve PSGC:**
   - Use the existing reviewed SEF crosswalk and fix tables (`pipeline/build_sef_psgc_crosswalk.py`).
   - Retain the original place names, PSGC, match method, LGU type and current region (NIR included).
   - Report matched, excluded, ambiguous and unmatched counts by year.
   - Keep province governments separate, and exclude unresolved places from PSGC-based rankings.
-- [ ] **Build `sef_annual`:**
+- [x] **Build `sef_annual`:**
   - Split Income and Expenditures, then join one of each on the full LGU-year key including LGU type.
   - Use `Income | RPT Collections (SEF)` and `Expenditures | Total Expenditures` as the authoritative reported amounts.
   - Preserve the category columns and both source-row references, and record missing-sheet status.
   - Never add the total to its category children.
-- [ ] **Reconcile and gate:**
+- [x] **Reconcile and gate:**
   - Check the mutually exclusive category sums against the reported total, using a documented rounding tolerance.
   - Inspect negative or nonnumeric values, missing sheets, unexpected years and duplicate annual keys.
   - Compare SEF collections with SRE `Real Property Tax | Special Education Fund` and report the agreement rate, without replacing SEF values.
   - Write machine-readable exceptions and `outputs/coverage.json`, and suppress affected rows from scoring.
-- [ ] **Derive SEF metrics:**
+- [x] **Derive SEF metrics:**
   - Compute the §6.1 ratios, shares and same-year collection–spending gap on eligible rows only, and verify zero-collection and zero-spending behaviour.
   - Build window metrics with explicit `years_valid`.
   - Apply the **≥ 5 of 7** coverage rule to the spending score, `chronic` and action groups; label the rest *insufficient coverage* (e.g. "4 of 7 years").
-- [ ] **Add peers:** attach income class (PSGC, with ARI as fallback) and build documented LGU-type × income-class cohorts. Record every small-cohort merge before calculating peer percentiles.
-- [ ] **Need inputs** (cities and municipalities only):
+- [x] **Add peers:** attach income class (PSGC, with ARI as fallback) and build documented LGU-type × income-class cohorts. Record every small-cohort merge before calculating peer percentiles.
+- [x] **Need inputs** (cities and municipalities only):
   - 2023 SAE poverty and CV, mapped to PSGC through the correspondence code (City/Mun levels only);
   - HUC and independent-city poverty from the PSA 2023 series;
   - SY 2024–25 public learners and schools via an enrolment → PSGC link, using a reviewed fix table for spelling variants, Manila districts and the Maguindanao split;
   - **SEF spending per public learner**, averaged over FY 2022–2024 (valid years only, at least 2).
-- [ ] **Regional context:**
+- [x] **Regional context:**
   - FLEMMS 2024 functional literacy (all 18 regions; map region labels such as "Region IV-B" to MIMAROPA);
   - 2023 regional poverty;
   - learners per school;
   - FY 2024 DepEd OSEC GAA per learner, with the NIR rule (VI + VII + NIR combined, never split).
-- [ ] **Map geometry:** simplify the boundary files for the web, key them by PSGC, and report the LGUs with and without a shape. Regions use the current 18-region PSGC set including NIR.
-- [ ] **Publish versioned outputs:**
-  - Write the annual SEF table, LGU window table, Need gap inputs, peer/risk results, action groups, regional summaries, action results, coverage, exceptions and map geometry to `outputs/`.
+- [x] **Publish versioned outputs:**
+  - Write the annual SEF table, LGU window table, Need gap inputs, peer/risk results, action groups, regional summaries, action results, coverage and exceptions to `outputs/`.
   - Each result carries source versions, periods, rule version, coverage and suppression reason.
   - Never fill missing context from a different geography or year.
 
@@ -99,13 +97,13 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 2: Method layer and tests (Must)
 
-- [ ] `sefwatch/core.py` holds pure functions:
+- [x] `sefwatch/core.py` holds pure functions:
   - year metrics (§6.1) and window metrics (§6.2);
   - the Need gap (§6.3.1): need score, SEF per learner, gap, crowding alert (LGU and regional versions);
   - peer-group percentiles S/T/N/V (§6.3) and the risk score (§6.4), with five sensitivity settings and robust flags;
   - **the action typology (§6.5)**: one group per LGU, secondary tags, ranking within each group;
   - regional aggregates (§6.6).
-- [ ] Unit tests (`tests/`):
+- [x] Unit tests (`tests/`):
   - formulas checked by hand for 3 sample LGUs (one HUC, one with zero collections);
   - full-key uniqueness, no accidental dropping of same-named LGUs, and no category double counting;
   - LGUs with fewer than 5 of 7 valid years get no spending score, `chronic` flag or action group;
@@ -121,7 +119,6 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [ ] FastAPI endpoints:
   - `/api/risk` (weights, T, K, window);
   - `/api/typology` (group counts, gap held per group, ranked list per group);
-  - `/api/map/{level}` (level = `region` or `lgu`; values for the selected layer);
   - `/api/place/{psgc}` (LGU profile, including the FY 2009–2025 series and the Need gap panel);
   - `/api/regions` (regional profiles: aggregates, typology counts, regional Need gap, context);
   - `/api/actions`;
@@ -134,36 +131,27 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 4: Core screens (Must)
 
-- [ ] **Interactive Philippine map:**
-  - a region layer (18 regions) and a city/municipality layer, using the risk score by default and the selectable layers from PRD §7.1;
-  - "not available" hatched or grey;
-  - each level has its own colour scale and a legend naming the level, indicator, unit and period.
-- [ ] **Map interaction:**
-  - clicking a **region** opens its regional profile and zooms to its cities and municipalities;
-  - clicking a **city/municipality** opens its place profile;
-  - hover shows the name, value, unit and period;
-  - map, table and search share one selection.
-- [ ] Place search by name or PSGC, with region, province, LGU type, income class and **action group** filters. It reaches every LGU, including province governments and places without a shape.
-- [ ] **Typology summary cards**, one per action group, showing the count and the collection–spending gap held. Clicking a card filters the table and highlights those LGUs on the map.
+- [ ] Place search by name or PSGC, with region, province, LGU type, income class and **action group** filters. It reaches every LGU, including province governments.
+- [ ] **Typology summary cards**, one per action group, showing the count and the collection–spending gap held. Clicking a card filters the table.
 - [ ] Ranked triage table:
   - columns: rank, LGU, province, region, type, income class, **action group**, secondary tags, risk, S/T/N/V, pooled ratio, low years, chronic, gap PHP, untraceable share, **Need gap**, robust flag, coverage;
   - filters as above;
   - CSV export.
-- [ ] Sortable regional summary table for all 18 regions; selecting a region filters the table and zooms the map.
+- [ ] Sortable regional summary table for all 18 regions; selecting a region filters the LGU table.
 - [ ] Place profile:
   - a header showing the action group and tags;
   - **collections vs spending FY 2009–2025** with the shaded gap, the threshold line and low years marked;
   - the component breakdown (S/T/N/V with weights and contributions);
   - the Need gap panel (need inputs, SEF per learner vs peer median, gap, crowding alert, regional literacy labeled as regional context).
-- [ ] Weight sliders with reset, plus T and K settings. Changes recompute through the API and update the map, table, typology counts, profile and context strip together.
-- [ ] Source, unit, level and period on every chart and map legend; the disclaimer beside every flag and group; the context strip.
+- [ ] Weight sliders with reset, plus T and K settings. Changes recompute through the API and update the table, typology counts, profile and context strip together.
+- [ ] Source, unit, level and period on every chart; the disclaimer beside every flag and group; the context strip.
 
-**Exit check:** a user can start the server, click any region or city/municipality on the map (or search for any LGU), see why it is flagged and which action group it falls in.
+**Exit check:** a user can start the server, search or filter for any region or LGU, see why it is flagged and which action group it falls in.
 
 ## Phase 5: Should items
 
-- [ ] Regional context charts (literacy, poverty, learners per school and GAA per learner with the NIR rule), sourced from the same regional summary as the table and map.
-- [ ] Sensitivity panel: Spearman rank stability for the five alternative settings, with robust flags in the table and on the map.
+- [ ] Regional context charts (literacy, poverty, learners per school and GAA per learner with the NIR rule), sourced from the same regional summary as the table.
+- [ ] Sensitivity panel: Spearman rank stability for the five alternative settings, with robust flags in the table.
 - [ ] Action queue (PRD §7.5) with rule version, inputs and suppression reasons.
 - [ ] Province-government view in the triage table (its own peer group; filter by LGU type).
 - [ ] Profile additions: the spending composition bar and the peer comparison (pooled ratio and untraceable share against the peer median).
@@ -184,21 +172,22 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - methodology (formulas, weights, thresholds, typology, validation);
   - insights and policy recommendations;
   - setup guide;
-  - data sources (with outside-source citations, including the map boundaries);
+  - data sources (with outside-source citations);
   - video link.
 
   Keep the organizers' dataset README as `docs/DATA_REPOSITORY_README.md`.
 - [ ] `LICENSE.md` (MIT).
 - [ ] Test setup on a clean machine: install, rebuild the data, build the frontend, start one FastAPI server.
-- [ ] Verify all outside-source citations for data used by the product, and report PSGC join and map-shape coverage.
+- [ ] Verify all outside-source citations for data used by the product, and report PSGC join coverage.
 - [ ] Wording check: no UI or document text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Run the PRD §11 acceptance checks.
-- [ ] Record the 5-minute video, showing the map click-through, the typology and a profile, and add its unlisted YouTube link to the README before the cutoff.
+- [ ] Record the 5-minute video, showing the triage table, the typology and a profile, and add its unlisted YouTube link to the README before the cutoff.
 
 **Exit check:** the last commit before the deadline rebuilds and runs from the README alone.
 
 ## Future work (after the hackathon)
 
+- [ ] **Interactive Philippine map / heatmap:** simplified boundary assets, `/api/map/{level}`, and interactive regional + LGU map layers.
 - [ ] **Rule simulator** ("What if we set a rule?").
   - Inputs: threshold T, low years K, window and a "need first" toggle.
   - Outputs: LGUs flagged, gap held, region and province breakdown, and share in the top need quartile. All outputs are labeled hypothetical.
