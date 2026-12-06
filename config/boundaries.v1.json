@@ -1,0 +1,12 @@
+{
+  "source_project": "faeldon/philippines-json-maps",
+  "release": "v1.1.1",
+  "psgc_vintage": "2026-3q",
+  "archive_url": "https://github.com/faeldon/philippines-json-maps/releases/download/v1.1.1/geojson-medres.zip",
+  "archive_sha256": "ecf499258fd0fb03660af60332a0025aec985fc71076617ea78259715517b974",
+  "extracted_file_count": 1750,
+  "extracted_content_sha256": "fc990cebd08b58a9cf2746bf8968a3916f349a840f27817ba47d67867722b7f4",
+  "extracted_content_hash_rule": "sort relative paths; for each file hash UTF-8 relative path bytes followed by raw file bytes",
+  "source_credit": "Philippine Administrative Boundaries JSON Maps; underlying OCHA COD-AB Philippines boundaries by NAMRIA and PSA",
+  "underlying_boundary_license": "CC BY-IGO"
+}
