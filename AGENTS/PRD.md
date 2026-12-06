@@ -8,7 +8,7 @@
 
 ## 1. Product purpose
 
-**One-line idea:** SEF Watch is a decision support tool with ranked tables, regional summaries and LGU profiles. It flags places where reported Special Education Fund (SEF) collections exceed same-year spending, spending is not broken down by school level, or high education need coincides with low reported SEF spending per public learner, so DepEd, DILG, COA and Local School Boards know where to look first.
+**One-line idea:** SEF Watch is a map-based decision support tool. It flags cities and municipalities where Special Education Fund (SEF) money is **not being spent**, **cannot be traced** to a school level, or **does not reach the learners who need it most**, so DepEd, DILG, COA and Local School Boards know where to look first.
 
 The SEF is a 1% real property tax that LGUs collect for public schools. The BLGF panel (FY 2009–2025) shows three recurring problems:
 - a large share of collections is not spent in the same year;
@@ -70,7 +70,7 @@ There are only **two levels: Regional and LGU.** This matches the grains of the 
   - Cities, municipalities, HUCs and province governments are all accessible through search and the triage table.
   - A province government's SEF is never summed with its municipalities' SEF; they are separate funds.
   - The Need gap (N) uses municipal or HUC poverty and learners per school, so it is not available for province governments.
-- **Regional level: all 18 regions, including NIR.** Shows regional aggregates of city and municipal results (section 6.6) plus regional context:
+- **Regional level (zoomed out): all 18 regions, including NIR.** Shows regional aggregates of city and municipal results (section 6.6) plus regional context:
   - 2024 functional literacy;
   - 2023 regional poverty;
   - DepEd GAA per learner, using the NIR rule in section 5.3.
@@ -199,7 +199,7 @@ Each score is a percentile within the peer group, oriented so that higher means 
    - The poverty/crowding weight is adjustable with a slider (default 75/25).
 2. **SEF reaching learners:** `sef_per_learner` = average of SEF total spending ÷ public learners over FY 2022–2024, using valid years only. At least 2 valid years are required; otherwise the LGU is marked "insufficient data" and no value is imputed. `resource_pct` is its percentile within the peer group.
 3. **Need gap** = `Need − resource_pct`, ranging from −1 to 1. A large positive value means high need with little SEF per learner (under-served).
-4. **Crowding alert:** a separate flag for LGUs in the top quarter for learners per school within their peer group. It is shown in the profile and table, not mixed into the gap's sign.
+4. **Crowding alert:** a separate flag for LGUs in the top quarter for learners per school within their peer group. It is shown in the profile and on the map, not mixed into the gap's sign.
 
 **Why these choices (tested on the data, 6 Dec 2026):**
 - Poverty and crowding move in opposite directions: Spearman −0.22 within peer groups, because poorer towns tend to have smaller schools. An equal-weight average cancels the signal (need vs SEF per learner ρ = −0.14). Poverty-led weighting restores it (75/25: ρ = −0.35; poverty only: ρ = −0.43). The 75/25 and poverty-only gaps rank LGUs almost identically (ρ = 0.98).
@@ -271,9 +271,17 @@ A single page with no tabs, collapsible sections and one shared filter state. Ta
 
 ### 7.1 Place finder and regional overview
 
-- Search LGUs by name or PSGC, including province governments. Filters cover region, province, LGU type and income class. Selecting a result opens the place profile.
-- Show all 18 regions in a sortable summary table with the indicators from section 6.6 and separately labeled regional context. Selecting a region filters the LGU table.
-- Each value identifies its level, indicator, unit and period. Show "Not available" explicitly, never as a low value.
+- **Zoomed out:** 18 regions, shaded by a selectable regional layer from section 6.6.
+- **Zoomed in (LGU level):** cities and municipalities, shaded by a selectable layer. Province governments are reached through search and the triage table:
+  - risk score (the default);
+  - pooled ratio;
+  - % low years;
+  - untraceable share;
+  - gap PHP;
+  - need gap;
+  - crowding alert.
+- Each level has its own colour scale, and its legend names the level, indicator, unit and period. "Not available" is hatched or grey, never shaded as low.
+- Clicking a shape opens the place profile. Search and filters work without the map.
 
 ### 7.2 Ranking and typology (the core view)
 
@@ -290,7 +298,7 @@ A single page with no tabs, collapsible sections and one shared filter state. Ta
 
 ### 7.4 Place profile
 
-The profile opens from search or a table. It shows, in order:
+The profile opens from the map, search or any table. It shows, in order:
 
 1. **Header:** name, level, type, income class, peer group and size, **action group and secondary tags**, rank, periods, data version.
 2. **Collections vs spending, FY 2009–2025.** The gap area is shaded, the threshold line is drawn and low years are marked. This is the signature chart.
@@ -323,7 +331,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 1. **Spending gap:** set a minimum SEF spending-to-collection benchmark, with technical assistance to Local School Boards after K years below it. The ranking and the "Technical assistance" and "Priority review" groups show who it would reach.
 2. **Traceability gap:** require SEF expenditure reporting by school level instead of lumping it under General Administration. The traceability score shows why.
-3. **Need gap:** direct national support (DepEd funds or an equalization mechanism) first to LGUs and regions where need is high but reported SEF spending per public learner is low, and prioritize review where repeated low spending coincides with high need. Publish a public SEF scorecard per LGU through the ranked table and place profile.
+3. **Need gap:** direct national support (DepEd funds or an equalization mechanism) first to LGUs and regions where need is high but little SEF reaches each learner, and prioritize review where repeated low spending coincides with high need. Publish a public SEF scorecard per LGU; the map is the prototype.
 
 ## 9. Technical approach
 
@@ -384,7 +392,7 @@ It was deferred so the release can focus on the ranking and typology, which alre
 ### Earlier v1.0 changes
 
 - Replaced the v0.10 fairness method with the **SEF Watch three-gap method**: spending gap, traceability gap and **Need gap** (need vs SEF spending per learner; replaces the earlier "need context"). It adds a peer-percentile risk score with adjustable weights, sensitivity with robust flags, an **action typology** (priority review, technical assistance, national support candidate, reporting fix) as the core output, and a new action queue. The rule simulator is deferred to future work.
-- Kept the single page, place profile, context strip, search, provenance and validation rules, and the FastAPI + React architecture.
+- Kept the v0.10 design: zoomable map, single page, place profile, context strip, search fallback, missing-value hatching, provenance and validation rules, and the FastAPI + React architecture.
 - Added mandatory wording rules (section 2).
 - Clarified that the SEF raw file has 0 duplicate LGU-year keys when keyed with LGU type, so nothing is dropped.
 - Simplified geography to **two levels only: Regional and LGU**. Province governments are scored within their own peer group at the LGU level.
