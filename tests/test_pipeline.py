@@ -266,7 +266,8 @@ def test_three_real_lgus_match_annual_source_metrics(
         ("0330100000", "Reporting fix", "highly_urbanized_city"),
         ("0501721000", "Priority review", "municipality"),
         ("0501702000", "Insufficient data", "municipality"),
-        ("0200904000", "Insufficient data", "municipality"),
+        # Mahatao: 5 valid years plus a zero-spending year -> Option B keeps it scored (verify tag)
+        ("0200904000", "No major flag", "municipality"),
     ):
         row = rr.loc[psgc10]
         assert row["lgu_type"] == expected_type

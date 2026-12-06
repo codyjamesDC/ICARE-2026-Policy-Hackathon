@@ -304,7 +304,9 @@ def _build_action_prompts_table(
             f"coverage_eligible (years_valid >= {params['min_valid_years']}) and "
             f"low_years >= {params['low_years_k']} (ratio < {params['threshold_t']:.2f})"
         ),
-        "high_need_chronic": "chronic_low_ratio and need percentile N >= 0.75",
+        "high_need_chronic": (
+            f"chronic_low_ratio and need_gap >= {params['need_gap_threshold']:.2f}"
+        ),
         "national_support_candidate": (
             f"coverage_eligible, not chronic, and need_gap >= {params['need_gap_threshold']:.2f}"
         ),

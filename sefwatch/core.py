@@ -1348,6 +1348,11 @@ def assign_action_typology(
         if "has_zero_spending_verification" in df.columns
         else pd.Series(False, index=df.index, dtype=bool)
     )
+    verif_years = (
+        df["zero_spending_verification_years"].fillna("").astype(str)
+        if "zero_spending_verification_years" in df.columns
+        else pd.Series("", index=df.index, dtype="object")
+    )
     need_gap = (
         pd.to_numeric(df["need_gap"], errors="coerce")
         if "need_gap" in df.columns
@@ -1374,7 +1379,10 @@ def assign_action_typology(
         & untraceable.notna()
         & (untraceable >= float(untraceable_threshold))
     )
-    g5 = (~g1) & (~g2) & (~g3) & (~g4) & ((~coverage_ok) | has_verif)
+    # Option B (decided 2026-12-07): zero-spending years are already excluded from
+    # scoring, so an LGU with >= min valid years keeps its group and gets a
+    # "verify_fy_..." tag plus a data-verification prompt instead of being suppressed.
+    g5 = (~g1) & (~g2) & (~g3) & (~g4) & (~coverage_ok)
 
     action_group = pd.Series("No major flag", index=df.index, dtype="object")
     action_group.loc[g5] = "Insufficient data"
@@ -1436,12 +1444,16 @@ def assign_action_typology(
             tags.append("robust_flag")
         if bool(unusual_year.loc[idx]):
             tags.append("unusual_year")
+        if bool(has_verif.loc[idx]) and bool(coverage_ok.loc[idx]):
+            yrs = str(verif_years.loc[idx] or "").replace(",", "_")
+            tags.append(f"verify_fy_{yrs}" if yrs else "verify_fy")
         tags_col.append(tags)
 
         fired_ids: list[str] = []
         if bool(chronic.loc[idx]):
             fired_ids.append("chronic_low_ratio")
-        if bool(chronic.loc[idx]) and pd.notna(n_pct.loc[idx]) and float(n_pct.loc[idx]) >= 0.75:
+        # PRD v1.2 §7.5: same rule as typology group 1 (chronic and need gap >= threshold).
+        if bool(g1.loc[idx]):
             fired_ids.append("high_need_chronic")
         if bool(g3.loc[idx]):
             fired_ids.append("national_support_candidate")

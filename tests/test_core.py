@@ -664,7 +664,7 @@ def test_action_typology_mutual_exclusivity_precedence_and_wording() -> None:
                 "robust_flag": False,
                 "has_unusual_year": False,
             },
-            # 5b. Insufficient data: coverage_eligible=True but has_zero_spending_verification=True and not in 1-4
+            # 5b. Option B: coverage_eligible=True with a zero-spending year keeps its group (No major flag) + verify tag
             {
                 "psgc10": "9000000006",
                 "years_valid": 5,
@@ -716,7 +716,8 @@ def test_action_typology_mutual_exclusivity_precedence_and_wording() -> None:
     assert by_id.loc["9000000003", "action_group"] == "National support candidate"
     assert by_id.loc["9000000004", "action_group"] == "Reporting fix"
     assert by_id.loc["9000000005", "action_group"] == "Insufficient data"
-    assert by_id.loc["9000000006", "action_group"] == "Insufficient data"
+    assert by_id.loc["9000000006", "action_group"] == "No major flag"
+    assert any(t.startswith("verify_fy") for t in by_id.loc["9000000006", "secondary_tags"])
     assert by_id.loc["9000000007", "action_group"] == "No major flag"
 
     assert set(out["action_group"]).issubset(set(ACTION_GROUPS))

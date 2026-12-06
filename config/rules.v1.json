@@ -90,7 +90,7 @@
     },
     {
       "id": "high_need_chronic",
-      "when": "chronic_low_ratio and need percentile >= 0.75",
+      "when": "chronic_low_ratio and need_gap >= 0.50",
       "request": "Priority review of education need and current SEF records"
     },
     {
