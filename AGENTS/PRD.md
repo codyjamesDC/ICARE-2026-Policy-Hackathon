@@ -1,18 +1,10 @@
 # Product Requirements Document
 
-<<<<<<< Updated upstream
 **Product:** DepEd Basic Education SEF Fairness Dashboard
-**Version:** 0.9: map-based, two-level fairness assessment
+**Version:** 0.9.1: map-based, two-level fairness assessment in a self-hosted web application
 **Date:** 6 December 2026
 **Context:** Philippine LGU Special Education Fund (SEF) and DepEd basic education planning
 **Goal:** Let planners and citizens see, on a map of the Philippines, whether education resources match education need. They can zoom from regions to cities and municipalities, and every fairness result shows its criteria, weights, sources and dates.
-=======
-**Product:** DepEd Basic Education SEF Transparency Dashboard
-**Version:** 0.9 — self-hosted web application and place profiles
-**Date:** 6 December 2026  
-**Context:** Philippine LGU Special Education Fund (SEF) and DepEd basic education planning  
-**Goal:** Let citizens and planners choose evidence-backed follow-up actions from separately dated municipal and regional basic education profiles, and optionally download a sourced PDF report
->>>>>>> Stashed changes
 
 ## 1. Product purpose
 
@@ -83,16 +75,12 @@ Associations do not establish causation, and flags do not establish inefficiency
 
 ### MVP experience
 
-<<<<<<< Updated upstream
-- One dashboard built around a **zoomable Philippine map**:
+- One self-hosted browser dashboard built around a **zoomable Philippine map**:
   - **Zoomed out:** regions shaded by a selected regional indicator.
   - **Zoomed in:** cities and municipalities shaded by a selected municipal indicator or fairness result.
 - **Search and filters work without the map**, so every LGU is reachable even if its shape is missing.
 - Shared filters, a fairness panel, reported funding, peer patterns and an action queue.
 - **Generate PDF report** is optional. There are no tabs.
-=======
-One self-hosted browser dashboard has a **Municipality / Region decision-track selector**, shared filters, place profiles, a small optional locator map, peer patterns, and an action queue. **Generate PDF report** is an optional user action; the dashboard works without generating a report or loading the map. There are no tabs. The main Grade 6 decision view uses the five-region municipality track and the 12-other-region historical regional track defined above. Municipal SEF records elsewhere remain searchable as fiscal records, with a clear "municipal NAT unavailable" state and no learning-based action flag. The application runs locally or on a chosen private network; public website hosting is not required.
->>>>>>> Stashed changes
 
 ### Required across the MVP
 
@@ -118,15 +106,9 @@ One self-hosted browser dashboard has a **Municipality / Region decision-track s
 - Land area and population density as need factors.
 - Classroom or seat capacity (no public source identified).
 - Causal estimates of SEF effects on learning outcomes.
-<<<<<<< Updated upstream
 - **Automatic** funding decisions, binding allocation formulas and optimization.
 - NAT forecasting, imputed municipal NAT, and NAT trends across incompatible test rounds.
-- Accounts, live data ingestion and mandatory cloud hosting.
-=======
-- Composite need scores, funding allocation formulas, eligibility floors, and automatic funding decisions.
-- NAT forecasting, synthetic missing-year outcomes, and mixed-year national learning rankings.
 - Accounts, live data ingestion and public cloud hosting.
->>>>>>> Stashed changes
 
 ## 6. Data requirements
 
@@ -206,66 +188,45 @@ Accounting rule: the SEF data contain annual collections and expenditure, not ap
 
 ## 8. Dashboard layout and interaction
 
-<<<<<<< Updated upstream
-The dashboard is a single page with collapsible sections sharing one filter state.
-=======
-The browser dashboard is a single page. Its sections share one filter state; they can be collapsed for readability but are not tabs. Selecting a place through search, table, or the optional map opens the same place profile. The decision-track selector changes the available indicators and peer group without treating a regional value as an LGU observation.
->>>>>>> Stashed changes
+The browser dashboard is a single page with collapsible sections sharing one filter state. Selecting a place through the map, search or the peer table opens the same **place profile**.
 
 ### 8.1 Map and place finder
 
-<<<<<<< Updated upstream
 - **Zoomed out:** 17 regions, shaded by a chosen regional indicator (e.g. NAT SY 2021–22 gap from national, SEF per learner, need index). The legend states indicator, unit and period.
 - **Zoomed in** (or after selecting a region): cities and municipalities shaded by a chosen municipal indicator or fairness result. Places without a value use a distinct "not available" hatch, never the low end of the colour scale. The NAT layer is available only in the five regions.
 - The two levels use **separate colour scales and labels**: "Regional NAT G6, SY 2021–22" vs "Municipal NAT G6, SY 2023–24 (selected schools)".
 - Clicking a shape selects the same place as search. Search and filters remain fully usable without the map. If boundary validation fails, the dashboard ships with search only.
 
-### 8.2 Fairness panel
-=======
-- Choose the **Region** or **Municipality** decision track. Search for a region, city, municipality, or province government as appropriate; province-government records and municipalities outside the five NAT regions open fiscal-only profiles. Display government type where applicable, fiscal year, school year or NAT wave, indicator, and peer group.
-- A small optional Philippine map helps users find an area. Clicking a validated shape selects the same LGU as search. Search and filters remain usable without the map.
-- Enable the map only after obtaining a permitted boundary asset and validating geographic and temporal matches. A region shape can select the validated regional analysis; it does not imply a sum of province-government budgets. Never imply province-government totals include component governments.
-
 ### 8.2 Selected-place profile
 
-- Lead with the place name, track, exact fiscal and school years, data version, and whether the regional evidence is historical.
-- Show funding, public enrollment, supported Grade 6 NAT result, assessment coverage, peer reference, and evidence-gated follow-up actions together. Municipal NAT is labeled **observed tested schools**; a municipality outside the five covered regions has a fiscal-only profile and an explicit NAT-unavailable state.
-- Put a peer comparison dot plot and, for municipalities, an eligible-versus-matched Grade 6 school coverage bar beside the action queue. The dot plot shows funding per learner and NAT as **separate labeled measures**, each compared only with peers from the same track; it does not place unlike units on one axis or combine the tracks.
-- Add a municipal SEF collections/expenditure trend line and SEF expenditure-category bar below the decision summary when validated. Fiscal trends use fiscal years only; the single SY 2023–24 NAT observation is not drawn as a matching outcome trend. The historical regional profile shows its FY 2021/SY 2021–22 snapshot without implying a current NAT trend.
-- Every chart exposes exact values, units, periods, source, missingness, and a text or table equivalent. Selecting a mark opens the same source and calculation details as the profile table.
+- Lead with the place name, level (region or city/municipality), exact fiscal, school and poverty years, data version, and whether the evidence is historical (regional SY 2021–22).
+- Show funding, public enrolment, learners per school, poverty, NAT (where computable, labeled **observed tested schools**), assessment coverage, the fairness result (8.3), peer reference and action prompts together. A municipality outside the five NAT regions has a full fiscal and fairness profile with an explicit "municipal NAT not available" state.
+- Charts, in priority order:
+  1. a peer comparison dot plot, with funding per learner and NAT as **separate labeled measures**, each compared only with peers at the same level;
+  2. for NAT municipalities, an eligible-versus-matched Grade 6 school coverage bar;
+  3. below the summary, a municipal SEF collections/expenditure fiscal-year trend and an SEF spending-category bar.
+- Fiscal trends use fiscal years only. The single SY 2023–24 NAT observation is never drawn as an outcome trend.
+- Every chart exposes exact values, units, periods, source and missingness, plus a table or text equivalent. Selecting a mark opens the same source and calculation details as the profile table.
 
-### 8.3 Reported funding
->>>>>>> Stashed changes
+### 8.3 Fairness panel
 
 - Shows the place's four criteria values and percentiles, need index, resource percentile, fairness gap, quadrant, fair-share ratio and benchmark top-up, each with period and source.
 - **Weight sliders** for the need criteria. Defaults are equal weights and are published. Changing weights updates the map, table and ranks, and the sensitivity view shows how stable the result is.
 - For NAT municipalities: the base result (without NAT) and the NAT-adjusted result side by side, with the rank change, e.g. "need rank 112 → 64 when learning results are included".
 - A system summary: Lorenz curve and Gini of SEF per learner, concentration curve and index by poverty, and a poverty-quintile table.
 
-<<<<<<< Updated upstream
-### 8.3 Reported funding
-=======
-### 8.4 Peers and patterns
->>>>>>> Stashed changes
+### 8.4 Reported funding
 
 - SEF collections, total expenditure, identifiable elementary and secondary expenditure, and other categories, with source version and units.
 - Regional level: FY 2021 region-tagged DepEd GAA appropriations, labeled as appropriations and kept separate from SEF; Central/Nationwide disclosed.
 - Spending-to-collection ratios with numerator, denominator and caveat. Every figure opens a source-record and calculation view.
 
-<<<<<<< Updated upstream
-### 8.4 Peers and patterns
-=======
-### 8.5 Education context
->>>>>>> Stashed changes
+### 8.5 Peers and patterns
 
 - A sortable comparison table within the selected level, with exact values, cohort membership and size, median, period and coverage.
 - Modified z-score flags within peer cohorts (section 10.7), as review prompts only.
 
-<<<<<<< Updated upstream
-### 8.5 Action queue
-=======
-### 8.6 Evidence-gated action queue
->>>>>>> Stashed changes
+### 8.6 Action queue
 
 Define thresholds, cohorts and gates in a versioned rule sheet **before** examining results. Each fired rule shows its inputs, dates, coverage, weights and suggested follow-up. A rule produces a review task; users decide whether and how to act.
 
@@ -288,7 +249,6 @@ Regional-level prompts are labeled **historical (SY 2021–22)** and request cur
 
 ## 10. Fairness and analytical methods
 
-<<<<<<< Updated upstream
 All methods are rank- or ratio-based, deterministic and fully published. Compute municipal results within **one comparison set**: all non-HUC cities and municipalities with valid FY 2023 SEF, SY 2023–24 public learners and 2023 poverty. HUCs are a separate peer set using HUC poverty. Regional results are computed within the 17 regions only.
 
 ### 10.1 System-level fairness
@@ -354,15 +314,6 @@ For each need criterion `k`, compute the percentile rank `p_ik ∈ (0, 1]` withi
 - **Modified z-score:** `M_i = 0.6745 (x_i − median) / MAD` within peer cohorts for spending patterns. Suppress when MAD = 0 or the cohort is too small.
 - **Correlation:** Spearman's rho with n, missingness and exclusions. Descriptive; Benjamini–Hochberg only for predefined batches.
 - **Regional level:** the same need index, gap and quadrant across 17 regions, using official regional poverty, regional learners per school and SY 2021–22 NAT gap from national. With n = 17, results are descriptive charts and tables, not significance claims.
-=======
-- **Peer benchmarking:** Define municipal cohorts by LGU type and other justified attributes; compare the 12 regional-track regions only with regional peers. Publish membership, usable size, and minimum-size rules before enabling flags. Recompute and relabel a benchmark whenever its cohort changes.
-- **Decision rules:** Apply the prespecified action table in section 8.6 only after geography, period, denominator, assessment-coverage, and peer-size gates pass. Store the rule version, underlying values, suppression reason, and recommended follow-up in the analytical result. No rule estimates the causal effect of funding on NAT.
-- **Modified Z-score:** For a suitable peer indicator, calculate `MAD = median(|x − median(x)|)` and `M_i = 0.6745 (x_i − median(x)) / MAD`. Treat an extreme score as a review flag, not a performance verdict. Suppress the score when MAD is zero, the cohort is too small, or the distribution is unsuitable.
-- **Persistence and sensitivity:** Count flagged years among valid comparable years only. Show whether peer or threshold changes alter the finding.
-- **Correlation:** Spearman's rho is descriptive unless valid uncertainty assumptions support inference. Report paired sample size, missingness, and exclusions. Do not present a small p-value as proof of importance or causation. Apply Benjamini–Hochberg only to a predefined logged batch when appropriate.
-- **Inequality:** Gini and Lorenz views require compatible nonnegative measures and an explicit choice of LGU or learner weighting. Inequality alone does not prove inequity.
-- Reproducibility requires versioned inputs, logged filter and method settings, and fixed seeds where resampling is used. Regression and clustering are outside the MVP unless separately justified.
->>>>>>> Stashed changes
 
 ## 11. Shared interface requirements
 
@@ -375,15 +326,17 @@ For each need criterion `k`, compute the percentile rank `p_ik ∈ (0, 1]` withi
 
 ## 12. Technical approach
 
-<<<<<<< Updated upstream
-- **Stack:** Python with Streamlit, Plotly (choropleth for the map), Pandas and/or DuckDB for analytical tables, and SciPy for statistics. No machine-learning models.
-- **Map:** boundary GeoJSON simplified for web display and joined on PSGC.
-- **PDF:** WeasyPrint from an HTML template, or a simpler Python renderer.
-- **Code structure:** keep ingestion, validation, geographic matching, indicators, fairness computation, presentation and PDF rendering separate. Dashboard and PDF consume the same versioned result object. Cache by source version and full filter/weight configuration.
+- **Backend (Python):** ingestion, validation, geographic matching, indicators, the fairness module (section 10), peer rules and action results, using Pandas and/or DuckDB and SciPy. No machine-learning models. **All calculations happen in Python**, including fairness recomputation when weights change.
+- **API:** a **FastAPI** JSON API exposes versioned, read-only place profiles, map layer values, fairness results for a given weight setting, peer rows, coverage states, action results and source details. Responses use typed contracts and always carry level, period, weights and data version, so views cannot mix regional and municipal rows.
+- **Frontend:** **React + TypeScript with Vite** for the single-page interface. **Plotly.js** for the choropleth map (boundary GeoJSON simplified for web display and joined on PSGC), peer dot plot, coverage bar, fiscal trend and category charts. The browser only displays values returned by the API.
+- **Hosting:** build the frontend into static files and serve them and the API from **one FastAPI process** for self-hosted use. The default address is local to the host; private-network access is an explicit operator choice. No public hosting or accounts are required.
+- **PDF:** WeasyPrint renders an HTML/CSS template in Python and returns it through a FastAPI download endpoint. A simpler Python renderer is an acceptable fallback. Dashboard, API, exports and PDF consume the same versioned result object.
 
 ## 13. Acceptance criteria
 
 - [ ] A user can zoom from the 17-region map to cities and municipalities and inspect funding, fairness, peers and the action queue on one page without tabs. Search works without the map.
+- [ ] Selecting a place through the map, search or peer table opens the same profile, with exact FY/SY/poverty year, funding, education context, coverage, fairness result, peer benchmark, action prompts and source details.
+- [ ] The peer dot plot and municipal coverage bar agree with the profile's exact values and missing-data states. Fiscal trend and category charts use fiscal measures only; no one-wave NAT trend or combined-unit axis appears.
 - [ ] Every indicator has a source, unit, geography, period, denominator, definition and data version. Joins report matched, excluded, ambiguous and unmatched counts.
 - [ ] SEF totals reconcile without double counting; no unexplained duplicate LGU-year keys.
 - [ ] Municipal fairness uses FY 2023 SEF, SY 2023–24 public learners and 2023 poverty. Regional fairness uses SY 2021–22 NAT, FY 2021 funding and 2021 poverty for all 17 regions. Periods are shown.
@@ -396,40 +349,7 @@ For each need criterion `k`, compute the percentile rank `p_ik ∈ (0, 1]` withi
 - [ ] Sensitivity results (rank stability under alternative weights and exclusions) are available for every fairness ranking.
 - [ ] Province-government and component-government records are never displayed as one government total.
 - [ ] If a PDF is generated, it matches the dashboard's values, weights, flags, limitations and citations.
-- [ ] A clean environment can rebuild validated data, launch the dashboard and generate a PDF from documented commands.
-=======
-Use **Python** for ingestion, validation, geographic matching, indicators, peer rules, and decision results, with Pandas and/or DuckDB for analytical tables and SciPy where a supported statistical method needs it. Expose versioned, read-only place profiles, peer rows, coverage states, action results, and source details through a **FastAPI** JSON API. The Python service owns calculations; the browser displays returned values and must not recompute accounting or decision rules.
-
-Use **React + TypeScript with Vite** for the single-page browser interface. Use a JavaScript chart library such as Plotly.js for the peer dot plot, coverage bar, fiscal trend, and category breakdown. Build the frontend into static files and serve those files and the API from one FastAPI process for normal self-hosted use. The default documented address is local to the host; access on a private network is an explicit operator configuration. No public website, cloud deployment, account system, or external data service is required for normal use. Development may run a separate frontend build server. Pin Python and JavaScript dependencies and document a clean local build/start procedure.
-
-For the optional PDF, render a controlled HTML/CSS template in Python with WeasyPrint and return the generated file through a FastAPI download endpoint. Pin compatible versions and verify WeasyPrint's runtime dependencies in the target environment; a simpler Python PDF renderer is an acceptable fallback if layout needs are modest. Generate the PDF only on request. Dashboard, API, exports, and PDF consume the same versioned analytical result and complete filter/rule configuration. Cache by source version and configuration; no stored report is required.
-
-## 13. Acceptance criteria
-
-- [ ] A user can select the five-region municipality track or 12-other-region historical regional track and inspect funding, peer comparison, education context, and an evidence-gated action queue on one dashboard without tabs, a map, or a PDF.
-- [ ] Selecting a place through search, peer table, or enabled map opens the same profile with exact FY/SY, funding, education context, coverage, peer benchmark, action prompts, and source/calculation details.
-- [ ] The peer comparison dot plot and municipal assessment-coverage bar agree with the profile's exact values and missing-data states. Municipal fiscal trend and category charts, when enabled, use fiscal measures only; no one-wave NAT trend or combined-unit axis appears.
-- [ ] Every enabled indicator has a source, unit, geography, period, denominator, definition, and data version; joins report matched, excluded, ambiguous, and unmatched counts.
-- [ ] SEF totals and category leaves reconcile without double counting; no unexplained duplicate LGU-year keys remain.
-- [ ] SEF collections per learner uses validated DepEd public K–12 enrollment in a documented paired school year. Per-learner and per-capita measures are disabled without compatible denominators.
-- [ ] Regional public learner counts reconcile to included school records and are never substituted with PSA enrollment rates.
-- [ ] Regional DepEd GAA appropriations use validated DepEd Office of the Secretary rows, exclude or separately disclose Central/Nationwide amounts, and are never labeled SEF expenditure or actual spending.
-- [ ] The regional decision track uses the published SY 2021–22 Grade 6 wave for the other 12 regions, excludes the national-total row, pairs only validated SY 2021–22 enrollment and separately labeled FY 2021 GAA, and never fills a missing year from another wave.
-- [ ] The municipality decision track uses matched selected-school SY 2023–24 Grade 6 NAT, SY 2023–24 public enrollment, and separately labeled FY 2023 SEF in CAR and Regions I, III, VIII, IX. Other municipalities explicitly show NAT as unavailable; inadequate coverage suppresses learning-based actions.
-- [ ] Regional and municipal comparisons remain at their own grains, with fiscal/school-year alignment and non-overlap states visible on screen and in any PDF.
-- [ ] Spending-to-collection ratios are undefined at zero collections, distinguish zero from non-reporting, show their numerator and denominator, and remain separate for total SEF and identifiable basic education.
-- [ ] No screen, export, flag, or PDF calls a collections-based ratio verified budget utilization, idle funds, unspent funds, or over-utilization.
-- [ ] Peer flags show cohort membership and usable size, rule, underlying values, and comparable-year history; unstable or insufficient-data flags are suppressed.
-- [ ] Each decision prompt states its track, evidence, coverage, threshold and rule version, period, and requested verification; suppressed prompts state why. Regional prompts say historical review and request current evidence.
-- [ ] No display or export treats selected-school NAT as all municipal schools, compares a municipal NAT result to a published regional result as a peer, or presents predicted NAT.
-- [ ] Poverty and assessments show their actual year, geographic level, reliability or selected-school coverage, and are never presented as caused by LGU spending.
-- [ ] The small map is disabled until boundary rights, version, and geographic matches are validated; search remains usable. If enabled, map and search select the same LGU.
-- [ ] Province-government and component-government records are never displayed as one government total.
-- [ ] If a PDF is generated, it matches the dashboard's source version, filters, values, flags, limitations, and citations. Core dashboard workflows do not require PDF generation.
-- [ ] If the optional indicator heatmap is added, its cells match the peer table, keep the two tracks separate, and visibly distinguish missing or suppressed values from low values. Core workflows do not require the heatmap.
-- [ ] A clean environment can rebuild validated data, build the React frontend, start one self-hosted FastAPI server for the built frontend and JSON API, and generate an optional PDF from documented commands. The default server is local to the host.
-- [ ] A source refresh records versions, coverage changes, validation results, and an as-of date before publication.
->>>>>>> Stashed changes
+- [ ] A clean environment can rebuild validated data, build the React frontend, start one self-hosted FastAPI server for the built frontend and JSON API (host-local by default), and generate an optional PDF from documented commands.
 
 ## 14. Open questions and release gates
 
@@ -446,7 +366,6 @@ For the optional PDF, render a controlled HTML/CSS template in Python with Weasy
 | Does zero spending mean non-use or non-reporting? | To verify before flags use these rows. |
 | Are official budget execution records available? | No. Verified budget utilization remains disabled. |
 
-<<<<<<< Updated upstream
 ## 15. Changes from v0.8
 
 - Made the **zoomable map the main navigation** (regions → cities/municipalities), with search as the accessible fallback.
@@ -457,20 +376,9 @@ For the optional PDF, render a controlled HTML/CSS template in Python with Weasy
 - Added the NAT comparability rule (no cross-round trends) based on the regional rank-stability check.
 - Replaced the unreproduced ₱26/₱86 figure (originally ₱23/₱86 per person) with the prototype per-learner figures ₱547 vs ₱120, pending pipeline reproduction.
 - Added poverty and learners per school to the action rules.
-=======
-## 15. Changes through v0.9
-
-- Replaced the four-tab layout with one filterable dashboard and a small optional place-finder map.
-- Made source-backed PDF generation an optional user action using the same analytical results as the screen.
-- Renamed collections-based ratios as spending-to-collection measures and deferred true budget-utilization claims.
-- Removed the composite need score, allocation formula, and automatic funding eligibility condition from the MVP.
-- Kept SEF collections per public-school learner as the main equity measure; the preliminary ₱26/₱86 comparison remains withheld pending reproducible calculation.
-- Added region-level DepEd GAA appropriation, aggregated public enrollment, and published regional NAT analysis; limited municipality-level NAT to five validated regions.
-- Defined two Grade 6 decision tracks with separate fiscal and school years, geography, funding streams, peer groups, and action rules; excluded predicted NAT.
-- Added evidence-gated follow-up prompts and a historical-evidence warning for the 12-region track.
-- Defined a selected-place profile with prioritized peer and coverage charts, followed by municipal fiscal charts.
-- Replaced the Streamlit implementation plan with a self-hosted React/TypeScript frontend and Python/FastAPI API served from one local process after the frontend build.
->>>>>>> Stashed changes
+- (Teammate, v0.9) Defined a selected-place profile with prioritized peer and coverage charts, followed by municipal fiscal charts.
+- (Teammate, v0.9) Replaced the Streamlit plan with a self-hosted React/TypeScript frontend and Python/FastAPI API served from one local process.
+- v0.9.1: merged the two v0.9 edits after a stash conflict was committed with conflict markers (commit 75c0bcf).
 
 ## 16. References
 
@@ -487,13 +395,9 @@ For the optional PDF, render a controlled HTML/CSS template in Python with Weasy
 - [SciPy: Spearman correlation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html)
 - [NIST: detection of outliers](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm)
 - [DBM: obligation rate and budget utilization](https://www.dbm.gov.ph/wp-content/uploads/Our%20Budget/Our%20Budget/2016/2016%20People%27s%20Budget%20PART%202%20OLD.pdf#page=77)
-<<<<<<< Updated upstream
-- [Streamlit download button](https://docs.streamlit.io/develop/api-reference/widgets/st.download_button)
-=======
 - [WeasyPrint PDF API](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html)
-- [FastAPI: API and interactive documentation](https://fastapi.tiangolo.com/tutorial/first-steps/)
+- [FastAPI: first steps](https://fastapi.tiangolo.com/tutorial/first-steps/)
 - [FastAPI: serving a built frontend](https://fastapi.tiangolo.com/tutorial/frontend/)
 - [FastAPI: file responses](https://fastapi.tiangolo.com/advanced/custom-response/)
-- [Vite: React and TypeScript starter](https://vite.dev/guide/)
+- [Vite guide](https://vite.dev/guide/)
 - [Plotly.js React integration](https://plotly.com/javascript/react/)
->>>>>>> Stashed changes
