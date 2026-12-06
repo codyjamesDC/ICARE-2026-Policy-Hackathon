@@ -71,8 +71,9 @@ The product uses the official ICARE 2026 repository and the listed outside conte
 | Tab | What you see | Decision it helps |
 |---|---|---|
 | **1. Triage** | Ranked list of LGUs by risk score. Filters for region, province, type, and year. Click an LGU to see a chart of collections vs. spending from 2009 to 2025, with the gap shaded. | Which LGUs should DILG, DepEd, or COA review or help first? |
-| **2. Simulator** | Sliders: minimum utilization (e.g. 60%) and number of low years before action. Shows how many LGUs get flagged and how much money could be put to use. | What rule should we set for idle SEF money? |
-| **3. Regional context** | Sortable regional indicators with poverty and school resources. | Which regions merit closer review? |
+| **2. Regional context** | Sortable regional indicators with poverty and school resources. | Which regions merit closer review? |
+
+> **Future work (not built in this release):** a **Simulator** with sliders for the minimum spending-to-collection threshold and the number of low years, showing how many LGUs would be flagged and the collection–spending gap they hold. It answers "what rule should we set?". For now, the threshold (T) and low years (K) stay adjustable settings, and their effect shows in the ranking and action groups (see PRD v1.2 §10).
 
 ---
 
@@ -80,7 +81,7 @@ The product uses the official ICARE 2026 repository and the listed outside conte
 
 | Gap | Policy | Shown in the app by |
 |---|---|---|
-| **Spending gap** | Set a minimum SEF utilization rate. If an LGU is below it for 2 years in a row, it gets technical help for its Local School Board. | Simulator tab |
+| **Spending gap** | Set a minimum SEF utilization rate. If an LGU is below it for 2 years in a row, it gets technical help for its Local School Board. | Triage ranking and the "Technical assistance" / "Priority review" action groups (simulator is future work) |
 | **Traceability gap** | Require SEF spending to be reported by school level, not lumped under General Administration. | Traceability score in Triage tab |
 | **Need gap** | Reprogram idle SEF first to high-need schools, and publish a public SEF scorecard for every LGU. | Regional context and LGU profiles |
 
