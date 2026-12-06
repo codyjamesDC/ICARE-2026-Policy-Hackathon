@@ -489,13 +489,14 @@ def actions(
 ) -> JSONResponse:
     result = engine.compute(setting)
     p = result.prompts
-    counts = {str(k): int(v) for k, v in p["rule"].value_counts().items()}
-    if rule:
-        p = p[p["rule"] == rule]
     if group:
         p = p[p["action_group"] == group]
     if region:
         p = p[p["region_code"].astype(str) == str(region).zfill(2)]
+    # Counts reflect the region/group scope, so chips match what the list can show.
+    counts = {str(k): int(v) for k, v in p["rule"].value_counts().items()}
+    if rule:
+        p = p[p["rule"] == rule]
     return JSONResponse(clean({
         "context": context(setting, "lgu", result),
         "rule_counts": counts,

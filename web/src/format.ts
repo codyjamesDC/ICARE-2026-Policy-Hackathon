@@ -1,10 +1,21 @@
+// Action-group colours, tuned for a dark background.
 export const GROUP_COLORS: Record<string, string> = {
-  'Priority review': '#b3261e',
-  'Technical assistance': '#e07b00',
-  'National support candidate': '#5b4fc4',
-  'Reporting fix': '#0b7a75',
-  'Insufficient data': '#8a8f98',
-  'No major flag': '#c9d6cf',
+  'Priority review': '#ff5a4f',
+  'Technical assistance': '#f2a541',
+  'National support candidate': '#a78bfa',
+  'Reporting fix': '#2dd4bf',
+  'Insufficient data': '#64748b',
+  'No major flag': '#2a3a4a',
+}
+
+// One plain-language line per group, shown wherever the group appears.
+export const GROUP_PLAIN: Record<string, string> = {
+  'Priority review': 'Repeatedly spends little of what it collects, in a high-need area.',
+  'Technical assistance': 'Repeatedly spends little of what it collects.',
+  'National support candidate': 'Spends what it collects, but too little reaches each learner.',
+  'Reporting fix': 'Reports all spending as admin/"others", so it cannot be traced to schools.',
+  'Insufficient data': 'Too few complete years to judge.',
+  'No major flag': 'No major pattern found.',
 }
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -16,7 +27,7 @@ export const TYPE_LABELS: Record<string, string> = {
 
 export const TAG_LABELS: Record<string, string> = {
   untraceable: 'Untraceable',
-  crowding_alert: 'Crowding alert',
+  crowding_alert: 'Crowded schools',
   robust_flag: 'Robust flag',
   unusual_year: 'Unusual year',
 }
@@ -42,7 +53,7 @@ export function num(v: number | null | undefined, digits = 2): string {
 export function php(v: number | null | undefined): string {
   if (v === null || v === undefined || Number.isNaN(v)) return NA
   const a = Math.abs(v)
-  if (a >= 1e9) return `₱${(v / 1e9).toFixed(2)}B`
+  if (a >= 1e9) return `₱${(v / 1e9).toFixed(1)}B`
   if (a >= 1e6) return `₱${(v / 1e6).toFixed(1)}M`
   if (a >= 1e3) return `₱${(v / 1e3).toFixed(0)}K`
   return `₱${v.toFixed(0)}`

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import Plot from '../Plot'
 import type { GeoJSON, Meta } from '../api'
 import { GROUP_COLORS, num, pct, php } from '../format'
+import { DARK_MAP_STYLE, SCALE } from '../theme'
 
 type MapData = {
   label: string
@@ -18,31 +19,27 @@ type Props = {
   layer: string
   regionFilter: string | null
   selectedPsgc: string | null
+  highlightGroup: string | null
   meta: Meta
   onRegion: (code: string) => void
   onLgu: (psgc: string) => void
 }
 
-// Explicit colour scales (Plotly's named "YlOrRd" etc. run dark-to-light, which
-// would make LOW values look worst). Warm = more concern. For the pooled
-// spending-to-collection ratio a LOW value is the concern, so it is reversed.
-const WARM: [number, string][] = [[0, '#fff7bc'], [0.35, '#fec44f'], [0.7, '#f03b20'], [1, '#99000d']]
-const COOL: [number, string][] = [[0, '#f7fcf0'], [0.5, '#7bccc4'], [1, '#084081']]
-const PURPLE: [number, string][] = [[0, '#f2f0f7'], [0.5, '#9e9ac8'], [1, '#3f007d']]
-const DIVERGE: [number, string][] = [[0, '#2166ac'], [0.5, '#f7f7f7'], [1, '#b2182b']]
+// Bright = more concern. The pooled spending-to-collection ratio is reversed
+// because a LOW ratio is the concern; the Need gap is diverging around 0.
 const SCALES: Record<string, { scale: [number, string][]; reverse?: boolean; mid?: number }> = {
-  risk: { scale: WARM },
-  pooled_ratio: { scale: WARM, reverse: true },
-  pct_low_years: { scale: WARM },
-  untraceable: { scale: PURPLE },
-  gap_php: { scale: WARM },
-  need_gap: { scale: DIVERGE, mid: 0 },
-  pct_chronic: { scale: WARM },
-  median_risk: { scale: WARM },
-  literacy: { scale: COOL },
-  poverty: { scale: WARM },
-  learners_per_school: { scale: WARM },
-  gaa_per_learner: { scale: COOL },
+  risk: { scale: SCALE.warm },
+  pooled_ratio: { scale: SCALE.warm, reverse: true },
+  pct_low_years: { scale: SCALE.warm },
+  untraceable: { scale: SCALE.purple },
+  gap_php: { scale: SCALE.warm },
+  need_gap: { scale: SCALE.diverge, mid: 0 },
+  pct_chronic: { scale: SCALE.warm },
+  median_risk: { scale: SCALE.warm },
+  literacy: { scale: SCALE.cool },
+  poverty: { scale: SCALE.warm },
+  learners_per_school: { scale: SCALE.warm },
+  gaa_per_learner: { scale: SCALE.cool },
 }
 
 function fmt(layer: string, v: unknown): string {
@@ -77,11 +74,11 @@ function view(features: GeoJSON['features']) {
   return { center: { lon: (b[0] + b[2]) / 2, lat: (b[1] + b[3]) / 2 }, zoom: Math.max(4, Math.min(10, Math.log2(360 / span) + 0.35)) }
 }
 
-export default function MapView({ level, geo, data, layer, regionFilter, selectedPsgc, meta, onRegion, onLgu }: Props) {
+export default function MapView({ level, geo, data, layer, regionFilter, selectedPsgc, highlightGroup, meta, onRegion, onLgu }: Props) {
   const features = useMemo(() => {
     if (!geo) return []
     if (level === 'lgu' && regionFilter) return geo.features.filter((f) => f.id.slice(0, 2) === regionFilter)
-    if (level === 'lgu') return geo.features.filter((f) => data ? f.id in data.values : true)
+    if (level === 'lgu') return geo.features.filter((f) => (data ? f.id in data.values : true))
     return geo.features
   }, [geo, level, regionFilter, data])
 
@@ -91,14 +88,19 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
     const ids = features.map((f) => f.id)
     const name = (id: string) => data.names[id] ?? id
     const hover = (id: string) => `<b>${name(id)}</b><br>${data.label}: ${fmt(layer, data.values[id])}<extra></extra>`
-    const base = { type: 'choroplethmap', geojson: fc, featureidkey: 'id', marker: { line: { width: level === 'region' ? 1 : 0.3, color: '#ffffff' } } }
+    const edge = level === 'region' ? { width: 1, color: '#0e151d' } : { width: 0.4, color: '#0e151d' }
+    const base = { type: 'choroplethmap', geojson: fc, featureidkey: 'id', marker: { line: edge } }
     const traces: Record<string, unknown>[] = []
     const missing = ids.filter((id) => data.values[id] === null || data.values[id] === undefined)
 
     if (layer === 'action_group' || layer === 'crowding_alert') {
-      const cats = layer === 'action_group' ? meta.action_groups.map((g) => g.group) : ['Crowding alert', 'No alert']
-      const colorOf = (c: string) => (layer === 'action_group' ? GROUP_COLORS[c] : c === 'Crowding alert' ? '#d1495b' : '#dfe7e2')
-      const catOf = (id: string) => (layer === 'action_group' ? String(data.values[id]) : data.values[id] ? 'Crowding alert' : 'No alert')
+      const cats = layer === 'action_group' ? meta.action_groups.map((g) => g.group) : ['Crowded schools', 'Not crowded']
+      const colorOf = (c: string) => {
+        if (layer === 'crowding_alert') return c === 'Crowded schools' ? '#f2a541' : '#24313f'
+        if (highlightGroup && c !== highlightGroup) return '#1f2a36'
+        return GROUP_COLORS[c]
+      }
+      const catOf = (id: string) => (layer === 'action_group' ? String(data.values[id]) : data.values[id] ? 'Crowded schools' : 'Not crowded')
       for (const c of cats) {
         const loc = ids.filter((id) => !missing.includes(id) && catOf(id) === c)
         if (!loc.length) continue
@@ -107,34 +109,33 @@ export default function MapView({ level, geo, data, layer, regionFilter, selecte
       }
     } else {
       const loc = ids.filter((id) => !missing.includes(id))
-      const s = SCALES[layer] ?? { scale: WARM }
+      const s = SCALES[layer] ?? { scale: SCALE.warm }
       traces.push({ ...base, name: data.label, locations: loc, z: loc.map((id) => data.values[id] as number), colorscale: s.scale, reversescale: !!s.reverse,
         ...(s.mid !== undefined ? { zmid: s.mid } : {}),
-        colorbar: { title: { text: `${data.unit}`, side: 'right' }, thickness: 12, len: 0.75 }, hovertemplate: loc.map(hover) })
+        colorbar: { title: { text: data.unit, side: 'right', font: { color: '#8b98a5' } }, thickness: 10, len: 0.6, x: 0.99, outlinewidth: 0, tickfont: { color: '#8b98a5' } },
+        hovertemplate: loc.map(hover) })
     }
     if (missing.length) {
-      traces.push({ ...base, name: `Not available (${missing.length})`, locations: missing, z: missing.map(() => 1), colorscale: [[0, '#d9d9d9'], [1, '#d9d9d9']],
+      traces.push({ ...base, name: `Not available (${missing.length})`, locations: missing, z: missing.map(() => 1), colorscale: [[0, '#3a4654'], [1, '#3a4654']],
         showscale: false, showlegend: true, hovertemplate: missing.map(hover), marker: { ...base.marker, opacity: 0.6 } })
     }
     if (selectedPsgc && level === 'lgu' && ids.includes(selectedPsgc)) {
       traces.push({ ...base, name: 'Selected', locations: [selectedPsgc], z: [1], colorscale: [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']],
-        showscale: false, showlegend: false, marker: { line: { width: 3, color: '#111' } }, hoverinfo: 'skip' })
+        showscale: false, showlegend: false, marker: { line: { width: 3, color: '#ffffff' } }, hoverinfo: 'skip' })
     }
     const v = view(features)
     return {
       data: traces,
       layout: {
-        map: { style: 'white-bg', center: v.center, zoom: v.zoom },
+        map: { style: DARK_MAP_STYLE, center: v.center, zoom: v.zoom },
         margin: { l: 0, r: 0, t: 0, b: 0 },
-        legend: { orientation: 'h', y: 0, x: 0, bgcolor: 'rgba(255,255,255,0.85)', font: { size: 11 } },
+        legend: { orientation: 'h', y: 0.01, x: 0.01, bgcolor: 'rgba(14,21,29,0.85)', font: { size: 11, color: '#c9d4df' } },
         uirevision: `${level}-${regionFilter ?? 'all'}`,
-        paper_bgcolor: '#eef3f6',
       },
     }
-  }, [geo, data, features, layer, level, regionFilter, selectedPsgc, meta])
+  }, [geo, data, features, layer, level, regionFilter, selectedPsgc, highlightGroup, meta])
 
-  if (!geo) return <div className="map-empty">Loading map…</div>
-  if (!fig) return <div className="map-empty">Loading map values…</div>
+  if (!geo || !fig) return <div className="map-empty">Loading map…</div>
   return (
     <Plot
       className="map"

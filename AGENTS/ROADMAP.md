@@ -161,11 +161,12 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 ## Phase 5: Should items
 
-- [ ] Regional context charts (literacy, poverty, learners per school and GAA per learner with the NIR rule), sourced from the same regional summary as the table.
-- [ ] Sensitivity panel: Spearman rank stability for the five alternative settings, with robust flags in the table.
-- [ ] Action queue (PRD §7.5) with rule version, inputs and suppression reasons.
-- [ ] Province-government view in the triage table (its own peer group; filter by LGU type).
-- [ ] Profile additions: the spending composition bar and the peer comparison (pooled ratio and untraceable share against the peer median).
+- [x] Regional context charts: a **"Compare regions"** card ranks all 18 regions by a chosen indicator (median risk, % chronic, share spent, untraceable share, gap, regional need gap, functional literacy 2024, poverty 2023, learners per school, GAA per learner with the NIR note). It uses the same `/api/regions` summary as the map and tables, and clicking a bar opens the region.
+- [x] Sensitivity panel: Spearman rank stability for the five alternative settings (bar per setting) and the robust-flag count, in the settings drawer; robust flags appear as a column/tag in the table.
+- [x] Action queue (PRD §7.5): a **"Follow-up queue"** card with one chip per rule (counts scoped to the selected region/group), the rule's follow-up text and plain-language "who" line, and the LGU list (exact rule condition and suppression notes on hover). Clicking an LGU opens its profile. `/api/actions` counts now follow the region/group filter.
+- [x] Province-government view: the LGU-type filter lists all 82 province governments (own peer group); regional panels list them separately.
+- [x] Profile additions: spending composition bar and peer comparison scatter (under "More detail").
+- [x] **Redesign for readability (user request, 7 Dec 2026):** dark theme across page, map and charts; settings moved to a slide-out drawer; a plain-language overview card (flagged LGUs, gap held, robust flags, action groups with one-line meanings); the table shows 8 key columns with a "More columns" toggle; the profile opens as a side drawer leading with the action group and three plain-language facts (spending, traceability, need), with detail behind "More detail"; grouped map-layer menu; "How to read this" explainer; responsive down to phone width.
 
 ## Phase 6: Could items
 

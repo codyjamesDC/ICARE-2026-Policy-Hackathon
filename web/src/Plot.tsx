@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Plotly from 'plotly.js/dist/plotly.min.js'
+import { dark } from './theme'
 
 type Props = {
   data: unknown[]
@@ -8,10 +9,11 @@ type Props = {
   onClick?: (point: { location?: string; customdata?: unknown; x?: unknown; y?: unknown }) => void
   className?: string
   ariaLabel: string
+  themed?: boolean
 }
 
-// Minimal React wrapper around Plotly.react (no extra dependency).
-export default function Plot({ data, layout, config, onClick, className, ariaLabel }: Props) {
+// Minimal React wrapper around Plotly.react (no extra dependency). Applies the dark theme.
+export default function Plot({ data, layout, config, onClick, className, ariaLabel, themed = true }: Props) {
   const ref = useRef<HTMLDivElement | null>(null)
   const clickRef = useRef(onClick)
   useEffect(() => {
@@ -21,13 +23,13 @@ export default function Plot({ data, layout, config, onClick, className, ariaLab
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    Plotly.react(el, data, { autosize: true, ...layout }, { responsive: true, displaylogo: false, ...config })
-  }, [data, layout, config])
+    const l = { autosize: true, ...layout }
+    Plotly.react(el, data, themed ? dark(l) : l, { responsive: true, displaylogo: false, displayModeBar: false, ...config })
+  }, [data, layout, config, themed])
 
   useEffect(() => {
     const el = ref.current as (HTMLDivElement & { on?: (ev: string, cb: (e: { points: unknown[] }) => void) => void }) | null
     if (!el) return
-    // Plotly attaches .on() after the first render.
     const attach = () => {
       if (!el.on) return false
       el.on('plotly_click', (e) => {

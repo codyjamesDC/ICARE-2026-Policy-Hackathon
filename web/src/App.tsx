@@ -1,19 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { api, settingFromDefaults, type GeoJSON, type Meta, type Setting } from './api'
-import MapView from './components/MapView'
-import PlaceProfile from './components/PlaceProfile'
 import { LGU_COLUMNS } from './columns'
-import { ContextStrip, LguTable, MethodNote, RegionProfile, RegionTable, SettingsPanel, TypologyCards } from './components/Panels'
-import { TYPE_LABELS, download, toCSV } from './format'
+import MapView from './components/MapView'
+import { ActionQueue, LguTable, MethodNote, Overview, RegionPanel, RegionsCompare, SettingsDrawer } from './components/Panels'
+import PlaceProfile from './components/PlaceProfile'
+import { TYPE_LABELS, download, pct, toCSV } from './format'
 import { useAsync, useDebounced } from './hooks'
 
-const PAGE = 50
+const PAGE = 25
+
+// Map layers grouped so the dropdown reads as plain questions.
+const LGU_LAYER_GROUPS: { label: string; layers: [string, string][] }[] = [
+  { label: 'Overview', layers: [['action_group', 'Action group'], ['risk', 'Risk score']] },
+  { label: 'Spending', layers: [['pooled_ratio', 'Share of collections spent'], ['pct_low_years', 'Share of low years'], ['gap_php', 'Collection–spending gap (₱)']] },
+  { label: 'Traceability', layers: [['untraceable', 'Share of spending untraceable']] },
+  { label: 'Need', layers: [['need_gap', 'Need gap'], ['crowding_alert', 'Crowded schools']] },
+]
+const REGION_LAYER_GROUPS: { label: string; layers: [string, string][] }[] = [
+  { label: 'Overview', layers: [['median_risk', 'Median risk score'], ['pct_chronic', 'LGUs with chronic low spending']] },
+  { label: 'Gaps', layers: [['pooled_ratio', 'Share of collections spent'], ['untraceable', 'Share of spending untraceable'], ['gap_php', 'Collection–spending gap (₱)'], ['need_gap', 'Regional need gap']] },
+  { label: 'Context', layers: [['literacy', 'Functional literacy (2024)'], ['poverty', 'Poverty (2023)'], ['learners_per_school', 'Learners per school'], ['gaa_per_learner', 'DepEd GAA per learner']] },
+]
 
 export default function App() {
   const metaQ = useAsync(api.meta, 'meta')
   if (metaQ.error) return <Fatal msg={metaQ.error} />
-  if (!metaQ.data) return <div className="boot">Loading SEF Watch…</div>
+  if (!metaQ.data) return <div className="boot"><div className="logo-mark" /> Loading SEF Watch…</div>
   return <Dashboard meta={metaQ.data} />
 }
 
@@ -22,7 +35,7 @@ function Fatal({ msg }: { msg: string }) {
     <div className="boot">
       <h1>SEF Watch</h1>
       <p>Could not reach the API: {msg}</p>
-      <p className="muted">Start it with <code>.venv/bin/uvicorn api.main:app --port 8000</code> after building the outputs (<code>.venv/bin/python -m pipeline.build_sefwatch</code>).</p>
+      <p className="muted">Build the outputs (<code>.venv/bin/python -m pipeline.build_sefwatch</code>), then start <code>.venv/bin/uvicorn api.main:app --port 8000</code>.</p>
     </div>
   )
 }
@@ -33,11 +46,9 @@ function Dashboard({ meta }: { meta: Meta }) {
   const setting = useDebounced(rawSetting, 400)
   const sKey = JSON.stringify(setting)
 
-  // shared selection & filters
   const [region, setRegion] = useState<string | null>(null)
   const [group, setGroup] = useState<string | null>(null)
   const [lguType, setLguType] = useState('')
-  const [income, setIncome] = useState('')
   const [q, setQ] = useState('')
   const dq = useDebounced(q, 300)
   const [sort, setSort] = useState('risk_rank')
@@ -46,19 +57,33 @@ function Dashboard({ meta }: { meta: Meta }) {
   const [placePsgc, setPlacePsgc] = useState<string | null>(null)
   const [mapScope, setMapScope] = useState<'region' | 'lgu'>('region')
   const [regionLayer, setRegionLayer] = useState('median_risk')
-  const [lguLayer, setLguLayer] = useState('risk')
-  const [regSort, setRegSort] = useState('median_risk')
-  const [regDesc, setRegDesc] = useState(true)
+  const [lguLayer, setLguLayer] = useState('action_group')
+  const [rule, setRule] = useState('high_need_chronic')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
 
-  // Any filter, sort or setting change sends the table back to page 1.
-  const filterKey = JSON.stringify([region, group, lguType, income, dq, sort, desc, sKey])
+  const filterKey = JSON.stringify([region, group, lguType, dq, sort, desc, sKey])
   const page = pageState.key === filterKey ? pageState.page : 0
   const setPage = (p: number) => setPageState({ key: filterKey, page: p })
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPlacePsgc(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setPlacePsgc(null)
+      setSettingsOpen(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Picking a group switches the LGU map to the action-group layer so the highlight is visible.
+  const pickGroup = (g: string | null) => {
+    setGroup(g)
+    if (g) {
+      setLguLayer('action_group')
+      if (!region) setMapScope('lgu')
+    }
+  }
 
   const mapLevel: 'region' | 'lgu' = region || mapScope === 'lgu' ? 'lgu' : 'region'
   const layer = mapLevel === 'region' ? regionLayer : lguLayer
@@ -70,154 +95,176 @@ function Dashboard({ meta }: { meta: Meta }) {
   const regionsQ = useAsync(() => api.regions(setting), `reg-${sKey}`)
   const regionQ = useAsync(() => (region ? api.region(setting, region) : Promise.resolve(null)), `region-${sKey}-${region}`)
   const filters = {
-    level: 'all',
-    region: region ?? undefined, group: group ?? undefined, lgu_type: lguType || undefined,
-    income_class: income || undefined, q: dq || undefined, sort, desc, limit: PAGE, offset: page * PAGE,
+    level: 'all', region: region ?? undefined, group: group ?? undefined, lgu_type: lguType || undefined,
+    q: dq || undefined, sort, desc, limit: PAGE, offset: page * PAGE,
   }
   const riskQ = useAsync(() => api.risk(setting, filters), `risk-${sKey}-${JSON.stringify(filters)}`)
+  const actionsQ = useAsync(() => api.actions(setting, { rule, region: region ?? undefined, group: group ?? undefined, limit: 200 }), `act-${sKey}-${rule}-${region}-${group}`)
+  // If the chosen rule has no prompts in this scope, switch to the first rule that does.
+  const counts = actionsQ.data?.rule_counts
+  const ruleOrder = ['high_need_chronic', 'chronic_low_ratio', 'national_support_candidate', 'high_traceability_share', 'robust_risk', 'crowding_alert', 'unusual_year', 'data_verification']
+  const firstRule = counts ? ruleOrder.find((r) => counts[r]) : undefined
+  if (counts && !counts[rule] && firstRule && firstRule !== rule) setRule(firstRule)
   const placeQ = useAsync(() => (placePsgc ? api.place(setting, placePsgc) : Promise.resolve(null)), `place-${sKey}-${placePsgc}`)
 
   const ctx = riskQ.data?.context ?? null
   const regionName = region ? meta.regions.find((r) => r.region_code === region)?.region_short ?? region : null
-  const placeLabel = placeQ.data?.header.name ?? (regionName ? `${regionName} (region)` : 'Philippines (all regions)')
-  const loading = riskQ.loading || mapQ.loading || typQ.loading || rawSetting !== setting
+  const busy = riskQ.loading || mapQ.loading || typQ.loading || rawSetting !== setting
+  const custom = JSON.stringify(rawSetting) !== JSON.stringify(defaults)
 
   const onSort = (c: string) => {
     if (c === sort) setDesc(!desc)
-    else { setSort(c); setDesc(['risk', 'S', 'T', 'N', 'V', 'gap_php_total', 'untraceable_share_pooled', 'need_gap', 'low_years'].includes(c)) }
+    else {
+      setSort(c)
+      setDesc(['risk', 'S', 'T', 'N', 'V', 'gap_php_total', 'untraceable_share_pooled', 'need_gap', 'low_years'].includes(c))
+    }
   }
-  const onRegSort = (c: string) => { if (c === regSort) setRegDesc(!regDesc); else { setRegSort(c); setRegDesc(true) } }
 
   const exportCSV = async () => {
     const all = await api.risk(setting, { ...filters, limit: 2000, offset: 0 })
     const cols = [...LGU_COLUMNS.map((c) => c.key as string), 'secondary_tags', 'psgc10', 'sef_per_learner', 'poverty_incidence_pct', 'learners_per_school']
-    const header = `# SEF Watch export | ${all.context.disclaimer} | window FY ${all.context.setting.window.join('-')} | T ${all.context.setting.T} K ${all.context.setting.K} | weights ${JSON.stringify(all.context.setting.weights)} | data ${all.context.data_version} | rules ${all.context.rule_version}\n`
+    const c = all.context
+    const header = `# SEF Watch export | ${c.disclaimer} | window FY ${c.setting.window.join('-')} | T ${c.setting.T} K ${c.setting.K} | weights ${JSON.stringify(c.setting.weights)} | data ${c.data_version} | rules ${c.rule_version}\n`
     download(`sef-watch-${region ?? 'ph'}-${group ?? 'all'}.csv`, header + toCSV(all.rows as unknown as Record<string, unknown>[], cols))
   }
 
+  const layerGroups = mapLevel === 'region' ? REGION_LAYER_GROUPS : LGU_LAYER_GROUPS
+  const mapTitle = mapLevel === 'region' ? 'Philippines by region' : regionName ? `${regionName} · cities & municipalities` : 'All cities & municipalities'
+
   return (
     <div className="app">
-      <header className="top">
-        <div>
-          <p className="eyebrow">ICARE 2026 · Decision support for Special Education Fund accountability</p>
-          <h1>SEF Watch <span>Following the School Fund</span></h1>
-          <p className="intro">
-            Which cities and municipalities leave SEF money <b>unspent</b>, report it in ways that <b>can't be traced</b> to schools,
-            or get <b>too little SEF per learner</b> for their level of need? Click a region on the map, then a city or municipality.
-          </p>
+      <header className="topbar">
+        <div className="brand">
+          <div className="logo-mark" aria-hidden />
+          <div>
+            <h1>SEF Watch</h1>
+            <p>Following the School Fund</p>
+          </div>
+        </div>
+        <div className="chips top-chips">
+          <span className="chip">FY {ctx?.setting.window[0] ?? '…'}–{ctx?.setting.window[1] ?? '…'}</span>
+          <span className="chip">low year &lt; {ctx ? pct(ctx.setting.T) : '…'} · chronic {ctx?.setting.K ?? '…'}/7</span>
+          {custom && <span className="chip accent">custom weights</span>}
+          {busy && <span className="chip pulse">updating…</span>}
+        </div>
+        <div className="top-actions">
+          <button className="btn ghost" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen}>How to read this</button>
+          <button className="btn primary" onClick={() => setSettingsOpen(true)}>Adjust settings</button>
         </div>
       </header>
 
-      <ContextStrip ctx={ctx} place={placeLabel} loading={loading} />
+      <section className="hero">
+        <h2>Is the school fund being <em>spent</em>, <em>traced</em> to schools, and reaching <em>learners who need it most</em>?</h2>
+        <p>
+          Local governments collect a 1% Special Education Fund (SEF) tax for public schools. SEF Watch checks every city and municipality on three gaps
+          and suggests a follow-up. Start by clicking a region on the map.
+        </p>
+        {helpOpen && (
+          <div className="help">
+            <div><b>1. Spending gap</b><span>Collected but not spent in the same year, repeatedly.</span></div>
+            <div><b>2. Traceability gap</b><span>Spent, but reported as admin/"others" — we can't see which schools got it.</span></div>
+            <div><b>3. Need gap</b><span>Poor, crowded places where little SEF reaches each learner.</span></div>
+            <div><b>Action groups</b><span>Each LGU gets one suggested follow-up. These are review prompts, not findings of wrongdoing.</span></div>
+          </div>
+        )}
+      </section>
 
-      <main className="grid">
-        <aside className="side">
-          <SettingsPanel setting={rawSetting} defaults={defaults} onChange={setSetting} sensitivity={riskQ.data?.sensitivity ?? null} />
-          <MethodNote meta={meta} />
-        </aside>
-
-        <div className="content">
-          <section className="panel">
-            <div className="panel-head">
-              <h2>{mapLevel === 'region' ? 'Philippines by region' : regionName ? `${regionName}: cities and municipalities` : 'All cities and municipalities'}</h2>
+      <main className="layout">
+        <div className="top-row">
+          <section className="card map-card">
+            <div className="card-head">
+              <div>
+                <h2>{mapTitle}</h2>
+                <p className="muted small">{mapLevel === 'region' ? 'Click a region to zoom in.' : 'Click a city or municipality to open its profile.'}</p>
+              </div>
               <div className="controls">
-                {!region && (
+                {!region ? (
                   <div className="seg" role="group" aria-label="Map level">
                     <button className={mapScope === 'region' ? 'on' : ''} onClick={() => setMapScope('region')}>Regions</button>
                     <button className={mapScope === 'lgu' ? 'on' : ''} onClick={() => setMapScope('lgu')}>Cities &amp; municipalities</button>
                   </div>
-                )}
-                {region && <button className="btn" onClick={() => setRegion(null)}>← All regions</button>}
-                <label>
-                  Layer{' '}
-                  <select value={layer} onChange={(e) => (mapLevel === 'region' ? setRegionLayer(e.target.value) : setLguLayer(e.target.value))}>
-                    {Object.entries(mapLevel === 'region' ? meta.map_layers.region : meta.map_layers.lgu).map(([k, v]) => (
-                      <option key={k} value={k}>{v.label}</option>
-                    ))}
-                  </select>
-                </label>
+                ) : <button className="btn ghost sm" onClick={() => setRegion(null)}>← All regions</button>}
+                <select value={layer} onChange={(e) => (mapLevel === 'region' ? setRegionLayer(e.target.value) : setLguLayer(e.target.value))} aria-label="Map layer">
+                  {layerGroups.map((g) => (
+                    <optgroup key={g.label} label={g.label}>
+                      {g.layers.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
               </div>
             </div>
             {mapQ.error && <p className="warn">{mapQ.error}</p>}
-            <MapView
-              level={mapLevel}
-              geo={mapLevel === 'region' ? geoRegion.data : geoLgu.data}
-              data={mapQ.data}
-              layer={layer}
-              regionFilter={region}
-              selectedPsgc={placePsgc}
-              meta={meta}
-              onRegion={(c) => setRegion(c)}
-              onLgu={(p) => setPlacePsgc(p)}
-            />
+            <MapView level={mapLevel} geo={mapLevel === 'region' ? geoRegion.data : geoLgu.data} data={mapQ.data} layer={layer} regionFilter={region}
+              selectedPsgc={placePsgc} highlightGroup={group} meta={meta} onRegion={setRegion} onLgu={setPlacePsgc} />
             <p className="source">
-              {mapQ.data ? `${mapQ.data.label} (${mapQ.data.unit}) · ${mapQ.data.period}. ` : ''}
-              {mapLevel === 'region' ? 'Click a region to zoom in and open its profile.' : 'Click a city or municipality to open its profile. Province governments have no separate shape; find them in the table.'}{' '}
-              Grey = not available (never shaded as low). Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).
+              {mapQ.data ? `${mapQ.data.label} · ${mapQ.data.period}. ` : ''}Grey = not available. Province governments have no separate shape (find them in the list).
+              Boundaries: faeldon/philippines-json-maps, PSGC 3Q 2026 (MIT).
             </p>
           </section>
 
-          {region && regionQ.data && (
-            <section className="panel"><RegionProfile r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} /></section>
-          )}
-
-          <section className="panel">
-            <div className="panel-head"><h2>Action groups{regionName ? ` in ${regionName}` : ''}</h2></div>
-            <TypologyCards groups={typQ.data?.groups ?? null} active={group} onPick={setGroup} disclaimer={meta.disclaimer} />
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Ranked LGUs</h2>
-              <div className="controls wrap">
-                <input type="search" placeholder="Search name, province or PSGC…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search LGUs" />
-                <select value={region ?? ''} onChange={(e) => setRegion(e.target.value || null)} aria-label="Region filter">
-                  <option value="">All regions</option>
-                  {meta.regions.map((r) => <option key={r.region_code} value={r.region_code}>{r.region_short}</option>)}
-                </select>
-                <select value={lguType} onChange={(e) => setLguType(e.target.value)} aria-label="LGU type filter">
-                  <option value="">All LGU types</option>
-                  {meta.lgu_types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>)}
-                </select>
-                <select value={income} onChange={(e) => setIncome(e.target.value)} aria-label="Income class filter">
-                  <option value="">All income classes</option>
-                  {['1st', '2nd', '3rd', '4th', '5th'].map((c) => <option key={c} value={c}>{c} class</option>)}
-                </select>
-                <select value={group ?? ''} onChange={(e) => setGroup(e.target.value || null)} aria-label="Action group filter">
-                  <option value="">All action groups</option>
-                  {meta.action_groups.map((g) => <option key={g.group} value={g.group}>{g.group}</option>)}
-                </select>
-                <button className="btn" onClick={exportCSV}>Export CSV</button>
-              </div>
-            </div>
-            {riskQ.error && <p className="warn">{riskQ.error}</p>}
-            <LguTable rows={riskQ.data?.rows ?? null} total={riskQ.data?.total ?? 0} sort={sort} desc={desc} onSort={onSort}
-              onRow={setPlacePsgc} selected={placePsgc} page={page} pageSize={PAGE} onPage={setPage} />
-            <p className="source">
-              Risk = weighted mix of peer percentiles (S spending gap, T traceability gap, N Need gap, V volatility) within LGU type × income class.
-              Sources: BLGF SEF FY 2009–2025; PSA SAE 2023; DepEd enrolment SY 2024–25. {meta.disclaimer}
-            </p>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head"><h2>Regional summary</h2></div>
-            <RegionTable rows={regionsQ.data?.regions ?? null} selected={region} onPick={setRegion} sort={regSort} desc={regDesc} onSort={onRegSort} />
-          </section>
+          {region && regionQ.data
+            ? <RegionPanel r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} />
+            : <Overview groups={typQ.data?.groups ?? null} robust={riskQ.data?.sensitivity.robust_count ?? null} active={group} onPick={pickGroup}
+                title={regionName ? `${regionName} at a glance` : 'Philippines at a glance'} />}
         </div>
+
+        <section className="card">
+          <div className="card-head">
+            <div>
+              <h2>Ranked LGUs{group ? ` · ${group}` : ''}{regionName ? ` · ${regionName}` : ''}</h2>
+              <p className="muted small">Ranked by risk among similar LGUs. Click a row for the full profile.</p>
+            </div>
+            <div className="controls wrap">
+              <input type="search" placeholder="Search LGU, province or PSGC" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search LGUs" />
+              <select value={region ?? ''} onChange={(e) => setRegion(e.target.value || null)} aria-label="Region">
+                <option value="">All regions</option>
+                {meta.regions.map((r) => <option key={r.region_code} value={r.region_code}>{r.region_short}</option>)}
+              </select>
+              <select value={lguType} onChange={(e) => setLguType(e.target.value)} aria-label="LGU type">
+                <option value="">All LGU types</option>
+                {meta.lgu_types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>)}
+              </select>
+              <select value={group ?? ''} onChange={(e) => pickGroup(e.target.value || null)} aria-label="Action group">
+                <option value="">All action groups</option>
+                {meta.action_groups.map((g) => <option key={g.group} value={g.group}>{g.group}</option>)}
+              </select>
+              <button className="btn ghost" onClick={exportCSV}>Export CSV</button>
+            </div>
+          </div>
+          {riskQ.error && <p className="warn">{riskQ.error}</p>}
+          <LguTable rows={riskQ.data?.rows ?? null} total={riskQ.data?.total ?? 0} sort={sort} desc={desc} onSort={onSort}
+            onRow={setPlacePsgc} selected={placePsgc} page={page} pageSize={PAGE} onPage={setPage} />
+          <p className="source">Sources: BLGF SEF FY 2009–2025 · PSA poverty 2023 · DepEd enrolment SY 2024–25. {meta.disclaimer}</p>
+        </section>
+
+        <div className="two-up">
+          <RegionsCompare rows={regionsQ.data?.regions ?? null} selected={region} onPick={setRegion} />
+          <ActionQueue counts={actionsQ.data?.rule_counts ?? null} prompts={actionsQ.data?.prompts ?? null} total={actionsQ.data?.total ?? 0}
+            rule={rule} onRule={setRule} onLgu={setPlacePsgc}
+            scope={[regionName ?? 'all regions', group ?? 'all groups'].join(' · ')} />
+        </div>
+
+        <MethodNote meta={meta} />
       </main>
 
-      {placePsgc && (
-        <div className="overlay" onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
-          {placeQ.error && <div className="profile"><p className="warn">{placeQ.error}</p><button className="btn" onClick={() => setPlacePsgc(null)}>Close</button></div>}
-          {placeQ.data
-            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} />
-            : !placeQ.error && <div className="profile"><p>Loading profile…</p></div>}
+      <footer className="foot">
+        SEF Watch · ICARE 2026 Policy Hackathon · data {meta.data_version.split('|').slice(0, 2).join(' · ')} · rules v{meta.rule_version} · {meta.disclaimer}
+      </footer>
+
+      {settingsOpen && (
+        <div className="scrim" onClick={(e) => e.target === e.currentTarget && setSettingsOpen(false)}>
+          <SettingsDrawer setting={rawSetting} defaults={defaults} onChange={setSetting} onClose={() => setSettingsOpen(false)}
+            sensitivity={riskQ.data?.sensitivity ?? null} />
         </div>
       )}
 
-      <footer className="foot">
-        SEF Watch · ICARE 2026 Policy Hackathon · data {meta.data_version} · rules v{meta.rule_version} · {meta.disclaimer}
-      </footer>
+      {placePsgc && (
+        <div className="scrim" onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
+          {placeQ.data && placeQ.data.header.psgc10 === placePsgc
+            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} />
+            : <aside className="drawer wide">{placeQ.error ? <p className="warn">{placeQ.error}</p> : <p className="muted">Loading profile…</p>}</aside>}
+        </div>
+      )}
     </div>
   )
 }

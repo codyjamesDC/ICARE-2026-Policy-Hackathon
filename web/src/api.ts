@@ -153,6 +153,23 @@ export const api = {
   regions: (s: Setting) => getJSON<{ context: Context; regions: RegionRow[]; province_governments: Record<string, unknown>[]; notes: string[] }>('/regions', s),
   region: (s: Setting, code: string) => getJSON<RegionProfile>(`/regions/${code}`, { ...s, top: 10 }),
   place: (s: Setting, psgc: string) => getJSON<PlaceProfile>(`/place/${psgc}`, s),
+  actions: (s: Setting, f: Record<string, string | number | undefined>) =>
+    getJSON<{ context: Context; rule_counts: Record<string, number>; total: number; prompts: ActionPrompt[] }>('/actions', { ...s, ...f }),
+}
+
+export type ActionPrompt = {
+  psgc10: string
+  name: string
+  province_name: string | null
+  region_code: string
+  region_name: string
+  lgu_type: string
+  action_group: string
+  rule: string
+  condition_text: string
+  follow_up: string
+  suppression_reason: string | null
+  rule_version: string
 }
 
 export type GeoJSON = {
