@@ -135,5 +135,4 @@ The files below are the sources used by the current pipeline. `outputs/meta.json
 Supplemental public sources must be disclosed to the organizers and cited on charts that use them. The [outside-source notice](docs/EXTERNAL_SOURCE_NOTICE.md) is a draft and has not been sent.
 
 ## 9. Video Pitch Presentation Link
-
-**Pending:** add the five-minute YouTube video link here after upload. It must be **Unlisted** and available before the submission cutoff.
+https://www.youtube.com/watch?v=7jAVI-u3SXU
