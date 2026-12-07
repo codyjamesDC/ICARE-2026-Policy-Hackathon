@@ -1,4 +1,4 @@
-"""Download the PSGC-coded map boundaries used by the SEF Watch map (PRD v1.2 §5.1).
+"""Download the PSGC-coded map boundaries used by the EDU-MONEYTOR map (PRD v1.2 §5.1).
 
 Source: faeldon/philippines-json-maps (MIT licence), PSGC 3Q 2026, low resolution.
 Saves to data/External/boundaries/ with the source manifest and licence.

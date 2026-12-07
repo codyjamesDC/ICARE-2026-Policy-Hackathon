@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function useDebounced<T>(value: T, ms = 350): T {
   const [v, setV] = useState(value)
@@ -35,27 +35,29 @@ const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.(
 // Animates a number from its previous value to `target` (ease-out). Returns null until a target exists.
 export function useCountUp(target: number | null, ms = 900): number | null {
   const [value, setValue] = useState<number | null>(null)
-  const [from, setFrom] = useState<number | null>(null)
+  const curRef = useRef<number | null>(null)
   useEffect(() => {
     if (target === null || Number.isNaN(target)) return
     if (reduceMotion()) {
-      const id = requestAnimationFrame(() => setValue(target))
+      const id = requestAnimationFrame(() => {
+        curRef.current = target
+        setValue(target)
+      })
       return () => cancelAnimationFrame(id)
     }
     const start = performance.now()
-    const base = from ?? 0
+    const base = curRef.current ?? 0
     let raf = 0
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / ms)
       const eased = 1 - Math.pow(1 - t, 3)
-      setValue(base + (target - base) * eased)
+      const next = base + (target - base) * eased
+      curRef.current = next
+      setValue(next)
       if (t < 1) raf = requestAnimationFrame(tick)
-      else setFrom(target)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-    // `from` is only read at the start of each animation.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, ms])
   return value
 }

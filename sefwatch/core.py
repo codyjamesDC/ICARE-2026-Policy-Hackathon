@@ -1,4 +1,4 @@
-"""Pure, deterministic method layer for SEF Watch (PRD v1.1).
+"""Pure, deterministic method layer for EDU-MONEYTOR (PRD v1.1).
 
 All functions operate on in-memory DataFrames with no hardcoded file paths and
 no mutation of input DataFrames. Calculations follow PRD v1.1 (§2, §4, §5.3–5.4,

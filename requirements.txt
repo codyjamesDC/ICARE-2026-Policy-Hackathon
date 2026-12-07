@@ -1,4 +1,4 @@
-# Python 3.14; direct dependencies pinned for the SEF Watch pipeline and API.
+# Python 3.14; direct dependencies pinned for the EDU-MONEYTOR pipeline and API.
 et_xmlfile==2.0.0
 fastapi==0.165.2
 httpx==0.28.1

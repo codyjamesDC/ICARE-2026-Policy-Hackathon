@@ -1,4 +1,4 @@
-// Thin client for the EDU-Moneytor FastAPI service. The browser only displays
+// Thin client for the EDU-MONEYTOR FastAPI service. The browser only displays
 // values returned here; all scoring is computed in Python (PRD v1.2 §9).
 
 export type Setting = {
@@ -54,7 +54,7 @@ export type LguRow = {
   total_window_years: number | null
   coverage_label: string | null
   coverage_eligible: boolean
-  chronic: boolean
+  chronic: boolean | null
   gap_php_total: number | null
   untraceable_share_pooled: number | null
   need_gap: number | null
@@ -114,19 +114,23 @@ export async function getJSON<T>(path: string, params: Record<string, string | n
   const url = `/api${path}${query(params)}`
   const hit = cache.get(url)
   if (hit) return hit as Promise<T>
-  const p = fetch(url).then(async (r) => {
-    if (!r.ok) {
-      cache.delete(url)
-      let detail = r.statusText
-      try {
-        detail = (await r.json()).detail ?? detail
-      } catch {
-        /* keep statusText */
+  const p = fetch(url)
+    .then(async (r) => {
+      if (!r.ok) {
+        let detail = r.statusText
+        try {
+          detail = (await r.json()).detail ?? detail
+        } catch {
+          /* keep statusText */
+        }
+        throw new Error(`${r.status}: ${detail}`)
       }
-      throw new Error(`${r.status}: ${detail}`)
-    }
-    return r.json() as Promise<T>
-  })
+      return r.json() as Promise<T>
+    })
+    .catch((err) => {
+      cache.delete(url)
+      throw err
+    })
   cache.set(url, p)
   if (cache.size > 200) cache.delete(cache.keys().next().value as string)
   return p
@@ -164,6 +168,7 @@ export type ActionPrompt = {
   region_code: string
   region_name: string
   lgu_type: string
+  income_class?: string | null
   action_group: string
   rule: string
   condition_text: string

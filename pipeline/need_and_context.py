@@ -1,4 +1,4 @@
-"""Need inputs and regional context processing for SEF Watch.
+"""Need inputs and regional context processing for EDU-MONEYTOR.
 
 Implements PRD sections 4, 5.1, 5.3, 6.3.1, and 6.6, plus ERD Rules 7, 9, and 10:
 - Municipal SAE 2023 poverty (City/Mun levels only via Correspondence Code)

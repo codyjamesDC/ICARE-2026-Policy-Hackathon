@@ -1,4 +1,4 @@
-# EDU-Moneytor local setup
+# EDU-MONEYTOR local setup
 
 This setup covers the Phase 0 environment and checks. The data pipeline, API and
 dashboard features are later roadmap work; the frontend currently serves a

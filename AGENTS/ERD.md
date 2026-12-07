@@ -1,10 +1,10 @@
-# EDU-Moneytor: Provisional Data Model
+# EDU-MONEYTOR: Provisional Data Model
 
 **Version:** 1.2 (aligned to PRD v1.2)
 **Date:** 7 December 2026
 **Companion:** [PRD.md](PRD.md)
 
-This model supports EDU-Moneytor. It flags LGUs on three gaps:
+This model supports EDU-MONEYTOR. It flags LGUs on three gaps:
 - **Spending:** spending-to-collection ratio over FY 2019–2025.
 - **Traceability:** General Administration + Others as a share of spending.
 - **Need:** need (75% poverty 2023 + 25% crowding, SY 2024–25; regions add low literacy 2024) minus SEF spending per public learner (FY 2022–2024 average), ranked within peer groups.
