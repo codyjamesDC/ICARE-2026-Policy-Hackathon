@@ -342,7 +342,7 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
 export function MethodNote({ meta, open }: { meta: Meta; open?: boolean }) {
   return (
     <details className="card method" open={open}>
-      <summary>How EDU-MONEYTOR works — method, sources and wording</summary>
+      <summary>How EDU-MONEYTOR works — method and sources</summary>
       <div className="method-grid">
         <div>
           <h4>The three gaps</h4>
@@ -352,13 +352,12 @@ export function MethodNote({ meta, open }: { meta: Meta; open?: boolean }) {
         </div>
         <div>
           <h4>Scoring</h4>
-          <p>Each gap is a percentile among similar LGUs (same type and income class). Risk = weighted average of available components (default 40/30/20/10); missing components are never imputed.</p>
+          <p>Each gap is a percentile among similar LGUs (same type and income class). Risk = weighted average of available components (default 30/30/30/10); missing components are never imputed.</p>
           <p>Action groups are checked in order: {meta.action_groups.map((g) => g.group).join(' · ')}.</p>
         </div>
         <div>
-          <h4>Sources &amp; wording</h4>
+          <h4>Sources</h4>
           <p>BLGF SEF panel FY 2009–2025 (cross-checked with BLGF SRE) · PSA PSGC 3Q 2026 · PSA 2023 municipal SAE &amp; HUC poverty · DepEd enrolment SY 2024–25 · PSA FLEMMS 2024 · BetterGov DepEd GAA FY 2024 · boundaries: faeldon/philippines-json-maps (MIT).</p>
-          <p><b>Wording rule:</b> "spending-to-collection ratio", not budget utilization; "collection–spending gap", not idle funds; "flagged for review", never corruption or misuse.</p>
         </div>
       </div>
       <p className="disclaimer">{meta.disclaimer}</p>
