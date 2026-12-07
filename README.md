@@ -136,3 +136,7 @@ Supplemental public sources must be disclosed to the organizers and cited on cha
 
 ## 9. Video Pitch Presentation Link
 https://www.youtube.com/watch?v=7jAVI-u3SXU
+
+## Responsible use
+
+Read [Responsible Use of Data, Algorithms, and AI](ETHICAL_USE.md) before interpreting or sharing repository analyses. EDU-MONEYTOR flags are prompts for human review, not findings of wrongdoing or instructions to move funds.
