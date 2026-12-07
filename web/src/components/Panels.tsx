@@ -230,7 +230,7 @@ export function RegionsCompare({ rows, selected, onPick, disclaimer }: { rows: R
       data: [{
         type: 'bar', orientation: 'h', y: data.map((r) => r.region_short ?? r.region_name), x: vals,
         customdata: data.map((r) => r.region_code),
-        marker: { color: data.map((r) => (r.region_code === selected ? '#ffffff' : col(r[metric] as number))) },
+        marker: { color: data.map((r) => (r.region_code === selected ? C.accent : col(r[metric] as number))) },
         text: vals.map((v) => m.fmt(v)), textposition: 'outside', textfont: { color: C.muted, size: 11 }, cliponaxis: false,
         hovertemplate: '%{y}: %{text}<extra></extra>',
       }],

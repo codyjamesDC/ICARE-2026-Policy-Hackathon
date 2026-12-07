@@ -227,7 +227,7 @@ function Dashboard({ meta }: { meta: Meta }) {
       {mapLevel === 'lgu' && mapQ.error && <p className="warn">{mapQ.error}</p>}
       <MapView level={mapLevel} geo={mapLevel === 'region' ? geoRegion.data : geoLgu.data} regionGeo={geoRegion.data} data={mapLevel === 'region' ? null : mapData} layer={layer} regionFilter={region}
         selectedPsgc={placePsgc} highlightGroup={group} meta={meta} onRegion={pickRegion} onLgu={setPlacePsgc} />
-      <p className="source">{mapLevel === 'region' ? 'Region boundaries only. ' : mapData ? `${mapData.label} (${mapData.unit}) · ${mapData.period}. Dark slate = not available. ` : ''}Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).</p>
+      <p className="source">{mapLevel === 'region' ? 'Region boundaries only. ' : mapData ? `${mapData.label} (${mapData.unit}) · ${mapData.period}. Pale gray = not available. ` : ''}Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).</p>
     </section>
   )
 

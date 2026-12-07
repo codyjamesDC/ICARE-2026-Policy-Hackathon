@@ -1,11 +1,11 @@
-// Action-group colours tuned for dark-slate legibility.
+// Action-group colours tuned for light backgrounds.
 export const GROUP_COLORS: Record<string, string> = {
-  'Priority review': '#e05347',
-  'Technical assistance': '#d9923b',
-  'National support candidate': '#5b8def',
-  'Reporting fix': '#38a89d',
-  'Insufficient data': '#7c899c',
-  'No major flag': '#5d6d85',
+  'Priority review': '#b83e35',
+  'Technical assistance': '#ad671e',
+  'National support candidate': '#3568b4',
+  'Reporting fix': '#187d72',
+  'Insufficient data': '#8997a6',
+  'No major flag': '#63758a',
 }
 
 // One plain-language line per group, shown wherever the group appears.

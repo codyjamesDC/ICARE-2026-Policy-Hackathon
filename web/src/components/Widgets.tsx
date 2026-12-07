@@ -115,7 +115,7 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
   }, [regions, scope])
   const ready = groups !== null
   const kpis: Kpi[] = [
-    { label: 'LGUs flagged', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: '#e05347',
+    { label: 'LGUs flagged', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: GROUP_COLORS['Priority review'],
       sub: ready ? (
         <span className="kpi-split">
           <span><i style={{ background: GROUP_COLORS['Technical assistance'] }} />{int(lowSpending)} low spending</span>
@@ -124,16 +124,16 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
         </span>
       ) : 'loading…',
       help: `${pct(total ? flagged / total : null)} of ${int(total)} LGUs in ${scope} are flagged for review. Low spending = Priority review + Technical assistance. National support = high need with low SEF per learner. Traceability gap = all spending filed under General Administration or "Others" (a reporting issue; associations and flags do not establish inefficiency or wrongdoing).` },
-    { label: 'Collection–spending gap', value: ready ? spendGap : null, fmt: (v) => php(v), icon: 'peso', tone: '#f2a541',
+    { label: 'Collection–spending gap', value: ready ? spendGap : null, fmt: (v) => php(v), icon: 'peso', tone: GROUP_COLORS['Technical assistance'],
       sub: 'repeated low spending · FY 2019–25',
       help: 'Same-year arithmetic difference (collected − spent) for Priority review and Technical assistance LGUs. Not a cash balance or amount available for reallocation.' },
-    { label: 'Traceability gap', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: '#5b8def',
+    { label: 'Traceability gap', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: GROUP_COLORS['National support candidate'],
       sub: 'LGUs in Reporting fix',
       help: 'All reported SEF spending is filed under General Administration or "Others", so school-level allocation cannot be traced. Never implies those costs are illegitimate.' },
-    { label: 'Spending-to-collection ratio', value: spent, fmt: (v) => pct(v), icon: 'coins', tone: '#38a89d',
+    { label: 'Spending-to-collection ratio', value: spent, fmt: (v) => pct(v), icon: 'coins', tone: GROUP_COLORS['Reporting fix'],
       sub: `${scope} · FY 2019–25`,
       help: `Pooled SEF spending ÷ pooled SEF collections over valid years for cities & municipalities in ${scope}. Above 100% can be legitimate (carried-over balances).` },
-    { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#7aa7ff',
+    { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#4b6798',
       sub: 'top 10% across all 5 checks',
       help: 'LGUs flagged for review that remain in the top 10% of risk under the default setting and all five sensitivity checks: equal weights, spending-heavy, traceability-heavy, poverty-only need, and CV > 20% excluded.' },
   ]
@@ -153,7 +153,7 @@ export function ActionGroupsCard({ groups, active, onPick }: { groups: Group[] |
         {active && <button type="button" className="btn ghost sm" onClick={() => onPick(null)}>Clear</button>}
       </div>
       <div className="group-bar-wrap" style={{ marginBottom: 12 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6, fontSize: '.76rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8, fontSize: '.88rem' }}>
           <span className="muted">Share of LGUs</span>
           <span style={{ fontFamily: 'var(--font-sans)', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'var(--text)' }}>
             {groups ? `${int(total)} LGUs` : '—'}
@@ -164,7 +164,7 @@ export function ActionGroupsCard({ groups, active, onPick }: { groups: Group[] |
             className="group-bar"
             role="img"
             aria-label={`Action group distribution across ${int(total)} LGUs`}
-            style={{ display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', gap: 2, background: 'var(--panel-2)' }}
+            style={{ display: 'flex', height: 14, borderRadius: 4, overflow: 'hidden', gap: 2, background: 'var(--panel-2)' }}
           >
             {groups.filter((g) => g.count > 0).map((g) => {
               const share = total ? (g.count / total) * 100 : 0
@@ -207,7 +207,7 @@ export function ActionGroupsCard({ groups, active, onPick }: { groups: Group[] |
               <button
                 type="button"
                 className={`group-row${isOn ? ' on' : ''}`}
-                style={{ opacity: dimmed ? 0.55 : 1 }}
+                style={{ ['--group-color' as string]: GROUP_COLORS[g.group], opacity: dimmed ? 0.78 : 1 }}
                 onClick={() => onPick(isOn ? null : g.group)}
                 aria-pressed={isOn}
               >
