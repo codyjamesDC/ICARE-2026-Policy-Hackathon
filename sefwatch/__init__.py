@@ -1,4 +1,4 @@
-"""SEF Watch pure method layer (PRD v1.1)."""
+"""EDU-MONEYTOR pure method layer (PRD v1.1)."""
 
 from sefwatch.core import (
     ACTION_GROUPS,

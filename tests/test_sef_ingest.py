@@ -1,4 +1,4 @@
-"""Unit and integration tests for Stages 1-5 of SEF Watch (pipeline/sef_ingest.py)."""
+"""Unit and integration tests for Stages 1-5 of EDU-MONEYTOR (pipeline/sef_ingest.py)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""End-to-end Stages 1-6 build pipeline for SEF Watch (PRD v1.1).
+"""End-to-end Stages 1-6 build pipeline for EDU-MONEYTOR (PRD v1.1).
 
 Wires:
 - Stages 1-5: ``pipeline.sef_ingest.run_sef_ingest``
@@ -889,7 +889,7 @@ def build_sefwatch(
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build SEF Watch Stages 1-6 outputs.")
+    parser = argparse.ArgumentParser(description="Build EDU-MONEYTOR Stages 1-6 outputs.")
     parser.add_argument("--root-dir", type=Path, default=None, help="Repository root.")
     parser.add_argument("--output-dir", type=Path, default=None, help="Output directory.")
     return parser.parse_args(argv)
@@ -902,7 +902,7 @@ def main(argv: list[str] | None = None) -> None:
     scoring = cov["scoring_and_typology"]
     sre = cov["reconciliation_and_sre"]["sre_validation"]
 
-    print(f"SEF Watch pipeline complete (rule_version={cov['rule_version']})")
+    print(f"EDU-MONEYTOR pipeline complete (rule_version={cov['rule_version']})")
     print(f"LGUs in panel: {scoring['total_lgus']}")
     print(f"Coverage eligible (>=5/7): {scoring['coverage_eligible_count']}")
     print(f"Action groups: {json.dumps(scoring['action_group_counts'])}")

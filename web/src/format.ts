@@ -1,11 +1,11 @@
-// Action-group colours, tuned for a dark background.
+// Action-group colours tuned for light backgrounds.
 export const GROUP_COLORS: Record<string, string> = {
-  'Priority review': '#ff5a4f',
-  'Technical assistance': '#f2a541',
-  'National support candidate': '#a78bfa',
-  'Reporting fix': '#3b82f6',
-  'Insufficient data': '#5f6f8c',
-  'No major flag': '#26385a',
+  'Priority review': '#b83e35',
+  'Technical assistance': '#ad671e',
+  'National support candidate': '#3568b4',
+  'Reporting fix': '#187d72',
+  'Insufficient data': '#8997a6',
+  'No major flag': '#63758a',
 }
 
 // One plain-language line per group, shown wherever the group appears.
@@ -26,10 +26,10 @@ export const TYPE_LABELS: Record<string, string> = {
 }
 
 export const TAG_LABELS: Record<string, string> = {
-  untraceable: 'Also flagged: spending untraceable',
-  crowding_alert: 'Also flagged: crowded schools',
-  robust_flag: 'Robust flag: stays high under every setting',
-  unusual_year: 'Has an unusual year to check',
+  untraceable: 'Untraceable',
+  crowding_alert: 'Crowded schools',
+  robust_flag: 'Robust flag',
+  unusual_year: 'Unusual year',
 }
 
 export function tagLabel(tag: string): string {

@@ -1,4 +1,4 @@
-"""End-to-end pipeline and PRD §11 / ERD validation gate tests for SEF Watch."""
+"""End-to-end pipeline and PRD §11 / ERD validation gate tests for EDU-MONEYTOR."""
 
 from __future__ import annotations
 

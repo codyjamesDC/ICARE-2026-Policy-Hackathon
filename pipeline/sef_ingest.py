@@ -1,4 +1,4 @@
-"""Stage 1-5 ingestion, geography resolution, and validation for SEF Watch.
+"""Stage 1-5 ingestion, geography resolution, and validation for EDU-MONEYTOR.
 
 Reads the BLGF SEF panel (`data/LGF/SEF/lgu_sef_2009_2025.csv`) without modifying
 any raw source files, verifies keys and units, resolves PSGC 10-digit geography,
@@ -136,7 +136,7 @@ def _normalize_income_class(raw: str | None) -> str | None:
 
 
 def _map_lgu_type(psgc_level: str, city_class: str) -> str:
-    """Map PSGC geographic level and city class to canonical SEF Watch lgu_type."""
+    """Map PSGC geographic level and city class to canonical EDU-MONEYTOR lgu_type."""
     if psgc_level == "Prov":
         return "province_government"
     if psgc_level == "Mun":
@@ -1483,7 +1483,7 @@ def reconcile_and_validate(
 
 
 def run_sef_ingest(root_dir: Path | None = None) -> dict[str, Any]:
-    """Execute Stages 1-5 of the SEF Watch ingestion pipeline without mutating raw files."""
+    """Execute Stages 1-5 of the EDU-MONEYTOR ingestion pipeline without mutating raw files."""
     root = Path(root_dir) if root_dir is not None else Path(__file__).resolve().parent.parent
 
     sef_path = root / "data" / "LGF" / "SEF" / "lgu_sef_2009_2025.csv"

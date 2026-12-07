@@ -1,16 +1,16 @@
-// Shared dark theme for Plotly charts so every chart matches the page.
+// Shared light theme for Plotly charts so every chart matches the page.
 export const C = {
-  bg: '#070d18',
-  panel: '#0e1729',
-  line: '#1d2c47',
-  text: '#e8eef7',
-  muted: '#8d9ab0',
-  accent: '#00bf63',
-  warn: '#ff6b5e',
+  bg: '#f5f7fa',
+  panel: '#ffffff',
+  line: '#cbd5df',
+  text: '#243241',
+  muted: '#586a7b',
+  accent: '#235da9',
+  warn: '#b83e35',
 }
 
-const FONT = { family: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif', color: C.muted, size: 12 }
-const AXIS = { gridcolor: '#18263f', zerolinecolor: '#24365a', linecolor: '#24365a', tickfont: { color: C.muted }, title: { font: { color: C.muted } } }
+const FONT = { family: 'Source Sans 3, Segoe UI, system-ui, sans-serif', color: C.muted, size: 12 }
+const AXIS = { gridcolor: '#e4e9ef', zerolinecolor: C.line, linecolor: C.line, tickfont: { color: C.muted }, title: { font: { color: C.muted } } }
 
 type L = Record<string, unknown>
 
@@ -19,13 +19,13 @@ function mergeAxis(a: unknown): L {
   return { ...AXIS, ...ax, title: { ...(AXIS.title as L), ...((ax.title as L) ?? {}) } }
 }
 
-// Apply the dark theme to a Plotly layout (keeps chart-specific settings).
-export function dark(layout: L): L {
+// Apply the light theme to a Plotly layout (keeps chart-specific settings).
+export function light(layout: L): L {
   return {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: FONT,
-    hoverlabel: { bgcolor: '#14223b', bordercolor: '#2c4675', font: { color: C.text } },
+    hoverlabel: { bgcolor: C.panel, bordercolor: C.line, font: { color: C.text } },
     legend: { font: { color: C.muted, size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
     ...layout,
     xaxis: mergeAxis(layout.xaxis),
@@ -33,17 +33,17 @@ export function dark(layout: L): L {
   }
 }
 
-// Colour scales chosen to read well on a dark background (bright = more concern).
+// Colour scales tuned for light backgrounds (warm = more concern).
 export const SCALE = {
-  warm: [[0, '#1d3446'], [0.35, '#2f6f7e'], [0.65, '#f2a541'], [1, '#ff5a4f']] as [number, string][],
-  cool: [[0, '#1d2c3a'], [0.5, '#2a7f8f'], [1, '#7ee0d2']] as [number, string][],
-  purple: [[0, '#1f2540'], [0.5, '#6d5fd3'], [1, '#c4b5fd']] as [number, string][],
-  diverge: [[0, '#4ea8de'], [0.5, '#273443'], [1, '#ff5a4f']] as [number, string][],
+  warm: [[0, '#e7f0f5'], [0.35, '#a9c4d0'], [0.68, '#e5a55b'], [1, '#b83e35']] as [number, string][],
+  cool: [[0, '#edf5f3'], [0.5, '#84b9b2'], [1, '#167b70']] as [number, string][],
+  purple: [[0, '#f0eef8'], [0.5, '#b0a9d4'], [1, '#5e4f9c']] as [number, string][],
+  diverge: [[0, '#235da9'], [0.5, '#f0f3f7'], [1, '#b83e35']] as [number, string][],
 }
 
-// Blank dark basemap for the MapLibre-based Plotly map (no internet tiles needed).
-export const DARK_MAP_STYLE = {
+// Blank light basemap for the MapLibre-based Plotly map (no internet tiles needed).
+export const LIGHT_MAP_STYLE = {
   version: 8,
   sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0a1222' } }],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#f8fafc' } }],
 }

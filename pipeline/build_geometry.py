@@ -1,4 +1,4 @@
-"""Build the simplified, PSGC-keyed map geometry for SEF Watch (PRD v1.2 §7.1).
+"""Build the simplified, PSGC-keyed map geometry for EDU-MONEYTOR (PRD v1.2 §7.1).
 
 Inputs:  data/External/boundaries/ (from pipeline.fetch_boundaries)
 Outputs: outputs/geo_regions.json  (18 regions, feature id = 2-digit PSGC region code)

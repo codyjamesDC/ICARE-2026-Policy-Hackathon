@@ -1,4 +1,4 @@
-# EDU-Moneytor: Roadmap
+# EDU-MONEYTOR: Roadmap
 
 **Status:** Proposed implementation plan (aligned to PRD v1.2)
 **Date:** 7 December 2026
@@ -7,7 +7,7 @@
 
 ## Objective and release rule
 
-Deliver **EDU-Moneytor**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry points are **ranked tables, regional summaries, place search, and LGU profiles**.
+Deliver **EDU-MONEYTOR**, a self-hosted browser decision-support tool: Python pipeline + FastAPI JSON API + React/TypeScript (Vite) with Plotly.js, served from one local FastAPI process. Its main entry points are **ranked tables, regional summaries, place search, and LGU profiles**.
 
 The tool flags LGUs on three gaps:
 
@@ -188,11 +188,13 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
   - video link.
 
   Keep the organizers' dataset README as `docs/DATA_REPOSITORY_README.md`.
-- [ ] `LICENSE.md` (MIT).
-- [ ] Test setup on a clean machine: install, rebuild the data, build the frontend, start one FastAPI server.
+- [x] `LICENSE.md` (MIT).
+- [x] Test setup in a fresh isolated environment: install, rebuild the data, build the frontend, start one FastAPI server. Verified 7 December 2026 from a copy of the current working tree with supplied data and boundaries: fresh Python and npm installs, 61 passing tests, successful frontend build and lint, and HTTP 200 from `/api/health` and `/` on one FastAPI process. See `README.md` §7.
 - [ ] Verify all outside-source citations for data used by the product, and report PSGC join coverage.
 - [ ] Wording check: no UI or document text presents "utilization", "idle", "unspent budget", "corrupt" or "misuse" as a finding.
 - [ ] Run the PRD §11 acceptance checks.
+  - [x] Automated pipeline, method, and API checks: 61 tests passed in the fresh environment (7 December 2026).
+  - [ ] Complete the remaining manual UI and chart checks in PRD §11.
 - [ ] Record the 5-minute video, showing the triage table, the typology and a profile, and add its unlisted YouTube link to the README before the cutoff.
 
 **Exit check:** the last commit before the deadline rebuilds and runs from the README alone.
@@ -207,4 +209,4 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [ ] Seek SEF expenditure reports by school level to close the traceability gap.
 - [ ] Add a year selector for other need periods (e.g. poverty 2021 / SY 2021–22).
 
-Automatic funding decisions, reallocation and optimization stay out of scope. EDU-Moneytor produces review prompts only.
+Automatic funding decisions, reallocation and optimization stay out of scope. EDU-MONEYTOR produces review prompts only.

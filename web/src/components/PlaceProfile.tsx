@@ -19,17 +19,32 @@ const CATEGORY_LABELS: Record<string, string> = {
   interest_payment_php: 'Loan interest',
 }
 const CATEGORY_COLORS: Record<string, string> = {
-  general_admin_php: '#a78bfa', others_php: '#6d5fd3', elementary_php: '#00bf63', secondary_php: '#4ade80',
+  general_admin_php: '#818cf8',
+  others_php: '#6366f1',
+  elementary_php: '#10b981',
+  secondary_php: '#34d399',
+  education_subsidiary_services_php: '#38bdf8',
+  vocational_technical_php: '#f59e0b',
+  university_college_php: '#fb923c',
+  adult_education_php: '#a78bfa',
+  sports_maintenance_php: '#2dd4bf',
+  manpower_dev_tool_php: '#e879f9',
+  loan_amortization_php: '#94a3b8',
+  interest_payment_php: '#64748b',
 }
+const FALLBACK_COLORS = ['#7dd3fc', '#fcd34d', '#cbd5e1', '#fca5a5']
 
 const COMPONENTS = [
-  { key: 'S', label: 'Low spending', hint: 'spends little of what it collects' },
-  { key: 'T', label: "Can't be traced", hint: 'spending not reported by school level' },
-  { key: 'N', label: 'Need vs funding', hint: 'high need, little SEF per learner' },
-  { key: 'V', label: 'Year-to-year swings', hint: 'its spending rate jumps up and down' },
+  { key: 'S', label: 'Low spending', hint: 'lower spending-to-collection ratio' },
+  { key: 'T', label: "Can't be traced", hint: 'share under General Administration + Others' },
+  { key: 'N', label: 'Need vs funding', hint: 'high need, low SEF per learner' },
+  { key: 'V', label: 'Year-to-year swings', hint: 'year-to-year ratio volatility' },
 ] as const
 
-type Props = { profile: Profile; disclaimer: string; onClose: () => void }
+type Props = { profile: Profile; disclaimer?: string; onClose: () => void }
+
+const fmtMaybePct = (v: unknown, digits = 1) => (typeof v === 'number' && !Number.isNaN(v) ? `${num(v, digits)}%` : '—')
+const fmtMaybeInt = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? num(v, 0) : '—')
 
 const ordinal = (n: number) => {
   const v = n % 100
@@ -55,99 +70,201 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
   const n = p.need
   const tags = h.secondary_tags ?? []
   const isProv = h.lgu_type === 'province_government'
+  const disclaimerText = disclaimer ?? p.context.disclaimer ?? 'Associations and flags do not establish inefficiency or wrongdoing.'
 
   const series = useMemo(() => {
     const yrs = p.series.map((s) => s.fiscal_year)
     const low = p.series.filter((s) => s.low_year && s.fiscal_year >= w0 && s.fiscal_year <= w1)
     const verify = p.series.filter((s) => s.is_zero_spending_verification)
     const unusual = p.series.filter((s) => s.is_unusual_year)
+    const fillX: (number | null)[] = []
+    const fillMin: (number | null)[] = []
+    const fillColl: (number | null)[] = []
+    const fillSpent: (number | null)[] = []
+    for (let i = 0; i < p.series.length; i++) {
+      const cur = p.series[i]
+      const c = cur.collections_php
+      const s = cur.total_spending_php
+      if (i > 0) {
+        const prev = p.series[i - 1]
+        const pc = prev.collections_php
+        const ps = prev.total_spending_php
+        if (pc != null && ps != null && c != null && s != null) {
+          const d0 = pc - ps
+          const d1 = c - s
+          if (d0 * d1 < 0) {
+            const frac = d0 / (d0 - d1)
+            const xCross = prev.fiscal_year + frac * (cur.fiscal_year - prev.fiscal_year)
+            const yCross = pc + frac * (c - pc)
+            fillX.push(xCross)
+            fillMin.push(yCross)
+            fillColl.push(yCross)
+            fillSpent.push(yCross)
+          }
+        }
+      }
+      const m = c != null && s != null ? Math.min(c, s) : null
+      fillX.push(cur.fiscal_year)
+      fillMin.push(m)
+      fillColl.push(m != null ? c : null)
+      fillSpent.push(m != null ? s : null)
+    }
     return {
       data: [
-        { x: yrs, y: p.series.map((s) => s.collections_php), name: 'Collected', type: 'scatter', mode: 'lines', line: { color: '#4ea8de', width: 2.5, shape: 'spline', smoothing: 0.4 } },
-        { x: yrs, y: p.series.map((s) => s.total_spending_php), name: 'Spent', type: 'scatter', mode: 'lines', fill: 'tonexty', fillcolor: 'rgba(255,90,79,0.16)',
-          line: { color: '#f2a541', width: 2.5, shape: 'spline', smoothing: 0.4 } },
+        { x: fillX, y: fillMin, type: 'scatter', mode: 'lines', line: { width: 0 }, hoverinfo: 'skip', showlegend: false, connectgaps: false },
+        { x: fillX, y: fillColl, type: 'scatter', mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(224,83,71,0.16)', name: 'Collected > Spent', hoverinfo: 'skip', showlegend: false, connectgaps: false },
+        { x: fillX, y: fillMin, type: 'scatter', mode: 'lines', line: { width: 0 }, hoverinfo: 'skip', showlegend: false, connectgaps: false },
+        { x: fillX, y: fillSpent, type: 'scatter', mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(74,136,229,0.10)', name: 'Spent > Collected', hoverinfo: 'skip', showlegend: false, connectgaps: false },
+        { x: yrs, y: p.series.map((s) => s.collections_php), name: 'Collected', type: 'scatter', mode: 'lines+markers', line: { color: '#4ea8de', width: 2.2 }, marker: { size: 4, color: '#4ea8de' } },
+        { x: yrs, y: p.series.map((s) => s.total_spending_php), name: 'Spent', type: 'scatter', mode: 'lines+markers', line: { color: '#f2a541', width: 2.2 }, marker: { size: 4, color: '#f2a541' } },
         { x: yrs, y: p.series.map((s) => (s.collections_php != null ? s.collections_php * T : null)), name: `${pct(T)} of collected`, type: 'scatter', mode: 'lines',
           line: { color: '#5b6880', dash: 'dot', width: 1.2 } },
-        { x: low.map((s) => s.fiscal_year), y: low.map((s) => s.total_spending_php), name: `Spent under ${pct(T)} (low year)`, type: 'scatter', mode: 'markers',
-          marker: { size: 9, color: '#ff5a4f', line: { color: C.bg, width: 1.5 } } },
+        { x: low.map((s) => s.fiscal_year), y: low.map((s) => s.total_spending_php), name: `Below ${pct(T)} (low year)`, type: 'scatter', mode: 'markers',
+          marker: { size: 9, color: '#e05347', line: { color: C.bg, width: 1.5 } } },
         ...(verify.length ? [{ x: verify.map((s) => s.fiscal_year), y: verify.map(() => 0), name: '₱0 spent reported (verify)', type: 'scatter', mode: 'markers',
           marker: { symbol: 'triangle-up', size: 9, color: '#8d9ab0' } }] : []),
         ...(unusual.length ? [{ x: unusual.map((s) => s.fiscal_year), y: unusual.map((s) => s.total_spending_php), name: 'Unusual year vs peers', type: 'scatter', mode: 'markers',
           marker: { symbol: 'diamond-open', size: 13, color: '#c4b5fd', line: { width: 2 } } }] : []),
       ],
       layout: {
-        height: 280, margin: { l: 50, r: 10, t: 10, b: 30 },
+        height: 295, margin: { l: 54, r: 12, t: 24, b: 48 },
         yaxis: { tickformat: '~s', tickprefix: '₱', rangemode: 'tozero' }, xaxis: { dtick: 2 },
-        legend: { orientation: 'h', y: -0.15 },
+        legend: { orientation: 'h', y: -0.22 },
         hovermode: 'x unified',
-        shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: w0 - 0.5, x1: w1 + 0.5, y0: 0, y1: 1, fillcolor: 'rgba(45,212,191,0.05)', line: { width: 0 } }],
-        annotations: [{ xref: 'x', yref: 'paper', x: (w0 + w1) / 2, y: 1.02, text: `scored years FY ${w0}–${w1}`, showarrow: false, font: { size: 10, color: C.muted } }],
+        shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: w0 - 0.5, x1: w1 + 0.5, y0: 0, y1: 1, fillcolor: 'rgba(56,168,157,0.06)', line: { width: 0 } }],
+        annotations: [{ xref: 'x', yref: 'paper', x: (w0 + w1) / 2, y: 1.02, yanchor: 'bottom', text: `scored years FY ${w0}–${w1}`, showarrow: false, font: { size: 10, color: C.muted } }],
       },
     }
   }, [p.series, T, w0, w1])
 
-  const comps = useMemo(() => ({
-    data: [{
-      type: 'bar', orientation: 'h',
-      y: COMPONENTS.map((c) => c.label).reverse(),
-      x: COMPONENTS.map((c) => p.components[c.key].contribution ?? 0).reverse(),
-      customdata: COMPONENTS.map((c) => [c.hint, p.components[c.key].percentile, p.components[c.key].weight]).reverse(),
-      hovertemplate: '<b>%{y}</b>: %{customdata[0]}<br>worse than %{customdata[1]:.0%} of similar LGUs<extra></extra>',
-      marker: { color: ['#64748b', '#00bf63', '#a78bfa', '#f2a541'] },
-      text: COMPONENTS.map((c) => (p.components[c.key].percentile == null ? 'no data' : `worse than ${pct(p.components[c.key].percentile)}`)).reverse(),
-      textposition: 'outside', textfont: { color: C.muted, size: 11 }, cliponaxis: false,
-    }],
-    layout: { height: 185, margin: { l: 130, r: 100, t: 5, b: 42 }, xaxis: { range: [0, 0.6], title: { text: 'points added to the risk score' } }, bargap: 0.35 },
-  }), [p.components])
+  const comps = useMemo(() => {
+    const maxContrib = Math.max(0, ...COMPONENTS.map((c) => p.components[c.key].contribution ?? 0))
+    const xMax = Math.max(0.6, maxContrib * 1.35)
+    return {
+      data: [{
+        type: 'bar', orientation: 'h',
+        y: COMPONENTS.map((c) => c.label).reverse(),
+        x: COMPONENTS.map((c) => p.components[c.key].contribution ?? 0).reverse(),
+        customdata: COMPONENTS.map((c) => [c.hint, p.components[c.key].percentile, p.components[c.key].weight]).reverse(),
+        hovertemplate: '<b>%{y}</b>: %{customdata[0]}<br>worse than %{customdata[1]:.0%} of peer LGUs · weight %{customdata[2]:.0%}<extra></extra>',
+        marker: { color: ['#687584', '#5b8def', '#38a89d', '#e05347'] },
+        text: COMPONENTS.map((c) => (p.components[c.key].percentile == null ? 'no data' : `worse than ${pct(p.components[c.key].percentile)}`)).reverse(),
+        textposition: 'outside', textfont: { color: C.muted, size: 11 }, cliponaxis: false,
+      }],
+      layout: { height: 190, margin: { l: 132, r: 96, t: 8, b: 42 }, xaxis: { range: [0, xMax], title: { text: 'points added to risk score' } }, bargap: 0.35 },
+    }
+  }, [p.components])
 
   const compo = useMemo(() => {
-    const entries = Object.entries(p.composition.pooled_window).filter(([, v]) => (v ?? 0) > 0)
-    const total = entries.reduce((a, [, v]) => a + (v ?? 0), 0)
+    const refMap = p.composition.reference ?? {}
+    const poolMap = p.composition.pooled_window ?? {}
+    const keys = Array.from(new Set([...Object.keys(refMap), ...Object.keys(poolMap)])).filter(
+      (k) => (refMap[k] ?? 0) > 0 || (poolMap[k] ?? 0) > 0,
+    )
+    const refTotal = keys.reduce((a, k) => a + (refMap[k] ?? 0), 0)
+    const poolTotal = keys.reduce((a, k) => a + (poolMap[k] ?? 0), 0)
+    if (refTotal <= 0 && poolTotal <= 0) return null
+    const refLabel = `FY ${p.composition.reference_year}`
+    const poolLabel = `FY ${w0}–${w1}`
     return {
-      data: entries.map(([k, v]) => ({
-        type: 'bar', orientation: 'h', name: CATEGORY_LABELS[k] ?? k, y: [''], x: [total ? (v ?? 0) / total : 0],
-        hovertemplate: `${CATEGORY_LABELS[k] ?? k}: %{x:.0%} (${php(v)})<extra></extra>`,
-        marker: { color: CATEGORY_COLORS[k] ?? '#3a4a66' },
-      })),
-      layout: { barmode: 'stack', height: 110, margin: { l: 10, r: 10, t: 5, b: 25 }, xaxis: { tickformat: '.0%', range: [0, 1] }, legend: { orientation: 'h', y: -0.9 }, showlegend: true },
+      schoolTotal: (poolMap.elementary_php ?? 0) + (poolMap.secondary_php ?? 0),
+      data: keys.map((k, idx) => {
+        const rv = refMap[k] ?? 0
+        const pv = poolMap[k] ?? 0
+        const label = CATEGORY_LABELS[k] ?? k
+        return {
+          type: 'bar',
+          orientation: 'h',
+          name: label,
+          y: [refLabel, poolLabel],
+          x: [refTotal > 0 ? rv / refTotal : 0, poolTotal > 0 ? pv / poolTotal : 0],
+          customdata: [php(rv), php(pv)],
+          hovertemplate: `${label} (%{y}): %{x:.1%} (%{customdata})<extra></extra>`,
+          marker: { color: CATEGORY_COLORS[k] ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length] },
+        }
+      }),
+      layout: {
+        barmode: 'stack',
+        height: 150,
+        margin: { l: 86, r: 12, t: 8, b: 48 },
+        xaxis: { tickformat: '.0%', range: [0, 1] },
+        yaxis: { autorange: 'reversed' },
+        legend: { orientation: 'h', y: -0.38 },
+        showlegend: true,
+      },
     }
-  }, [p.composition])
+  }, [p.composition, w0, w1])
 
   const peer = useMemo(() => {
     const dots = p.peer.dots.filter((d) => d.pooled_ratio != null && d.untraceable_share_pooled != null)
     const me = dots.find((d) => d.psgc10 === h.psgc10)
+    const medRatio = p.peer.median_pooled_ratio
+    const medUntr = p.peer.median_untraceable_share
+    const shapes: Record<string, unknown>[] = [
+      { type: 'line', xref: 'x', yref: 'paper', x0: T, x1: T, y0: 0, y1: 1, line: { color: '#e05347', dash: 'dot', width: 1.3 } },
+    ]
+    const annotations: Record<string, unknown>[] = [
+      { xref: 'x', yref: 'paper', x: T, y: 1.02, yanchor: 'bottom', xanchor: 'center', text: `T = ${pct(T)}`, showarrow: false, font: { size: 10, color: '#e05347' } },
+    ]
+    if (medRatio != null) {
+      const mx = Math.min(medRatio, 1.5)
+      shapes.push({ type: 'line', xref: 'x', yref: 'paper', x0: mx, x1: mx, y0: 0, y1: 1, line: { color: '#94a3b8', dash: 'dash', width: 1.2 } })
+      annotations.push({ xref: 'x', yref: 'paper', x: mx, y: 0.03, yanchor: 'bottom', xanchor: mx > 1.2 ? 'right' : 'left', xshift: mx > 1.2 ? -4 : 4, text: `Peer median ${pct(medRatio)}`, showarrow: false, font: { size: 10, color: '#94a3b8' } })
+    }
+    if (medUntr != null) {
+      shapes.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: medUntr, y1: medUntr, line: { color: '#94a3b8', dash: 'dash', width: 1.2 } })
+      annotations.push({ xref: 'paper', yref: 'y', x: 0.02, y: medUntr, xanchor: 'left', yanchor: medUntr > 0.85 ? 'top' : 'bottom', text: `Median untraceable ${pct(medUntr)}`, showarrow: false, font: { size: 10, color: '#94a3b8' } })
+    }
     return {
       data: [
-        { type: 'scatter', mode: 'markers', x: dots.map((d) => Math.min(d.pooled_ratio ?? 0, 1.5)), y: dots.map((d) => d.untraceable_share_pooled),
-          text: dots.map((d) => d.name), hovertemplate: '%{text}<br>spent %{x:.0%} of collected · %{y:.0%} untraceable<extra></extra>', marker: { color: '#3a4a5c', size: 5 } },
-        ...(me ? [{ type: 'scatter', mode: 'markers', x: [Math.min(me.pooled_ratio ?? 0, 1.5)], y: [me.untraceable_share_pooled],
-          marker: { color: '#ff5a4f', size: 13, line: { color: '#fff', width: 1.5 } }, hovertemplate: `${h.name}<extra></extra>` }] : []),
+        {
+          type: 'scatter',
+          mode: 'markers',
+          x: dots.map((d) => Math.min(d.pooled_ratio ?? 0, 1.5)),
+          y: dots.map((d) => d.untraceable_share_pooled),
+          text: dots.map((d) => d.name),
+          customdata: dots.map((d) => [pct(d.pooled_ratio), pct(d.untraceable_share_pooled)]),
+          hovertemplate: '%{text}<br>Spending-to-collection ratio: %{customdata[0]} · Untraceable: %{customdata[1]}<extra></extra>',
+          marker: { color: '#475569', size: 5 },
+        },
+        ...(me ? [{
+          type: 'scatter',
+          mode: 'markers',
+          x: [Math.min(me.pooled_ratio ?? 0, 1.5)],
+          y: [me.untraceable_share_pooled],
+          customdata: [[pct(me.pooled_ratio), pct(me.untraceable_share_pooled)]],
+          marker: { color: '#e05347', size: 13, line: { color: '#fff', width: 1.5 } },
+          hovertemplate: `<b>${h.name}</b><br>Spending-to-collection ratio: %{customdata[0]} · Untraceable: %{customdata[1]}<extra></extra>`,
+        }] : []),
       ],
       layout: {
-        height: 230, margin: { l: 50, r: 10, t: 5, b: 40 }, showlegend: false,
-        xaxis: { title: { text: 'share of collections spent (capped 150%)' }, tickformat: '.0%' }, yaxis: { title: { text: 'untraceable' }, tickformat: '.0%' },
+        height: 245, margin: { l: 52, r: 14, t: 24, b: 44 }, showlegend: false,
+        xaxis: { title: { text: 'spending-to-collection ratio (capped 150%)' }, tickformat: '.0%', range: [0, 1.55] },
+        yaxis: { title: { text: 'untraceable share' }, tickformat: '.0%', range: [0, 1.05] },
+        shapes,
+        annotations,
       },
     }
-  }, [p.peer, h.psgc10, h.name])
+  }, [p.peer, h.psgc10, h.name, T])
 
   const ratio = wm.pooled_ratio as number | null
   const untr = wm.untraceable_share_pooled as number | null
   const facts = [
     {
       label: 'Spending',
-      text: ratio == null ? 'Not enough complete years to judge spending.'
-        : `Spent ${pct(ratio)} of the SEF it collected in FY ${w0}–${w1}; below ${pct(T)} in ${wm.low_years ?? 0} of ${wm.years_valid ?? 0} years.`,
+      text: ratio == null ? 'Not enough complete years to compute a spending-to-collection ratio.'
+        : `Spending-to-collection ratio ${pct(ratio)} in FY ${w0}–${w1}; below ${pct(T)} in ${wm.low_years ?? 0} of ${wm.years_valid ?? 0} valid years.`,
       tone: wm.chronic ? 'bad' : 'ok',
     },
     {
       label: 'Traceability',
-      text: untr == null ? 'No spending breakdown available.' : `${pct(untr)} of spending was reported as General Administration or "Others", not by school level.`,
+      text: untr == null ? 'No spending breakdown available.' : `${pct(untr)} of spending was reported under General Administration or "Others", not by school level.`,
       tone: (untr ?? 0) >= 0.9 ? 'bad' : (untr ?? 0) >= 0.5 ? 'mid' : 'ok',
     },
     {
       label: 'Need',
       text: isProv || !n ? 'Not computed for province governments.'
-        : `Poverty ${num(n.poverty_incidence_pct as number, 0)}% · ${num(n.learners_per_school as number, 0)} learners per school · ${php(n.sef_per_learner as number)} SEF spent per learner (peers: ${php(p.peer.median_sef_per_learner)}).`,
+        : `Poverty ${fmtMaybePct(n.poverty_incidence_pct, 0)} · ${fmtMaybeInt(n.learners_per_school)} learners per school · ${php(n.sef_per_learner as number | null)} SEF spent per learner (peers: ${php(p.peer.median_sef_per_learner)}).`,
       tone: (n?.need_gap as number) >= 0.5 ? 'bad' : (n?.need_gap as number) > 0 ? 'mid' : 'ok',
     },
   ]
@@ -156,8 +273,9 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
     <aside className="drawer wide" role="dialog" aria-label={`Profile of ${h.name}`}>
       <div className="drawer-head">
         <div>
-          <p className="eyebrow">{TYPE_LABELS[h.lgu_type] ?? h.lgu_type} · {h.province_name ?? h.region_name} · {h.income_class ?? '—'} class</p>
+          <p className="eyebrow">{isProv ? 'Province' : 'LGU'} · {peerLabel(h.peer_group)} · PSGC {h.psgc10} · {h.coverage_label ?? '—'}</p>
           <h2>{h.name}</h2>
+          <p className="muted small" style={{ margin: '2px 0 0' }}>{TYPE_LABELS[h.lgu_type] ?? h.lgu_type} · {h.province_name ?? h.region_name} · {h.income_class ?? '—'} class</p>
         </div>
         <button className="icon-btn" onClick={onClose} aria-label="Close profile">✕</button>
       </div>
@@ -166,12 +284,13 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         <div className="verdict-top">
           <span className="dot" />
           <b>{h.action_group}</b>
-          <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with similar LGUs only">
+          <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with peer LGUs only">
             · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `${ordinal(h.risk_rank)} highest of ${int(p.peer.size)} ${peerLabel(h.peer_group)}` : 'not ranked'}
           </span>
         </div>
         <p>{GROUP_PLAIN[h.action_group]} <span className="muted">Suggested follow-up: {p.group_action}.</span></p>
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
+        <p className="disclaimer" style={{ marginTop: 8 }}>{disclaimerText}</p>
       </div>
 
       <ul className="facts">
@@ -182,42 +301,51 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
 
       <section className="block">
         <h3>Money collected vs spent each year</h3>
-        <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">orange</b> = SEF spent · <b className="c-red">red dots</b> = years it spent less than {pct(T)} of what it collected (below the dashed line). Only the shaded years, FY {w0}–{w1}, count toward the flags.</p>
+        <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
         <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
-        <p className="source">BLGF SEF panel, nominal PHP. Shaded = gap between collected and spent. Spending above collections can be legitimate (carried-over balances).</p>
+        <p className="source">Source: BLGF SEF panel, FY 2009–2025, nominal PHP (LGU level). Coral fill = Collected &gt; Spent (collection–spending gap); cool fill = Spent &gt; Collected (spending above collections can be legitimate carry-over balances).</p>
       </section>
 
       <section className="block">
-        <h3>Why it is flagged: what makes up the risk score</h3>
-        <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means it spends a smaller share of its collections than ${pct(p.components.S.percentile)} of them. ` : ''} Longer bars add more to the score; the parts are weighted {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
+        <h3>Why it is flagged for review: risk score breakdown</h3>
+        <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means a lower spending-to-collection ratio than ${pct(p.components.S.percentile)} of peers. ` : ''}Weights: {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
         <Plot ariaLabel="Risk score breakdown" data={comps.data} layout={comps.layout} />
-        <p className="source">Bar length = how it ranks among similar LGUs × that part's weight. Missing parts are never filled in.</p>
+        <p className="source">Source: BLGF SEF FY 2019–2025 · PSA 2023 · DepEd SY 2024–25 · LGU peer percentiles. Missing parts are never filled in.</p>
       </section>
 
       <details className="more">
         <summary>More detail: spending breakdown, peers, need inputs, follow-up rules</summary>
         <section className="block">
-          <h3>Where the spending went (FY {w0}–{w1})</h3>
-          <Plot ariaLabel="Spending composition" data={compo.data} layout={compo.layout} />
+          <h3>Where the spending went (FY {p.composition.reference_year} vs FY {w0}–{w1})</h3>
+          {compo ? (
+            <>
+              <Plot ariaLabel="Spending composition" data={compo.data} layout={compo.layout} />
+              <p className="source">Source: BLGF SEF panel, FY {p.composition.reference_year} and pooled FY {w0}–{w1} (LGU level, nominal PHP). Elementary + Secondary pooled total: {php(compo.schoolTotal)}.</p>
+            </>
+          ) : (
+            <p className="muted small">No positive SEF spending reported in FY {p.composition.reference_year} or FY {w0}–{w1}.</p>
+          )}
         </section>
         <section className="block">
           <h3>Compared with similar LGUs</h3>
           <Plot ariaLabel="Peer comparison" data={peer.data} layout={peer.layout} />
+          <p className="source">Source: BLGF SEF FY {w0}–{w1} · {int(p.peer.size)} {peerLabel(h.peer_group)}. X-axis capped at 150% for display; hover shows true ratio.</p>
         </section>
         {n && (
           <section className="block">
             <h3>Need gap inputs</h3>
             <table className="kv">
               <tbody>
-                <tr><th>Poverty incidence (PSA 2023)</th><td>{num(n.poverty_incidence_pct as number, 1)}%{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
-                <tr><th>Public learners per school (SY 2024–25)</th><td>{num(n.learners_per_school as number, 0)}{n.crowding_alert ? ' · crowded' : ''}</td></tr>
-                <tr><th>Need score (75% poverty, 25% crowding)</th><td>{num(n.need_score as number, 2)}</td></tr>
-                <tr><th>SEF spent per learner (FY 2022–24 avg)</th><td>{php(n.sef_per_learner as number)} · peer median {php(p.peer.median_sef_per_learner)}</td></tr>
-                <tr><th>Need gap (need − SEF-per-learner rank)</th><td><b>{signed(n.need_gap as number)}</b></td></tr>
+                <tr><th>Poverty incidence (PSA 2023)</th><td>{fmtMaybePct(n.poverty_incidence_pct, 1)}{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
+                <tr><th>Public learners per school (SY 2024–25)</th><td>{fmtMaybeInt(n.learners_per_school)}{n.crowding_alert ? ' · crowding alert' : ''}</td></tr>
+                <tr><th>Need score (75% poverty, 25% crowding)</th><td>{num(n.need_score as number | null, 2)}</td></tr>
+                <tr><th>SEF spent per learner (FY 2022–24 avg)</th><td>{php(n.sef_per_learner as number | null)} · peer median {php(p.peer.median_sef_per_learner)}</td></tr>
+                <tr><th>School-level (Elementary + Secondary) per learner (info only)</th><td>{php(n.school_sef_per_learner as number | null)}</td></tr>
+                <tr><th>Need gap (need − SEF-per-learner rank)</th><td><b>{signed(n.need_gap as number | null)}</b></td></tr>
               </tbody>
             </table>
             {p.regional_context && (
-              <p className="source">Region {String(p.regional_context.region)}: functional literacy {num(p.regional_context.functional_literacy_pct as number, 1)}% (FLEMMS 2024) — regional context, not this LGU's own value.</p>
+              <p className="source">Region {String(p.regional_context.region)}: functional literacy {fmtMaybePct(p.regional_context.functional_literacy_pct, 1)} (PSA FLEMMS 2024) — regional context, never this LGU&apos;s own value.</p>
             )}
           </section>
         )}
@@ -231,7 +359,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         </section>
       </details>
 
-      <p className="disclaimer">{disclaimer}</p>
+      <p className="disclaimer">Data {p.context.data_version} · Rules v{p.context.rule_version} · {disclaimerText}</p>
     </aside>
   )
 }

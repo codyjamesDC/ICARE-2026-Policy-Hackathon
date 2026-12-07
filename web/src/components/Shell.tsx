@@ -49,8 +49,8 @@ export function Sidebar({ view, onView, onSettings, collapsed, queueCount, versi
         <div className="logo-mark" aria-hidden><img src="/logo.png" alt="" /></div>
         {!collapsed && (
           <div>
-            <b className="wordmark"><span className="w-edu">EDU</span>-<span className="w-money">Moneytor</span></b>
-            <small>School fund accountability DSS</small>
+            <b className="wordmark">EDU-MONEYTOR</b>
+            <small>School Fund Accountability DSS</small>
           </div>
         )}
       </div>
@@ -81,23 +81,25 @@ export function Sidebar({ view, onView, onSettings, collapsed, queueCount, versi
 // Global search in the top bar: type a name, province or PSGC; pick a result to open its profile.
 export function GlobalSearch({ setting, onPick }: { setting: Setting; onPick: (psgc: string) => void }) {
   const [q, setQ] = useState('')
-  const [rows, setRows] = useState<LguRow[]>([])
+  const [result, setResult] = useState<{ query: string; rows: LguRow[] } | null>(null)
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
   const box = useRef<HTMLDivElement | null>(null)
+  const trimmed = q.trim()
 
   useEffect(() => {
-    if (q.trim().length < 2) return
+    if (trimmed.length < 2) return
     let alive = true
     const id = setTimeout(() => {
-      api.risk(setting, { level: 'all', q: q.trim(), limit: 8, sort: 'risk_rank' })
-        .then((r) => alive && setRows(r.rows))
-        .catch(() => alive && setRows([]))
+      api.risk(setting, { level: 'all', q: trimmed, limit: 8, sort: 'risk_rank' })
+        .then((r) => alive && setResult({ query: trimmed, rows: r.rows }))
+        .catch(() => alive && setResult({ query: trimmed, rows: [] }))
     }, 250)
     return () => {
       alive = false
       clearTimeout(id)
     }
-  }, [q, setting])
+  }, [trimmed, setting])
 
   useEffect(() => {
     const close = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false)
@@ -105,25 +107,69 @@ export function GlobalSearch({ setting, onPick }: { setting: Setting; onPick: (p
     return () => document.removeEventListener('mousedown', close)
   }, [])
 
-  const shown = q.trim().length >= 2 ? rows : []
+  const ready = trimmed.length >= 2 && result?.query === trimmed
+  const shown = ready ? result.rows : []
+  const activeIdx = shown.length ? Math.min(active, shown.length - 1) : -1
+  const showList = open && ready
+
+  const selectRow = (psgc: string) => {
+    onPick(psgc)
+    setOpen(false)
+  }
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      setOpen(false)
+      return
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setOpen(true)
+      if (shown.length) setActive((i) => (i + 1) % shown.length)
+      return
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setOpen(true)
+      if (shown.length) setActive((i) => (i - 1 + shown.length) % shown.length)
+      return
+    }
+    if (e.key === 'Enter' && showList && activeIdx >= 0 && shown[activeIdx]) {
+      e.preventDefault()
+      selectRow(shown[activeIdx].psgc10)
+    }
+  }
+
   return (
     <div className="search" ref={box}>
       <Icon name="search" size={16} />
       <input
-        type="search" value={q} placeholder="Search city, municipality, province or PSGC…" aria-label="Search LGUs"
-        onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)}
+        type="search"
+        value={q}
+        placeholder="Search city, municipality, province or PSGC…"
+        aria-label="Search LGUs"
+        role="combobox"
+        aria-expanded={showList}
+        aria-autocomplete="list"
+        aria-controls="global-search-listbox"
+        aria-activedescendant={showList && activeIdx >= 0 ? `search-opt-${shown[activeIdx].psgc10}` : undefined}
+        onChange={(e) => { setQ(e.target.value); setActive(0); setOpen(true) }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={onKeyDown}
       />
-      {open && shown.length > 0 && (
-        <ul className="search-results" role="listbox">
-          {shown.map((r) => (
-            <li key={r.psgc10}>
-              <button onClick={() => { onPick(r.psgc10); setOpen(false) }}>
+      {showList && (
+        <ul id="global-search-listbox" className="search-results" role="listbox">
+          {shown.length > 0 ? shown.map((r, i) => (
+            <li key={r.psgc10} id={`search-opt-${r.psgc10}`} role="option" aria-selected={i === activeIdx}>
+              <button type="button" className={i === activeIdx ? 'active' : ''} onMouseEnter={() => setActive(i)} onClick={() => selectRow(r.psgc10)}>
                 <i className="dot" style={{ background: GROUP_COLORS[r.action_group] }} />
                 <span><b>{r.name}</b><small>{TYPE_LABELS[r.lgu_type] ?? r.lgu_type} · {r.province_name ?? r.region_name}</small></span>
                 <em>{r.action_group}</em>
               </button>
             </li>
-          ))}
+          )) : (
+            <li className="search-empty" role="option" aria-selected={false} aria-disabled="true">No matching LGUs</li>
+          )}
         </ul>
       )}
     </div>

@@ -1,4 +1,4 @@
-# SEF Watch: Following the School Fund
+# EDU-MONEYTOR: Following the School Fund
 
 *How the project works, in simple terms*
 
@@ -108,4 +108,4 @@ The product uses the official ICARE 2026 repository and the listed outside conte
 
 ---
 
-*SEF Watch \| ICARE 2026 Policy Hackathon (Student Track)*
+*EDU-MONEYTOR \| ICARE 2026 Policy Hackathon (Student Track)*
