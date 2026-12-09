@@ -34,6 +34,24 @@ The main path is **Choose a purpose → find a place or follow-up → read a con
 
 This is a proposed grouping, not a final route list. Avoid duplicating the same large chart or table on the overview and its dedicated page.
 
+### Implemented layout (10 December 2026, awaiting review)
+
+```text
+Sidebar: Overview · Find an LGU · Follow-ups · Explore · Method & Sources
+
+Overview     statement + primary action for the preset
+             3 headline figures
+             action groups -> open follow-ups
+Find an LGU  search + filters shown directly, with a Reset button
+             LGU, location, action group, why, coverage; CSV export
+             "More columns": full sortable ranking
+Follow-ups   Review first | Request or check records | Context
+             recommended follow-up -> list -> LGU profile
+LGU profile  name -> why -> next step -> coverage -> three gaps
+             evidence and charts in closed, expandable sections
+Explore      2D map + region or action-group summary, region comparison, follow-up share by region
+```
+
 ## Map exploration: 2D and optional 3D
 
 Keep **2D as the default** for precise comparison and for users who cannot or do not want to use a 3D map. Put an optional **2D / 3D** switch in Explore, rather than adding another prominent control to the overview. Both modes should use the same selected geography, indicator, filters, data values, and place selection.
@@ -48,11 +66,11 @@ Plan coordinated **light and dark modes** across the page, maps, charts, legends
 
 Color should carry a stable meaning: categorical colors for action groups; an ordered scale for a numeric indicator; a distinct treatment for unavailable data. Keep the same direction of concern across map and chart legends where possible. Pair color with labels or values so the interface does not rely on color alone. Check text, controls, map boundaries, and selected states in both themes for contrast and legibility.
 
-## “View as” presets and detail level
+## “View as” presets
 
 **Phase 8 decision:** Use National / regional reviewer and Local School Board / LGU. The reviewer starts at the follow-up queue, the local user at LGU ranking and search. Analyst is merged into National / regional reviewer. The queue uses 10 results per page with Previous/Next controls and a page selector, without an internal scroll area. These are presentation presets; they do not change the underlying values, scoring, or method settings.
 
-National / regional Advanced includes the former Analyst dashboard: overview indicators, the map with action-group or selected-region summary, priority LGUs, and regional breakdown, followed by the follow-up queue. Advanced ranking, CSV export, method parameters, sensitivity, and detailed profile charts remain accessible. National / regional Simple keeps the queue; LGU Advanced keeps the map alongside its LGU list.
+The interface has five areas: Overview, Find an LGU, Follow-ups, Explore, and Method & Sources. There is no Simple/Advanced toggle (removed 10 December 2026): pages start with the essentials, and details open where they are needed through “More columns”, expandable evidence sections, and the Parameters panel.
 
 “View as” should change the starting page, explanations, and suggested follow-up. It should not silently change the data, scoring, thresholds, or permissions. Show the active preset clearly and let users change it at any time.
 
@@ -63,12 +81,12 @@ National / regional Advanced includes the former Analyst dashboard: overview ind
 
 The selected names and entry points are the implementation baseline. Test their wording and suggested follow-ups with intended users during later review.
 
-Each preset offers **Simple** and **Advanced** detail levels, starting in Simple:
+**Detail on demand (replaces the Simple / Advanced toggle, 10 December 2026):**
 
-- **Simple:** action group, the three gaps, data coverage, one suggested next step, and a way to open the evidence.
-- **Advanced:** yearly trends, peer comparison, spending composition, full ranking columns, map layers, method parameters, and export.
+- **Shown first:** action group, the three gaps, data coverage, and one suggested next step.
+- **Opened when needed:** yearly trends, peer comparison, spending composition, full ranking columns, and method parameters.
 
-Start in Simple. Switching detail level should preserve the selected LGU, region, filters, and current view. A preset or detail-level switch must never imply that one user sees a different underlying finding.
+A preset must never imply that one user sees a different underlying finding.
 
 ## Screen priorities
 
@@ -78,7 +96,7 @@ Lead with a short statement of what the tool does and one primary action: **Find
 
 ### Search and results
 
-Make name, province, or PSGC search easy to find. Group filters under a single visible control and show active filters as removable chips. Results should prioritize LGU name, location, action group, short reason, and coverage. Keep analytical columns behind Advanced or “More columns.” Preserve a clear path from a result to its profile.
+Make name, province, or PSGC search easy to find. Show filters directly, with only those that apply to the current page and a way to reset them. Results should prioritize LGU name, location, action group, short reason, and coverage. Keep analytical columns behind “More columns.” Preserve a clear path from a result to its profile.
 
 ### LGU profile
 
