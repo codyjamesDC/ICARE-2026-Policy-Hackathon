@@ -149,6 +149,12 @@ The initial report should fit roughly one or two A4 pages and include:
 
 The preview should show the same figures and settings used on the selected profile. Print styling should avoid clipped charts, split headings, and UI controls. The generated date must be distinguished from the dates of the underlying SEF and context data. The report must not call an arithmetic collection–spending gap a cash balance or “missing money.”
 
+### Implemented report (10 December 2026)
+
+A **Generate** button offers **CSV** (the filtered LGU list) or **PDF** (enabled once a region is chosen). Both reports preview as numbered A4 pages, in black and white apart from charts. The PDF is a regional summary: headline figures, action groups with follow-up, regional context, every flagged city and municipality ranked within its group, records to verify, province governments separately, and the settings and sources. Batch printing of individual LGU reports is not built.
+
+LGU profile → **Preview report** → **Print / Save as PDF**. The report is A4 (two pages in the samples checked), always light, and uses the active analysis settings, labeled as default or custom. It shares its gap summaries and yearly status wording with the profile. Values were checked against profile data for six LGUs of different types.
+
 ## Planning order and review checks
 
 1. Confirm the primary user presets and what “tracking” means with teammates and at least one intended user.
@@ -164,7 +170,7 @@ Success means a first-time user can complete the simple journey without needing 
 
 - Do the selected preset names and suggested follow-ups match intended users' actual authority in user review?
 - Which two or three figures belong on the initial overview for each preset?
-- Should the report use the current custom analysis settings or always offer a clearly labeled default-settings version as well?
+- The report uses the current settings and labels them. Should it also offer a default-settings version when settings are custom?
 
 ## Source documents
 

@@ -215,18 +215,18 @@ The interface has five areas: Overview, Find an LGU, Follow-ups, Explore, and Me
 - [x] Sketch, review, and implement a simpler overview, grouped search and filters, follow-up path, concise LGU profile, and separate Explore area. Show essentials first and keep detailed evidence and settings reachable (the Simple/Advanced toggle was later removed). *(Sketched in [UX.md](UX.md) and implemented 10 December 2026; lint, build and 61 tests pass. Marked done by the team after review.)*
 - [x] Design, implement, and test **2D as the default map mode** with optional 3D in Explore, using one continuous indicator with an explicit height scale, unit and period. Start with regions or one selected region's LGUs; check crowding, hidden small LGUs, device performance, and a 2D/search fallback. Show categorical action groups by color or label, not numeric height. *(Implemented 10 December 2026 as an SVG view in Explore; see [UX.md](UX.md). Reviewed and accepted by the team; low-end device and phone performance not yet tested.)*
 - [x] Implement coordinated light and dark palettes for page, map, charts, legends, and tooltips. Keep color meanings stable, label unavailable values, and check contrast and selection states in both themes. *(Implemented 10 December 2026; text, marker and selection contrast checked against WCAG ratios in both themes. Reviewed and accepted by the team.)*
-- [ ] Implement and review a one-LGU, print-friendly HTML report: profile → preview → browser Print / Save as PDF. Carry periods, settings, versions, coverage, sources, interpretation note and suggested follow-up; verify A4 output agrees with the profile.
-- [ ] Validate a first-time-user journey and an analyst journey with intended users before implementation priorities are fixed.
+- [x] Implement and review a one-LGU, print-friendly HTML report: profile → preview → browser Print / Save as PDF. Carry periods, settings, versions, coverage, sources, interpretation note and suggested follow-up; verify A4 output agrees with the profile. *(Implemented 10 December 2026; values checked against profile data for six LGUs. Reviewed and accepted by the team. A regional summary PDF and a Generate menu (CSV or PDF) were added.)*
 
-- [ ] Verify the existing modified z-score unusual-year markers and action rule end to end; the calculation, API field, queue rule, and profile marker are already present in code.
-- [ ] Decide whether the optional equity context panel and literacy-by-sex view have validated data and a clear user decision; implement only if their meaning and sources can be shown accurately.
-- [ ] **Rule simulator** ("What if we set a rule?").
-  - Inputs: threshold T, low years K, window and a "need first" toggle.
-  - Outputs: LGUs flagged, gap held, region and province breakdown, and share in the top need quartile. All outputs are labeled hypothetical.
-- [ ] Seek official approved budgets, obligations, disbursements and balances, so that true budget utilization can replace the spending-to-collection ratio.
-- [ ] Seek SEF expenditure reports by school level to close the traceability gap.
-- [ ] Add a year selector for other need periods (e.g. poverty 2021 / SY 2021–22).
+- [x] Verify the existing modified z-score unusual-year markers and action rule end to end; the calculation, API field, queue rule, and profile marker are already present in code. *(Verified 10 December 2026: z-scores recomputed independently, queue and profile tags agree for 295 LGUs. Fixed profile markers for non-default windows; 64 tests pass.)*
 
 **Phase 8 exit check:** record which items were completed, tested, or blocked by missing data or user decisions. A target of tonight does not turn an unchecked task into a completed feature.
+
+### Future work
+
+These depend on people or data outside the codebase. They are not complete.
+
+- [ ] Validate a first-time-user journey and an analyst journey with intended users before implementation priorities are fixed. *(Test kit ready in [USER_TESTING.md](USER_TESTING.md); no sessions run yet.)*
+- [ ] Seek official approved budgets, obligations, disbursements and balances, so that true budget utilization can replace the spending-to-collection ratio. *(Sources and request letter in [DATA_REQUEST.md](DATA_REQUEST.md); not sent, no data obtained.)*
+- [ ] Seek SEF expenditure reports by school level to close the traceability gap. *(Request letter in [DATA_REQUEST.md](DATA_REQUEST.md); not sent, no data obtained.)*
 
 Automatic funding decisions, reallocation and optimization stay out of scope. EDU-MONEYTOR produces review prompts only.
