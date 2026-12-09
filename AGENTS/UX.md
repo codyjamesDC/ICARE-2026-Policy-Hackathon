@@ -66,6 +66,7 @@ First evaluate regional polygons or one selected region's cities and municipalit
 - One height indicator at a time, chosen from: untraceable spending share (default), collection–spending gap, spending-to-collection ratio, need gap, and risk score. The legend states the scale, unit, period and what “taller” means.
 - The national map starts flat; a Height slider raises it. Opening a region zooms it into view and raises it to half height (no animation when reduced motion is on). Sides are lit from one direction, with a soft shadow underneath. The shape under the pointer lifts and shows a card with its name, value and action group. Scroll to zoom, drag to move, Ctrl+drag or right-drag to rotate and tilt (rotate buttons also work). Names appear when zoomed in.
 - Cities and municipalities are colored by action group, with small shade steps between neighbors. Region colors are stretched from the lowest to the highest value, with that range shown.
+- A full-screen button (2D and 3D) expands the map; Esc leaves it.
 - A text list of every shape is under the map; search and 2D reach the same profiles.
 - **Crowding check:** in an early test with taller heights, 176 of 540 municipalities in four regions were mostly hidden at the default angle. This led to the flat start, lower maximum height and rotation controls.
 - **Performance check:** geometry builds in under 40 ms per view on the development machine. Not yet tested on a low-end device or phone.
@@ -75,6 +76,14 @@ First evaluate regional polygons or one selected region's cities and municipalit
 Plan coordinated **light and dark modes** across the page, maps, charts, legends, tooltips, and report preview. The current browser interface uses a light theme; the older roadmap's completed dark-theme claim should not be treated as evidence that a current theme switch exists. Prefer a clear user toggle and remember the choice where feasible. The printable HTML report should use a legible light print palette regardless of the screen theme.
 
 Color should carry a stable meaning: categorical colors for action groups; an ordered scale for a numeric indicator; a distinct treatment for unavailable data. Keep the same direction of concern across map and chart legends where possible. Pair color with labels or values so the interface does not rely on color alone. Check text, controls, map boundaries, and selected states in both themes for contrast and legibility.
+
+### Implemented themes (10 December 2026)
+
+- A toggle in the top bar switches light and dark. The first visit follows the device setting; the choice is then remembered in the browser.
+- Action groups keep the same hue in both themes, with brighter steps in dark. Numeric map and chart scales are identical in both, so a color means the same value.
+- “Not available” is a labeled neutral gray in both themes.
+- Text, button, action-group marker and selected-state colors pass WCAG contrast ratios (4.5:1 for text, 3:1 for markers and outlines) in both themes. Numeric map scales were not contrast-tested.
+- The planned printable report still uses a light palette.
 
 ## “View as” presets
 
@@ -156,7 +165,6 @@ Success means a first-time user can complete the simple journey without needing 
 - Do the selected preset names and suggested follow-ups match intended users' actual authority in user review?
 - Which two or three figures belong on the initial overview for each preset?
 - Should the report use the current custom analysis settings or always offer a clearly labeled default-settings version as well?
-- Should the theme initially follow the device setting or a team-chosen default?
 
 ## Source documents
 
