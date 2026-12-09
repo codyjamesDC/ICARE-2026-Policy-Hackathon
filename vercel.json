@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{outputs/**,config/**,sefwatch/**,pipeline/**}",
+      "excludeFiles": "{web/**,data/**,docs/**,tests/**,AGENTS/**,.venv/**,.git/**}"
+    }
+  }
+}
