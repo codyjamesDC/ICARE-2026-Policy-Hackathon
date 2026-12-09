@@ -71,7 +71,7 @@ function Dashboard({ meta }: { meta: Meta }) {
     setTheme(next)
   }
   const [preset, setPreset] = useState<Preset>('reviewer')
-  const [view, setView] = useState<View>(PRESETS.reviewer.start)
+  const [view, setView] = useState<View>('overview')
   const [collapsed, setCollapsed] = useState(false)
   const [region, setRegion] = useState<string | null>(null)
   const [group, setGroup] = useState<string | null>(null)
@@ -156,6 +156,7 @@ function Dashboard({ meta }: { meta: Meta }) {
   const data3d = map3dQ.loading ? null : map3dQ.data
   const typQ = useAsync(() => api.typology(setting, region), `typ-${sKey}-${region}`)
   const regionsQ = useAsync(() => api.regions(setting), `reg-${sKey}`)
+  const robustQ = useAsync(() => api.actions(setting, { rule: 'robust_risk', region: region ?? undefined, limit: 1 }), `robust-${sKey}-${region}`)
   const regionQ = useAsync(() => (region ? api.region(setting, region) : Promise.resolve(null)), `region-${sKey}-${region}`)
   const filters = {
     level: 'all', region: region ?? undefined, group: group ?? undefined, lgu_type: effectiveLguType || undefined,
@@ -327,7 +328,7 @@ function Dashboard({ meta }: { meta: Meta }) {
 
         <div className="content view-enter" key={`${view}-${theme}`}>
           {view === 'overview' && (
-            <Overview preset={preset} groups={typQ.data?.groups ?? null} scope={scope} onView={setView} onGroup={(g) => { pickGroup(g); setView('queue') }} />
+            <Overview preset={preset} groups={typQ.data?.groups ?? null} robust={robustQ.data?.total ?? null} regions={regionsQ.data?.regions ?? null} scope={scope} onView={setView} onGroup={(g) => { pickGroup(g); setView('queue') }} />
           )}
 
           {view === 'ranking' && (

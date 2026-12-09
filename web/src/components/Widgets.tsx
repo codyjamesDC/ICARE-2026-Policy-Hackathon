@@ -89,7 +89,7 @@ function KpiCard({ k, i }: { k: Kpi; i: number }) {
   )
 }
 
-export function KpiRow({ groups, scope }: { groups: Group[] | null; scope: string }) {
+export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | null; robust: number | null; regions: RegionRow[] | null; scope: string }) {
   const g = groups ?? []
   const flagged = g.filter((x) => FLAGGED.includes(x.group)).reduce((a, x) => a + x.count, 0)
   const total = g.reduce((a, x) => a + x.count, 0)
@@ -99,6 +99,11 @@ export function KpiRow({ groups, scope }: { groups: Group[] | null; scope: strin
   const lowSpending = cnt('Priority review') + cnt('Technical assistance')
   const needPriority = cnt('National support candidate')
   const ready = groups !== null
+  // National or one region: total spending over total collections of its cities and municipalities.
+  const rows = (regions ?? []) as (RegionRow & { total_collections_window_php?: number; total_spending_window_php?: number })[]
+  const inScope = scope === 'Philippines' ? rows : rows.filter((r) => r.region_short === scope)
+  const collected = inScope.reduce((a, r) => a + (r.total_collections_window_php ?? 0), 0)
+  const ratio = collected > 0 ? inScope.reduce((a, r) => a + (r.total_spending_window_php ?? 0), 0) / collected : null
   const kpis: Kpi[] = [
     { label: 'LGUs flagged', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: GROUP_COLORS['Priority review'],
       sub: ready ? (
@@ -115,6 +120,12 @@ export function KpiRow({ groups, scope }: { groups: Group[] | null; scope: strin
     { label: 'Traceability gap', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: GROUP_COLORS['National support candidate'],
       sub: 'LGUs in Reporting fix · FY 2019–25',
       help: 'All reported SEF spending is filed under General Administration or "Others", so school-level allocation cannot be traced. Never implies those costs are illegitimate.' },
+    { label: 'Spending-to-collection ratio', value: ratio, fmt: (v) => pct(v), icon: 'coins', tone: GROUP_COLORS['Reporting fix'],
+      sub: `${scope} · FY 2019–25`,
+      help: `Pooled SEF spending ÷ pooled SEF collections over valid years for cities & municipalities in ${scope}. Above 100% can be legitimate (carried-over balances).` },
+    { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#4b6798',
+      sub: 'top 10% across all 5 checks',
+      help: 'LGUs that remain in the top 10% of risk under the default setting and all five sensitivity checks: equal weights, spending-heavy, traceability-heavy, poverty-only need, and CV > 20% excluded.' },
   ]
   return <div className="kpi-row">{kpis.map((k, i) => <KpiCard key={k.label} k={k} i={i} />)}</div>
 }

@@ -159,7 +159,7 @@ code {
 .content { padding: 4px 24px 12px; display: flex; flex-direction: column; gap: 18px; }
 
 /* ---------- dashboard */
-.kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .kpi-wrap { position: relative; display: flex; flex-direction: column; }
 .kpi-wrap > .kpi { flex: 1; }
 .kpi {
@@ -698,3 +698,6 @@ details.evidence { margin-top: 8px; }
 .filter-bar select, .filter-bar .chip, .filter-bar .btn.sm { box-sizing: border-box; height: 38px; font-size: .92rem; }
 .filter-bar .chip { padding: 0 10px; border-radius: var(--radius); }
 .filter-bar .btn.sm { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
+
+.shown { margin-top: 18px; }
+.shown > h3 { margin: 0 0 8px; font-size: .95rem; }
