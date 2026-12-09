@@ -16,6 +16,15 @@ The browser interface offers **View as** presets for national/regional reviewers
 
 The interface has five areas: Overview, Find an LGU, Follow-ups, Explore, and Method & Sources. There is no Simple/Advanced toggle (removed 10 December 2026): pages start with the essentials, and details open where they are needed through “More columns”, expandable evidence sections, and the Parameters panel.
 
+### Features
+
+- **Find and follow up:** search any LGU, filter by region and action group, and work through a follow-up queue grouped by reason.
+- **LGU profiles:** why a record was flagged, what to check next, data coverage, and yearly evidence.
+- **Maps:** a 2D map by default and an optional 3D view that shows one indicator as height, both with a full-screen option.
+- **Reports:** a printable A4 report for one LGU (**Preview report** on its profile) and a regional summary. Use the browser’s Print / Save as PDF.
+- **Export:** the **Generate** button downloads the filtered LGU list as CSV, or opens the PDF summary for a selected region.
+- **Light and dark themes.**
+
 ## 2. Team Members
 
 | Name | Role / degree program or affiliation |
@@ -117,8 +126,6 @@ cd ..
 
 Open `http://127.0.0.1:8000/` for the full dashboard (served from `web/dist/` alongside the JSON API) and `http://127.0.0.1:8000/docs` for interactive API docs. For frontend development with hot reload, keep the FastAPI server running on port `8000` and run `npm run dev` inside `web/`. For more setup detail, see [docs/SETUP.md](docs/SETUP.md).
 
-**Setup verification (7 December 2026):** In an isolated copy of the current working tree with the supplied data and boundaries, a fresh Python 3.14 virtual environment installed `requirements.txt`, rebuilt all outputs, and passed 61 tests. A fresh `npm ci` passed the frontend build and lint checks. One FastAPI process served `/api/health` and the built dashboard at `/` with HTTP 200. The test suite emitted one Starlette deprecation warning about its `httpx` test client fallback.
-
 ## 8. Data Source(s)
 
 The files below are the sources used by the current pipeline. `outputs/meta.json` records their versions and checksums; the corresponding data dictionaries in `docs/` describe units and caveats.
@@ -140,6 +147,14 @@ Supplemental public sources must be disclosed to the organizers and cited on cha
 
 ## 9. Video Pitch Presentation Link
 https://www.youtube.com/watch?v=7jAVI-u3SXU
+
+## Future work
+
+These are not yet done:
+
+- Test the first-time-user and analyst journeys with intended users ([test kit](AGENTS/USER_TESTING.md)).
+- Request approved budgets, obligations, disbursements, and balances, so that budget utilization can be measured ([data request](AGENTS/DATA_REQUEST.md)).
+- Request SEF spending reports by school level to close the traceability gap.
 
 ## Responsible use
 
