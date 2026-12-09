@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Plot from '../Plot'
 import type { ActionPrompt, LguRow, Meta, RegionProfile as RegionProfileT, RegionRow, Setting } from '../api'
 import { LGU_COLUMNS } from '../columns'
@@ -294,13 +294,6 @@ type QueueProps = {
   disclaimer?: string
 }
 export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope, disclaimer, page, pageSize, onPage, loading, error }: QueueProps) {
-  const queueRef = useRef<HTMLDivElement>(null)
-  const [reservedHeight, setReservedHeight] = useState(0)
-  const changePage = (next: number) => {
-    const height = queueRef.current?.getBoundingClientRect().height ?? 0
-    setReservedHeight((previous) => Math.max(previous, height))
-    onPage(next)
-  }
   const visible = prompts ?? []
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const followUpText = prompts?.find((p) => p.follow_up)?.follow_up
@@ -322,27 +315,27 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
           <small>{RULE_PLAIN[rule] ?? ''}</small>
         </p>
       )}
-      <div className="queue" ref={queueRef} style={{ minHeight: reservedHeight || undefined }} aria-busy={loading}>
-        {error ? <p className="warn">{error}</p> : !prompts ? <p className="muted">Loading…</p> : visible.map((p) => (
+      <div className={`queue ${pages > 1 ? 'paged' : ''}`} aria-busy={loading}>
+        {error ? <p className="warn">{error}</p> : !prompts ? <p className="muted">Loading…</p> : visible.map((p) => {
+          const detailText = `${p.condition_text}${p.suppression_reason ? ` · note: ${p.suppression_reason.replace(/_/g, ' ')}` : ''}`
+          return (
           <button key={`${p.psgc10}-${p.rule}`} className="queue-row" disabled={loading || !!error} onClick={() => onLgu(p.psgc10)}>
             <span className="dot" style={{ background: GROUP_COLORS[p.action_group] }} />
             <span className="q-name"><b>{p.name}</b><small>{p.province_name ?? p.region_name} · {p.action_group}</small></span>
-            <span className="q-cond">
-              {p.condition_text}
-              {p.suppression_reason ? ` · note: ${p.suppression_reason.replace(/_/g, ' ')}` : ''}
-            </span>
+            <span className="q-cond" title={detailText}>{detailText}</span>
           </button>
-        ))}
+          )
+        })}
         {prompts && prompts.length === 0 && <p className="muted">No prompts for this rule in the current scope.</p>}
       </div>
       <nav className="table-foot queue-pagination" aria-label="Follow-up queue pages">
         <span className="hint" aria-live="polite">{loading ? 'Loading page…' : error ? 'Unable to load page' : total ? `Showing ${int(page * pageSize + 1)}–${int(page * pageSize + visible.length)} of ${int(total)}` : '0 results'}</span>
         <div className="pager">
-          <button className="btn ghost sm" disabled={loading || page === 0} onClick={() => changePage(page - 1)}>Previous</button>
-          <label>Page <select aria-label="Follow-up page" value={page} disabled={loading || !!error || !total} onChange={(e) => changePage(Number(e.target.value))}>
+          <button className="btn ghost sm" disabled={loading || page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+          <label>Page <select aria-label="Follow-up page" value={page} disabled={loading || !!error || !total} onChange={(e) => onPage(Number(e.target.value))}>
             {Array.from({ length: pages }, (_, i) => <option value={i} key={i}>{i + 1}</option>)}
           </select> of {int(pages)}</label>
-          <button className="btn ghost sm" disabled={loading || !!error || page >= pages - 1} onClick={() => changePage(page + 1)}>Next</button>
+          <button className="btn ghost sm" disabled={loading || !!error || page >= pages - 1} onClick={() => onPage(page + 1)}>Next</button>
         </div>
       </nav>
       <p className="disclaimer">{disclaimer ?? MANDATORY_DISCLAIMER}</p>
