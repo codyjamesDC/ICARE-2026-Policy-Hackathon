@@ -3,12 +3,14 @@ import './App.css'
 import { api, settingFromDefaults, type GeoJSON, type Meta, type Setting } from './api'
 import { LGU_COLUMNS } from './columns'
 import FilterBar from './components/FilterBar'
+import Map3D from './components/Map3D'
 import MapView from './components/MapView'
 import Overview from './components/Overview'
 import { ActionQueue, LguTable, MethodNote, RegionPanel, RegionsCompare, SettingsDrawer } from './components/Panels'
 import PlaceProfile from './components/PlaceProfile'
 import { GlobalSearch, Icon, Sidebar, type View } from './components/Shell'
 import { PRESETS, type Preset } from './experience'
+import { INDICATORS_3D } from './map3d'
 import { ActionGroupsCard, RegionStack } from './components/Widgets'
 import { download, pct, toCSV } from './format'
 import { useAsync, useDebounced } from './hooks'
@@ -72,6 +74,8 @@ function Dashboard({ meta }: { meta: Meta }) {
   const [placePsgc, setPlacePsgc] = useState<string | null>(null)
   const [mapScope, setMapScope] = useState<'region' | 'lgu'>('region')
   const [lguLayer, setLguLayer] = useState('action_group')
+  const [mapMode, setMapMode] = useState<'2d' | '3d'>('2d')
+  const [indicatorKey, setIndicatorKey] = useState(INDICATORS_3D[0].key)
   const [rule, setRule] = useState('high_need_chronic')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const choosePreset = (next: Preset) => {
@@ -122,6 +126,19 @@ function Dashboard({ meta }: { meta: Meta }) {
   const geoLgu = useAsync<GeoJSON>(() => api.geo('lgu'), 'geo-lgu')
   const mapQ = useAsync(() => api.map(setting, 'lgu', lguLayer), `map-${sKey}-lgu-${lguLayer}`)
   const mapData = mapQ.loading ? null : mapQ.data
+  // 3D raises one indicator at a time: regions nationally, or the selected region's cities and municipalities.
+  const is3d = mapMode === '3d'
+  const level3d: 'region' | 'lgu' = region ? 'lgu' : 'region'
+  const indicator = INDICATORS_3D.find((i) => i.key === indicatorKey) ?? INDICATORS_3D[0]
+  const map3dQ = useAsync(async () => {
+    if (!is3d) return null
+    const [height, groups] = await Promise.all([
+      api.map(setting, level3d, indicator.layer[level3d]),
+      level3d === 'lgu' ? api.map(setting, 'lgu', 'action_group') : null,
+    ])
+    return { ...height, groups: groups?.values ?? null }
+  }, `map3d-${is3d}-${sKey}-${level3d}-${indicator.key}`)
+  const data3d = map3dQ.loading ? null : map3dQ.data
   const typQ = useAsync(() => api.typology(setting, region), `typ-${sKey}-${region}`)
   const regionsQ = useAsync(() => api.regions(setting), `reg-${sKey}`)
   const regionQ = useAsync(() => (region ? api.region(setting, region) : Promise.resolve(null)), `region-${sKey}-${region}`)
@@ -151,7 +168,7 @@ function Dashboard({ meta }: { meta: Meta }) {
   const ctx = riskQ.data?.context ?? null
   const regionName = region ? meta.regions.find((r) => r.region_code === region)?.region_short ?? region : null
   const scope = regionName ?? 'Philippines'
-  const busy = riskQ.loading || mapQ.loading || typQ.loading || regionsQ.loading || regionQ.loading || actionsQ.loading || placeQ.loading || rawSetting !== setting
+  const busy = riskQ.loading || mapQ.loading || map3dQ.loading || typQ.loading || regionsQ.loading || regionQ.loading || actionsQ.loading || placeQ.loading || rawSetting !== setting
   const custom = JSON.stringify(rawSetting) !== JSON.stringify(defaults)
   // Badge = the queue's first tab (Priority review), so the number matches what opens.
   const queueTotal = counts ? (counts.high_need_chronic ?? 0) : null
@@ -180,7 +197,8 @@ function Dashboard({ meta }: { meta: Meta }) {
     download(`edu-moneytor-${region ?? 'ph'}-${group ?? 'all'}.csv`, header + toCSV(all.rows as unknown as Record<string, unknown>[], cols))
   }
 
-  const mapTitle = mapLevel === 'region' ? 'Philippines by region' : regionName ? `${regionName} · cities & municipalities` : 'All cities & municipalities'
+  const shownLevel = is3d ? level3d : mapLevel
+  const mapTitle = shownLevel === 'region' ? 'Philippines by region' : regionName ? `${regionName} · cities & municipalities` : 'All cities & municipalities'
 
   // Each view shows only the filters that change what is on it.
   const listFilters = view === 'ranking' || view === 'queue' || view === 'explore'
@@ -202,15 +220,24 @@ function Dashboard({ meta }: { meta: Meta }) {
       <div className="card-head">
         <div>
           <h2>{mapTitle}</h2>
-          <p className="muted small">{mapLevel === 'region' ? 'Click a region to explore its cities and municipalities.' : 'Click a city or municipality for its profile, or return to Regions.'}</p>
+          <p className="muted small">{shownLevel === 'region' ? 'Click a region to explore its cities and municipalities.' : is3d ? 'Click a city or municipality for its profile.' : 'Click a city or municipality for its profile, or return to Regions.'}</p>
         </div>
         <div className="controls">
-          <div className="seg" role="group" aria-label="Map level">
+          <div className="seg" role="group" aria-label="Map mode">
+            <button className={!is3d ? 'on' : ''} aria-pressed={!is3d} onClick={() => setMapMode('2d')}>2D</button>
+            <button className={is3d ? 'on' : ''} aria-pressed={is3d} onClick={() => setMapMode('3d')}>3D</button>
+          </div>
+          {!is3d && <div className="seg" role="group" aria-label="Map level">
             <button className={mapScope === 'region' ? 'on' : ''} onClick={() => setMapScope('region')}>Regions</button>
             <button className={mapScope === 'lgu' ? 'on' : ''} onClick={() => setMapScope('lgu')}>Cities &amp; municipalities</button>
-          </div>
+          </div>}
+          {is3d && (
+            <select value={indicatorKey} onChange={(e) => setIndicatorKey(e.target.value)} aria-label="Height indicator">
+              {INDICATORS_3D.map((i) => <option key={i.key} value={i.key}>Height: {i.label}</option>)}
+            </select>
+          )}
           {region && <button className="btn ghost sm" onClick={() => { setRegion(null); setMapScope('region') }}>All regions</button>}
-          {mapLevel === 'lgu' && (
+          {!is3d && mapLevel === 'lgu' && (
             <select value={lguLayer} onChange={(e) => setLguLayer(e.target.value)} aria-label="Map layer">
               {LGU_LAYER_GROUPS.map((g) => (
                 <optgroup key={g.label} label={g.label}>
@@ -221,10 +248,22 @@ function Dashboard({ meta }: { meta: Meta }) {
           )}
         </div>
       </div>
-      {mapLevel === 'lgu' && mapQ.error && <p className="warn">{mapQ.error}</p>}
-      <MapView level={mapLevel} geo={mapLevel === 'region' ? geoRegion.data : geoLgu.data} regionGeo={geoRegion.data} data={mapLevel === 'region' ? null : mapData} layer={layer} regionFilter={region}
-        selectedPsgc={placePsgc} highlightGroup={group} meta={meta} onRegion={pickRegion} onLgu={setPlacePsgc} />
-      <p className="source">{mapLevel === 'region' ? 'Region boundaries only. ' : mapData ? `${mapData.label} (${mapData.unit}) · ${mapData.period}. Pale gray = not available. ` : ''}Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).</p>
+      {is3d ? (
+        <>
+          {map3dQ.error && <p className="warn">{map3dQ.error} <button className="btn ghost sm" onClick={() => setMapMode('2d')}>Back to 2D map</button></p>}
+          <Map3D key={region ?? 'ph'} level={level3d} geo={level3d === 'region' ? geoRegion.data : geoLgu.data} regionFilter={region} data={data3d} meta={meta}
+            indicator={indicator}
+            highlightGroup={group} selectedPsgc={placePsgc} onRegion={(code) => { setRegion(code); setMapScope('lgu') }} onLgu={setPlacePsgc} />
+          <p className="source">{data3d ? `${data3d.label} (${data3d.unit}) · ${data3d.period}. ` : ''}Source: BLGF SEF panel. Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT). Province governments have no map shape; reach them through search. {meta.disclaimer}</p>
+        </>
+      ) : (
+        <>
+          {mapLevel === 'lgu' && mapQ.error && <p className="warn">{mapQ.error}</p>}
+          <MapView level={mapLevel} geo={mapLevel === 'region' ? geoRegion.data : geoLgu.data} regionGeo={geoRegion.data} data={mapLevel === 'region' ? null : mapData} layer={layer} regionFilter={region}
+            selectedPsgc={placePsgc} highlightGroup={group} meta={meta} onRegion={pickRegion} onLgu={setPlacePsgc} />
+          <p className="source">{mapLevel === 'region' ? 'Region boundaries only. ' : mapData ? `${mapData.label} (${mapData.unit}) · ${mapData.period}. Pale gray = not available. ` : ''}Boundaries: faeldon/philippines-json-maps (PSGC 3Q 2026, MIT).</p>
+        </>
+      )}
     </section>
   )
 
