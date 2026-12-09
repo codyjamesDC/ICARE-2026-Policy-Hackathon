@@ -154,3 +154,18 @@ def test_geo_endpoints_cover_every_city_and_municipality(client):
     values = client.get("/api/map/lgu", params={"layer": "risk"}).json()["values"]
     assert set(values) <= ids  # every shaded LGU has a shape
     assert client.get("/api/geo/nope").status_code == 404
+
+
+@pytest.mark.parametrize("window", [(2019, 2025), (2021, 2025), (2015, 2021)])
+def test_unusual_years_agree_between_queue_and_profile(client, window):
+    query = {"start": window[0], "end": window[1]}
+    queue = client.get("/api/actions", params={**query, "rule": "unusual_year", "limit": 10000}).json()
+    assert queue["total"] > 0
+    for prompt in queue["prompts"][:25]:
+        profile = client.get(f"/api/place/{prompt['psgc10']}", params=query).json()
+        marked = {y["fiscal_year"] for y in profile["series"] if y["is_unusual_year"]}
+        listed = {int(y) for y in profile["window_metrics"]["unusual_years"].split(",") if y}
+        assert marked == listed
+        assert marked and all(window[0] <= y <= window[1] for y in marked)
+        assert all(abs(y["modified_z"]) > 3.5 for y in profile["series"] if y["is_unusual_year"])
+

@@ -370,6 +370,10 @@ def place(psgc: str, setting: engine.Setting = Depends(setting_dep)) -> JSONResp
     in_win = series["fiscal_year"].between(setting.start_year, setting.end_year)
     series_out = series.copy()
     series_out["low_year"] = series_out["is_valid_year"].astype(bool) & (series_out["ratio"] < setting.threshold_t)
+    # Unusual-year flags depend on the window, so take them from the same recalculation the queue uses.
+    flags = engine.annual_flags(setting.start_year, setting.end_year, psgc)
+    for col in flags.columns:
+        series_out[col] = series_out["fiscal_year"].map(flags[col])
     ref_year = min(2024, setting.end_year)
     ref = series[series["fiscal_year"] == ref_year]
     pooled = series[in_win & series["is_valid_year"].astype(bool)]

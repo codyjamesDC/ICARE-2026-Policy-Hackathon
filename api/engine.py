@@ -230,6 +230,13 @@ def _window_base(start_year: int, end_year: int) -> tuple[pd.DataFrame, pd.DataF
     return annual, window
 
 
+def annual_flags(start_year: int, end_year: int, psgc: str) -> pd.DataFrame:
+    """One LGU's modified z-score and unusual-year flag per fiscal year, for the given window."""
+    annual, _ = _window_base(start_year, end_year)
+    mine = annual[annual["psgc10"].astype(str) == str(psgc)]
+    return mine.set_index("fiscal_year")[["modified_z", "is_unusual_year"]]
+
+
 def apply_threshold(window: pd.DataFrame, annual: pd.DataFrame, start_year: int, end_year: int,
                     threshold_t: float, low_years_k: int) -> pd.DataFrame:
     """Recompute only the T/K-dependent columns (PRD §6.1–6.2) without re-running the loop.
