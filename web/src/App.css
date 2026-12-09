@@ -676,3 +676,25 @@ details.evidence { margin-top: 8px; }
 .map-card.full { position: fixed; inset: 0; z-index: 50; overflow-y: auto; border: none; border-radius: 0; }
 .map-card.full > .map-wrap { flex: none; }
 .map-card.full .map, .map-card.full .map-empty { height: max(360px, calc(100dvh - 190px)); }
+
+.drawer-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.drawer-actions .btn { height: 34px; white-space: nowrap; }
+
+/* ---------- Generate menu */
+.generate { position: relative; }
+.generate summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; }
+.generate summary::-webkit-details-marker { display: none; }
+.generate-options {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 250px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow);
+}
+.generate-options button { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; text-align: left; background: none; border: none; border-radius: 6px; color: var(--text); cursor: pointer; }
+.generate-options button:hover:enabled, .generate-options button:focus-visible { background: var(--panel-2); }
+.generate-options button:disabled { opacity: .55; cursor: default; }
+.generate-options span { font-size: .78rem; color: var(--muted); }
+
+/* Right side of the filter bar matches the dropdowns on the left. */
+.filter-bar select, .filter-bar .chip, .filter-bar .btn.sm { box-sizing: border-box; height: 38px; font-size: .92rem; }
+.filter-bar .chip { padding: 0 10px; border-radius: var(--radius); }
+.filter-bar .btn.sm { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }

@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { api, settingFromDefaults, type GeoJSON, type Meta, type Setting } from './api'
 import { LGU_COLUMNS } from './columns'
 import FilterBar from './components/FilterBar'
+import GenerateMenu from './components/GenerateMenu'
 import Map3D from './components/Map3D'
 import MapView from './components/MapView'
 import Overview from './components/Overview'
 import { ActionQueue, LguTable, MethodNote, RegionPanel, RegionsCompare, SettingsDrawer } from './components/Panels'
 import PlaceProfile from './components/PlaceProfile'
+import RegionReportPreview from './components/RegionReport'
 import { GlobalSearch, Icon, Sidebar, type View } from './components/Shell'
 import { PRESETS, type Preset } from './experience'
 import { INDICATORS_3D } from './map3d'
@@ -87,6 +89,8 @@ function Dashboard({ meta }: { meta: Meta }) {
   const [rule, setRule] = useState('high_need_chronic')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [mapFull, setMapFull] = useState(false)
+  const [reportRegion, setReportRegion] = useState<string | null>(null)
+  const closeRegionReport = useCallback(() => setReportRegion(null), [setReportRegion])
   const choosePreset = (next: Preset) => {
     setPreset(next)
     setView(PRESETS[next].start)
@@ -223,6 +227,7 @@ function Dashboard({ meta }: { meta: Meta }) {
       </span>
       <span className={`chip${custom ? ' accent' : ''}`} title="Normalized weights: Spending / Traceability / Need / Volatility">W {weightsLabel}</span>
       <button className="btn ghost sm" onClick={() => setSettingsOpen(true)}><Icon name="settings" size={14} /> Parameters</button>
+      <GenerateMenu onCSV={exportCSV} onPDF={() => setReportRegion(region)} regionName={region ? regionName ?? region : null} />
     </FilterBar>
   )
 
@@ -329,7 +334,6 @@ function Dashboard({ meta }: { meta: Meta }) {
             <section className="card">
               <div className="card-head">
                 <input className="find-input" type="search" placeholder="Search by LGU name, province or PSGC" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search LGUs in results" />
-                <button className="btn ghost" onClick={exportCSV}>Export CSV</button>
               </div>
               <p className="muted small results-note">Select an LGU to open its record. Province governments are ranked only against other provinces.</p>
               {riskQ.error && <p className="warn">{riskQ.error}</p>}
@@ -378,6 +382,7 @@ function Dashboard({ meta }: { meta: Meta }) {
         <footer className="foot">EDU-MONEYTOR · ICARE 2026 Policy Hackathon · data {meta.data_version.split('|').slice(0, 2).join(' · ')} · rules v{meta.rule_version} · {meta.disclaimer}</footer>
       </div>
 
+      {reportRegion && <RegionReportPreview code={reportRegion} setting={setting} meta={meta} onClose={closeRegionReport} />}
       {settingsOpen && (
         <div className="scrim" onClick={(e) => e.target === e.currentTarget && setSettingsOpen(false)}>
           <SettingsDrawer setting={rawSetting} defaults={defaults} onChange={setSetting} onClose={() => setSettingsOpen(false)} sensitivity={riskQ.data?.sensitivity ?? null} />
@@ -386,7 +391,7 @@ function Dashboard({ meta }: { meta: Meta }) {
       {placePsgc && (
         <div className="scrim" key={theme} onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
           {placeQ.data && placeQ.data.header.psgc10 === placePsgc
-            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} preset={preset} />
+            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} preset={preset} sources={meta.sources} />
             : <aside className="drawer wide">{placeQ.error ? <p className="warn">{placeQ.error}</p> : <p className="muted">Loading profile…</p>}</aside>}
         </div>
       )}

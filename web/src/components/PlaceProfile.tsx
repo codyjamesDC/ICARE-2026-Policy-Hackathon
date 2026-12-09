@@ -1,9 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import Plot from '../Plot'
-import type { PlaceProfile as Profile } from '../api'
+import type { Meta, PlaceProfile as Profile } from '../api'
 import { GROUP_COLORS, GROUP_PLAIN, TYPE_LABELS, int, num, pct, php, signed, tagLabel } from '../format'
 import { C } from '../theme'
 import { PRESETS, type Preset } from '../experience'
+import { gapFacts, peerLabel, yearlyRows } from '../profileFacts'
+import ReportPreview from './Report'
 
 const CATEGORY_LABELS: Record<string, string> = {
   general_admin_php: 'General Administration',
@@ -42,7 +44,7 @@ const COMPONENTS = [
   { key: 'V', label: 'Year-to-year swings', hint: 'year-to-year ratio volatility' },
 ] as const
 
-type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset }
+type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset; sources: Meta['sources'] }
 
 // Charts mount only once a section is open, so they size to a visible container.
 function Evidence({ title, children }: { title: string; children: ReactNode }) {
@@ -58,24 +60,8 @@ function Evidence({ title, children }: { title: string; children: ReactNode }) {
 const fmtMaybePct = (v: unknown, digits = 1) => (typeof v === 'number' && !Number.isNaN(v) ? `${num(v, digits)}%` : '—')
 const fmtMaybeInt = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? num(v, 0) : '—')
 
-// 'municipality__1st' -> '1st-class municipalities'
-function peerLabel(g: string | null | undefined): string {
-  if (!g) return 'similar LGUs'
-  const [type, cls] = g.split('__')
-  const plural: Record<string, string> = {
-    municipality: 'municipalities', component_city: 'component cities', highly_urbanized_city: 'highly urbanized cities',
-    independent_component_city: 'independent component cities', province_government: 'provinces',
-  }
-  const t = plural[type] ?? type.replace(/_/g, ' ')
-  return cls ? `${cls.replace(/_/g, '–')}-class ${t}` : t
-}
-
 function YearlyIndicators({ profile: p }: { profile: Profile }) {
   const [start, end] = p.context.setting.window
-  const years = Array.from({ length: 7 }, (_, index) => {
-    const fiscalYear = 2019 + index
-    return { fiscalYear, data: p.series.find((year) => year.fiscal_year === fiscalYear) }
-  })
   return (
     <section className="block year-tracker" aria-label="Yearly SEF indicators">
       <p className="muted small">Reported amounts and flags by fiscal year. The active scoring window is FY {start}–{end}; a year outside it is shown for context only.</p>
@@ -83,21 +69,14 @@ function YearlyIndicators({ profile: p }: { profile: Profile }) {
         <table className="data">
           <thead><tr><th scope="col">FY</th><th scope="col" className="num">Collected</th><th scope="col" className="num">Spent</th><th scope="col" className="num">Spending ratio</th><th scope="col" className="num">Traceability share</th><th scope="col">Year status</th></tr></thead>
           <tbody>
-            {years.map(({ fiscalYear, data: year }) => {
-              const flags = [
-                year?.is_zero_spending_verification ? 'Verify reported ₱0 spending' : null,
-                year?.is_valid_year && year.low_year ? `Below ${pct(p.context.setting.T)}` : null,
-                year?.is_unusual_year ? 'Unusual vs peers' : null,
-                !year ? 'No source row' : !year.is_valid_year ? (year.reporting_status?.replace(/_/g, ' ') || 'Not valid for scoring') : null,
-                fiscalYear < start || fiscalYear > end ? 'Outside scoring window' : null,
-              ].filter(Boolean)
+            {yearlyRows(p).map(({ fiscalYear, data: year, status }) => {
               return <tr key={fiscalYear}>
                 <th scope="row">{fiscalYear}</th>
                 <td className="num">{php(year?.collections_php)}</td>
                 <td className="num">{php(year?.total_spending_php)}</td>
                 <td className="num">{pct(year?.ratio)}</td>
                 <td className="num">{pct(year?.untraceable_share)}</td>
-                <td>{flags.length ? flags.join(' · ') : 'Valid year'}</td>
+                <td>{status}</td>
               </tr>
             })}
           </tbody>
@@ -108,11 +87,12 @@ function YearlyIndicators({ profile: p }: { profile: Profile }) {
   )
 }
 
-export default function PlaceProfile({ profile: p, disclaimer, onClose, preset }: Props) {
+export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, sources }: Props) {
+  const [report, setReport] = useState(false)
+  const closeReport = useCallback(() => setReport(false), [])
   const h = p.header
   const T = p.context.setting.T
   const [w0, w1] = p.context.setting.window
-  const wm = p.window_metrics
   const n = p.need
   const tags = h.secondary_tags ?? []
   const isProv = h.lgu_type === 'province_government'
@@ -293,27 +273,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset }
     }
   }, [p.peer, h.psgc10, h.name, T])
 
-  const ratio = wm.pooled_ratio as number | null
-  const untr = wm.untraceable_share_pooled as number | null
-  const facts = [
-    {
-      label: 'Spending',
-      text: ratio == null ? 'Not enough complete years to compute a spending-to-collection ratio.'
-        : `Spending-to-collection ratio ${pct(ratio)} in FY ${w0}–${w1}; below ${pct(T)} in ${wm.low_years ?? 0} of ${wm.years_valid ?? 0} valid years.`,
-      tone: wm.chronic ? 'bad' : 'ok',
-    },
-    {
-      label: 'Traceability',
-      text: untr == null ? 'No spending breakdown available.' : `${pct(untr)} of spending was reported under General Administration or "Others", not by school level.`,
-      tone: (untr ?? 0) >= 0.9 ? 'bad' : (untr ?? 0) >= 0.5 ? 'mid' : 'ok',
-    },
-    {
-      label: 'Need',
-      text: isProv || !n ? 'Not computed for province governments.'
-        : `Poverty ${fmtMaybePct(n.poverty_incidence_pct, 0)} · ${fmtMaybeInt(n.learners_per_school)} learners per school · ${php(n.sef_per_learner as number | null)} SEF spent per learner (peers: ${php(p.peer.median_sef_per_learner)}).`,
-      tone: (n?.need_gap as number) >= 0.5 ? 'bad' : (n?.need_gap as number) > 0 ? 'mid' : 'ok',
-    },
-  ]
+  const facts = gapFacts(p)
 
   return (
     <aside className="drawer wide" role="dialog" aria-label={`Profile of ${h.name}`}>
@@ -323,7 +283,10 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset }
           <h2>{h.name}</h2>
           <p className="muted small" style={{ margin: '2px 0 0' }}>{TYPE_LABELS[h.lgu_type] ?? h.lgu_type} · {h.province_name ?? h.region_name} · {h.income_class ?? '—'} class</p>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close profile">✕</button>
+        <div className="drawer-actions">
+          <button type="button" className="btn ghost sm" onClick={() => setReport(true)}>Preview report</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Close profile">✕</button>
+        </div>
       </div>
 
       <div className="verdict" style={{ ['--g' as string]: GROUP_COLORS[h.action_group] }}>
@@ -339,6 +302,8 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset }
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
         <p className="disclaimer" style={{ marginTop: 8 }}>{disclaimerText}</p>
       </div>
+
+      {report && <ReportPreview profile={p} sources={sources} preset={preset} onClose={closeReport} />}
 
       <ul className="facts">
         {facts.map((f) => (
