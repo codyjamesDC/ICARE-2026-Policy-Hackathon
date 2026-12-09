@@ -1,0 +1,9 @@
+{
+  "source": "faeldon/philippines-json-maps (PSGC 3Q 2026, MIT licence), low resolution",
+  "region_shapes": 18,
+  "lgu_shapes": 1642,
+  "city_municipality_lgus": 1634,
+  "with_shape": 1634,
+  "without_shape": [],
+  "province_governments_not_shaded": 82
+}

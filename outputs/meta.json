@@ -1,0 +1,142 @@
+{
+  "pipeline_version": "1.0.0",
+  "rule_version": "1.0.0",
+  "prd_v1_1_coverage_rule_applied": true,
+  "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d",
+  "geography_version": "PSGC-3Q-2026",
+  "generated_at": "2026-12-07T01:36:24.962449+00:00",
+  "periods": {
+    "panel": "FY 2009-2025",
+    "scoring_window": "FY 2019-2025",
+    "sef_per_learner": "FY 2022-2024",
+    "poverty": "2023",
+    "enrolment": "SY 2024-25",
+    "literacy": "2024",
+    "gaa": "FY 2024"
+  },
+  "default_parameters": {
+    "setting_key": "default",
+    "window": [
+      2019,
+      2025
+    ],
+    "min_valid_years_for_score": 5,
+    "min_valid_years_for_chronic": 5,
+    "min_volatility_years": 4,
+    "threshold_t": 0.6,
+    "low_years_k": 4,
+    "ratio_cap": 1.5,
+    "min_cohort_size": 15,
+    "need_gap_threshold": 0.5,
+    "poverty_weight": 0.75,
+    "crowding_weight": 0.25,
+    "poverty_cv_sensitivity_cutoff_pct": 20.0,
+    "sef_per_learner_window": [
+      2022,
+      2024
+    ],
+    "sef_per_learner_min_valid_years": 2,
+    "default_weights": {
+      "spending": 0.3,
+      "traceability": 0.3,
+      "need": 0.3,
+      "volatility": 0.1
+    },
+    "sensitivity_weights": {
+      "equal": {
+        "spending": 0.25,
+        "traceability": 0.25,
+        "need": 0.25,
+        "volatility": 0.25
+      },
+      "spending_heavy": {
+        "spending": 0.6,
+        "traceability": 0.2,
+        "need": 0.1,
+        "volatility": 0.1
+      },
+      "traceability_heavy": {
+        "spending": 0.2,
+        "traceability": 0.6,
+        "need": 0.1,
+        "volatility": 0.1
+      }
+    },
+    "robust_top_fraction": 0.1,
+    "modified_z_threshold": 3.5
+  },
+  "mandatory_disclaimer": "Associations and flags do not establish inefficiency or wrongdoing.",
+  "wording_note": "All indicators use spending-to-collection ratio, collection-spending gap, and traceability gap as review prompts only. Ratios above 100% can reflect carried-over balances and are never penalized.",
+  "source_citations": [
+    {
+      "key": "blgf_sef",
+      "title": "BLGF Special Education Fund Panel (FY 2009-2025)",
+      "path": "data/LGF/SEF/lgu_sef_2009_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "0809ec1d3c1d5fa0dc972755d49ad4476d53cd53be697313545fe465d7d0863b"
+    },
+    {
+      "key": "blgf_sre",
+      "title": "BLGF Statement of Receipts and Expenditures (FY 1992-2025)",
+      "path": "data/LGF/SRE/lgu_finance_1992_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "507451575f3308a15e9e07035e402c660091ef8d9d64f28465c13c4ada921bae"
+    },
+    {
+      "key": "blgf_ari",
+      "title": "BLGF Annual Regular Income / Income Class (FY 2009-2025)",
+      "path": "data/LGF/ARI/lgu_ari_2009_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "28d686109a248ab8775b7fd660614f093cc93efa4c669b24e2b90708e55208c8"
+    },
+    {
+      "key": "psa_psgc",
+      "title": "PSA Philippine Standard Geographic Code 3Q 2026",
+      "path": "data/External/PSGC-3Q-2026-Publication-Datafile.xlsx",
+      "reference": "https://psa.gov.ph/classification/psgc",
+      "sha256": "8aad47f84e4f6317dc4222b9fe35d36b5d71f2b74ad8f0c7622289c131dc9a59"
+    },
+    {
+      "key": "sef_psgc_crosswalk",
+      "title": "Reviewed SEF-to-PSGC Crosswalk",
+      "path": "data/External/sef_psgc_crosswalk.csv",
+      "reference": "repository_derived_reviewed",
+      "sha256": "9b61d55c94a0757dadbb424586bcc7a7e2d7232a135707585714f8231d7d5d3c"
+    },
+    {
+      "key": "psa_sae_2023",
+      "title": "PSA 2023 Municipal Small Area Poverty Estimates",
+      "path": "data/External/2_2023 SAE_with PSGC_noHUC_06Feb2026.xlsx",
+      "reference": "https://psa.gov.ph/statistics/poverty-sae/stat-tables",
+      "sha256": "303fb0e87bff046acaa21e3ac586f6def6b737b9082eb1f51451a887fd93a026"
+    },
+    {
+      "key": "psa_subnational_poverty",
+      "title": "PSA Subnational Poverty Incidence (2018-2023)",
+      "path": "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.csv",
+      "reference": "supplied_dataset",
+      "sha256": "84422fcac725b580e5e6e471d95a743225fc0fa18382735b318983918cadab7c"
+    },
+    {
+      "key": "deped_enrolment",
+      "title": "DepEd Public School Enrolment (SY 2024-25)",
+      "path": "data/External/Enrollment/Enrollment-in-SY-2024-2025/Enrollment in SY 2024-2025/enrollment_2024-25.csv",
+      "reference": "supplied_external_dataset",
+      "sha256": "dd14e211bb32d8b80450c1e061397f6d7d3c819cef2070f204ddf33395ff5dac"
+    },
+    {
+      "key": "psa_flemms",
+      "title": "PSA Functional Literacy, Education and Mass Media Survey (2013-2024)",
+      "path": "data/PSA/Education/Regional_Learning_Literacy/region_learning_literacy_2013_2024.csv",
+      "reference": "supplied_dataset",
+      "sha256": "0244a4f62089b5e2f45917b1076acbb866212e266caceabb45c9617f7031e39a"
+    },
+    {
+      "key": "bettergov_gaa",
+      "title": "BetterGov Open Budget DepEd OSEC GAA Panel (FY 2020-2026)",
+      "path": "data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.csv",
+      "reference": "supplied_dataset",
+      "sha256": "3d24b6cdbe811b69d22fe803573ee770ffe04ccedaaf4d29361f4751c17d80f7"
+    }
+  ]
+}

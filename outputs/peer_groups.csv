@@ -1,0 +1,12 @@
+peer_group,lgu_type,income_classes_merged,peer_group_size,peer_eligible,merge_note,peer_suppression_reason,minimum_cohort_size,geography_version,rule_version,data_version
+component_city__1st,component_city,1st,52,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+component_city__2nd,component_city,2nd,25,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+component_city__3rd_4th,component_city,3rd+4th,39,True,Merged 4th (9) with 3rd (30) -> 3rd+4th (39),,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+highly_urbanized_city__1st,highly_urbanized_city,1st,33,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+municipality__1st,municipality,1st,696,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+municipality__2nd,municipality,2nd,247,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+municipality__3rd,municipality,3rd,242,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+municipality__4th,municipality,4th,236,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+municipality__5th,municipality,5th,64,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+province_government__1st,province_government,1st,66,True,,,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
+province_government__2nd_3rd_4th,province_government,2nd+3rd+4th,16,True,Merged 3rd (2) with 2nd (12) -> 2nd+3rd (14); Merged 4th (2) with 2nd+3rd (14) -> 2nd+3rd+4th (16),,15,PSGC-3Q-2026,1.0.0,BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d
