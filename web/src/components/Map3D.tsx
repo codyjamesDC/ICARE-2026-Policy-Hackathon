@@ -317,11 +317,9 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
         <div className="height-key">
           <b>Height = {indicator.label}</b>
           <span className="muted">{indicator.scale} · {data.period}</span>
-          {elevation === 0
-            ? <span>The map is flat. Move the Height slider to raise it.</span>
-            : <div className="height-bars" aria-hidden>
-                {[0.25, 0.5, 0.75, 1].map((v) => <span key={v}><i style={{ height: v * 36 * elevation }} />{indicator.fmt(v * max)}</span>)}
-              </div>}
+          <div className="height-bars" aria-hidden>
+            {[0.25, 0.5, 0.75, 1].map((v) => <span key={v}><i style={{ height: v * 36 }} />{indicator.fmt(v * max)}</span>)}
+          </div>
           <span className="muted">{indicator.note}</span>
         </div>
         <div className="map-color-key" aria-label="Map color key">
