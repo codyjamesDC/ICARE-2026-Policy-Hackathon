@@ -6,8 +6,8 @@
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
   "functions": {
     "api/index.py": {
-      "includeFiles": "{outputs/**,config/**,sefwatch/**,pipeline/**}",
-      "excludeFiles": "{web/**,data/**,docs/**,tests/**,AGENTS/**,.venv/**,.git/**}"
+      "includeFiles": "{outputs/*.parquet,outputs/*.json,config/**,sefwatch/**,pipeline/**}",
+      "excludeFiles": "{data/**,web/**,docs/**,tests/**,AGENTS/**,.agents/**,.aws/**,.codex/**,.git/**,.venv/**,node_modules/**,outputs/*.csv,**/__pycache__/**,**/*.pyc,*.md}"
     }
   }
 }
