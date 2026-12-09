@@ -46,6 +46,16 @@ const COMPONENTS = [
 
 type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset; sources: Meta['sources'] }
 
+// The sections everyone needs, always visible.
+function Shown({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="block shown">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  )
+}
+
 // Charts mount only once a section is open, so they size to a visible container.
 function Evidence({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -311,16 +321,43 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
         ))}
       </ul>
 
-      <h3 className="evidence-head">Evidence</h3>
+          <Shown title="Money collected vs spent each year">
+        <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
+        <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
+        <p className="source">Source: BLGF SEF panel, FY 2009–2025, nominal PHP (LGU level). Coral fill = Collected &gt; Spent (collection–spending gap); cool fill = Spent &gt; Collected (spending above collections can be legitimate carry-over balances).</p>
+          </Shown>
+
+          {n && (
+          <Shown title="Need gap inputs">
+            <table className="kv">
+              <tbody>
+                <tr><th>Poverty incidence (PSA 2023)</th><td>{fmtMaybePct(n.poverty_incidence_pct, 1)}{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
+                <tr><th>Public learners per school (SY 2024–25)</th><td>{fmtMaybeInt(n.learners_per_school)}{n.crowding_alert ? ' · crowding alert' : ''}</td></tr>
+                <tr><th>Need score (75% poverty, 25% crowding)</th><td>{num(n.need_score as number | null, 2)}</td></tr>
+                <tr><th>SEF spent per learner (FY 2022–24 avg)</th><td>{php(n.sef_per_learner as number | null)} · peer median {php(p.peer.median_sef_per_learner)}</td></tr>
+                <tr><th>School-level (Elementary + Secondary) per learner (info only)</th><td>{php(n.school_sef_per_learner as number | null)}</td></tr>
+                <tr><th>Need gap (need − SEF-per-learner rank)</th><td><b>{signed(n.need_gap as number | null)}</b></td></tr>
+              </tbody>
+            </table>
+            {p.regional_context && (
+              <p className="source">Region {String(p.regional_context.region)}: functional literacy {fmtMaybePct(p.regional_context.functional_literacy_pct, 1)} (PSA FLEMMS 2024) — regional context, never this LGU&apos;s own value.</p>
+            )}
+          </Shown>
+          )}
+
+          <Shown title="Follow-up rules that fired">
+          {p.actions.length ? (
+            <ul className="rules">
+              {p.actions.map((a, i) => <li key={i}><b>{a.rule.replace(/_/g, ' ')}</b> — {a.follow_up}<small>{a.condition_text}</small></li>)}
+            </ul>
+          ) : <p className="muted">No rules fired under the current settings.</p>}
+          </Shown>
+
+      <h3 className="evidence-head">More evidence</h3>
       <Evidence title="Yearly SEF indicators · FY 2019–2025">
         <YearlyIndicators profile={p} />
       </Evidence>
 
-          <Evidence title="Money collected vs spent each year">
-        <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
-        <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
-        <p className="source">Source: BLGF SEF panel, FY 2009–2025, nominal PHP (LGU level). Coral fill = Collected &gt; Spent (collection–spending gap); cool fill = Spent &gt; Collected (spending above collections can be legitimate carry-over balances).</p>
-          </Evidence>
 
           <Evidence title="Why it is flagged for review: risk score breakdown">
         <p className="how-read">Risk score {num(h.risk, 2)} of 1 (higher = more concern among peers){h.risk_rank != null ? ` · overall rank ${int(h.risk_rank)}` : ' · not ranked'}.</p>
@@ -345,31 +382,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
           <p className="source">Source: BLGF SEF FY {w0}–{w1} · {int(p.peer.size)} {peerLabel(h.peer_group)}. X-axis capped at 150% for display; hover shows true ratio.</p>
           </Evidence>
 
-          {n && (
-          <Evidence title="Need gap inputs">
-            <table className="kv">
-              <tbody>
-                <tr><th>Poverty incidence (PSA 2023)</th><td>{fmtMaybePct(n.poverty_incidence_pct, 1)}{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
-                <tr><th>Public learners per school (SY 2024–25)</th><td>{fmtMaybeInt(n.learners_per_school)}{n.crowding_alert ? ' · crowding alert' : ''}</td></tr>
-                <tr><th>Need score (75% poverty, 25% crowding)</th><td>{num(n.need_score as number | null, 2)}</td></tr>
-                <tr><th>SEF spent per learner (FY 2022–24 avg)</th><td>{php(n.sef_per_learner as number | null)} · peer median {php(p.peer.median_sef_per_learner)}</td></tr>
-                <tr><th>School-level (Elementary + Secondary) per learner (info only)</th><td>{php(n.school_sef_per_learner as number | null)}</td></tr>
-                <tr><th>Need gap (need − SEF-per-learner rank)</th><td><b>{signed(n.need_gap as number | null)}</b></td></tr>
-              </tbody>
-            </table>
-            {p.regional_context && (
-              <p className="source">Region {String(p.regional_context.region)}: functional literacy {fmtMaybePct(p.regional_context.functional_literacy_pct, 1)} (PSA FLEMMS 2024) — regional context, never this LGU&apos;s own value.</p>
-            )}
-          </Evidence>
-          )}
 
-          <Evidence title="Follow-up rules that fired">
-          {p.actions.length ? (
-            <ul className="rules">
-              {p.actions.map((a, i) => <li key={i}><b>{a.rule.replace(/_/g, ' ')}</b> — {a.follow_up}<small>{a.condition_text}</small></li>)}
-            </ul>
-          ) : <p className="muted">No rules fired under the current settings.</p>}
-          </Evidence>
 
       <p className="disclaimer">Data {p.context.data_version} · Rules v{p.context.rule_version} · {disclaimerText}</p>
     </aside>
