@@ -69,8 +69,8 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
   const scene = useMemo(() => {
     if (!data || !features.length) return null
     const valueOf = (id: string) => (typeof data.values[id] === 'number' ? (data.values[id] as number) / max : null)
-    return buildScene(features, valueOf, rotation, elevation, tilt, level === 'lgu')
-  }, [features, data, max, rotation, elevation, tilt, level])
+    return buildScene(features, valueOf, rotation, elevation, tilt, true)
+  }, [features, data, max, rotation, elevation, tilt])
 
   // On opening a region, its shapes rise from flat so the meaning of height is visible.
   const canRise = level === 'lgu' && data !== null
@@ -235,8 +235,8 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
   const reset = () => { setRotation(0); setTilt(DEFAULT_TILT); setCamera(HOME); setHeight(level === 'lgu' ? REGION_HEIGHT : 0) }
   const rotate = (by: number) => { setRotation((r) => (r + by) % 360); setCamera((c) => ({ ...c, x: 0, y: 0 })) }
 
-  const regionName = level === 'lgu' ? meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? null : null
-  const title = regionName ? groundLabel(scene, regionName, rotation, tilt) : null
+  const placeName = level === 'region' ? 'Philippines' : meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? null
+  const title = placeName ? groundLabel(scene, placeName, rotation, tilt) : null
 
   const lifted = marked ? scene.prisms.filter((p) => p.id === marked) : []
   const lift = frame.width / 90 / Math.sqrt(camera.zoom)
@@ -263,8 +263,8 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
         <path className="ground-shadow" d={scene.shadow} filter="url(#map3d-blur)" transform={`translate(${frame.width / 110} ${frame.width / 80})`} />
         {title && (
           <g className="ground-label" transform={title.transform}>
-            <text className="ground-name" style={{ fontSize: title.fontSize }}>{regionName}</text>
-            <text className="ground-count" y={title.fontSize * 0.95} style={{ fontSize: title.fontSize * 0.55 }}>{features.length} cities &amp; municipalities</text>
+            <text className="ground-name" style={{ fontSize: title.fontSize }}>{placeName}</text>
+            <text className="ground-count" y={title.fontSize * 0.95} style={{ fontSize: title.fontSize * 0.55 }}>{features.length} {level === 'region' ? 'regions' : 'cities & municipalities'}</text>
           </g>
         )}
         {scene.prisms.map((prism, i) => (
