@@ -358,7 +358,7 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
   - `/api/meta`
 - **Frontend:** React + TypeScript + Vite with Plotly.js (`web/`). The map is a Plotly choropleth using simplified PSGC-keyed GeoJSON. The browser only displays API values and never recalculates.
 - **Hosting:** one self-hosted FastAPI process serves the built frontend and the API, host-local by default.
-- **PDF:** an optional WeasyPrint PDF built from the same result object (Could priority).
+- **Next UI iteration, planned:** a dedicated print-friendly HTML page for an LGU profile, using the same result values and active settings; users preview it and use the browser's Print / Save as PDF action. See [UI/UX plan](UX.md). The earlier WeasyPrint proposal is superseded for this planned iteration.
 
 ## 10. Build priority
 
@@ -374,13 +374,23 @@ Shows level, place, type, peer group, spending window, need periods, weights, T 
 
 **Should:** additional regional context charts, sensitivity and robust flags, the action queue, the province-government list, the composition bar, and the peer comparison.
 
-**Could:** the PDF, the equity context panel, the modified z-score, and literacy by sex.
+**Could (original release plan):** the PDF, the equity context panel, the modified z-score, and literacy by sex. The PDF approach is superseded for the next UI iteration by the print-friendly HTML plan below.
 
 **Future work (not in this release):** a **rule simulator** ("What if we set a rule?").
 - Inputs: threshold T, low years K, year window, and a "need first" toggle.
 - Outputs: LGUs flagged, collection–spending gap held, breakdown by region and province, and share in the top need quartile. All outputs are labeled hypothetical.
 
 It was deferred so the release can focus on the ranking and typology, which already answer "who first, and what to do". T and K remain adjustable settings, so the reach of a threshold can still be seen in the typology counts.
+
+### Proposed next UI iteration (planning, 10 December 2026)
+
+The [UI/UX plan](UX.md) proposes a task-led overview and clearer search and follow-up paths. For Phase 8, the selected “View as” presets are National / regional reviewer and Local School Board / LGU. They change the starting page, explanation, and suggested follow-up without changing evidence, scoring, or permissions. Each has a Simple / Advanced detail toggle that defaults to Simple. Tracking means a read-only FY 2019–2025 yearly indicator view from existing LGU profile data; staff follow-up tracking remains future work.
+
+National / regional Advanced includes the former Analyst dashboard: overview indicators, the map with action-group or selected-region summary, priority LGUs, and regional breakdown, followed by the follow-up queue. Advanced ranking, CSV export, method parameters, sensitivity, and detailed profile charts remain accessible. National / regional Simple keeps the queue; LGU Advanced keeps the map alongside its LGU list.
+
+Move map exploration out of the crowded initial overview. Keep **2D as the default** and consider an optional **3D mode** in Explore. A 3D height must represent one named continuous indicator with a visible unit, period, and scale; categorical action groups should be shown with color or labels. Higher total spending must not be presented as inherently higher concern. The same place and values must remain available through 2D, search, and the result list, including province governments without separate map shapes.
+
+Plan light and dark themes for the page, map, charts, legends, and tooltips, with consistent color meanings and a readable treatment for missing data. The report uses a light print palette. First report scope is one LGU: **profile → HTML preview → browser Print / Save as PDF**. It must carry the active analysis settings, periods, versions, coverage, sources, recommended follow-up, and the required interpretation note. This section records a proposal, not completed functionality or a change to the original release gates.
 
 ## 11. Acceptance checks
 

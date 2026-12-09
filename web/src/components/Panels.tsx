@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Plot from '../Plot'
 import type { ActionPrompt, LguRow, Meta, RegionProfile as RegionProfileT, RegionRow, Setting } from '../api'
 import { LGU_COLUMNS } from '../columns'
 import { GROUP_COLORS, int, num, pct, php, signed, tagLabel } from '../format'
 import { C, SCALE } from '../theme'
+import type { DetailLevel } from '../experience'
 
 const MANDATORY_DISCLAIMER = 'Associations and flags do not establish inefficiency or wrongdoing.'
 
@@ -138,12 +139,14 @@ type TableProps = {
   page: number
   pageSize: number
   onPage: (p: number) => void
+  detail: DetailLevel
 }
-export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, page, pageSize, onPage }: TableProps) {
+export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, page, pageSize, onPage, detail }: TableProps) {
   const [all, setAll] = useState(false)
   if (!rows) return <p className="muted">Loading…</p>
-  const cols = all ? LGU_COLUMNS : LGU_COLUMNS.filter((c) => c.core)
-  const colCount = cols.length + (all ? 1 : 0)
+  const showAll = detail === 'advanced' && all
+  const cols = showAll ? LGU_COLUMNS : LGU_COLUMNS.filter((c) => c.core)
+  const colCount = cols.length + (showAll ? 1 : 0)
   const pages = Math.max(1, Math.ceil(total / pageSize))
   return (
     <>
@@ -156,7 +159,7 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
                   {c.label}{sort === c.key ? (desc ? ' ↓' : ' ↑') : ''}
                 </th>
               ))}
-              {all && <th>Tags</th>}
+              {showAll && <th>Tags</th>}
             </tr>
           </thead>
           <tbody>
@@ -172,7 +175,7 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
                       : c.fmt ? c.fmt(r) : String(r[c.key] ?? '—')}
                   </td>
                 ))}
-                {all && <td>{(r.secondary_tags ?? []).map((t) => <span key={t} className="chip sm">{tagLabel(t)}</span>)}</td>}
+                {showAll && <td>{(r.secondary_tags ?? []).map((t) => <span key={t} className="chip sm">{tagLabel(t)}</span>)}</td>}
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={colCount} className="muted empty-cell">No LGUs match these filters.</td></tr>}
@@ -180,7 +183,7 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
         </table>
       </div>
       <div className="table-foot">
-        <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Fewer columns' : 'More columns'}</button>
+        {detail === 'advanced' && <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Fewer columns' : 'More columns'}</button>}
         <div className="pager">
           <button className="btn ghost sm" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">Prev</button>
           <span>{total ? `${int(page * pageSize + 1)}–${int(Math.min(total, (page + 1) * pageSize))}` : '0'} of {int(total)}</span>
@@ -283,20 +286,32 @@ type QueueProps = {
   onRule: (r: string) => void
   onLgu: (p: string) => void
   scope: string
+  page: number
+  pageSize: number
+  onPage: (page: number) => void
+  loading: boolean
+  error: string | null
   disclaimer?: string
 }
-export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope, disclaimer }: QueueProps) {
-  const [shownCount, setShownCount] = useState(60)
-  const visible = prompts ? prompts.slice(0, shownCount) : []
+export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope, disclaimer, page, pageSize, onPage, loading, error }: QueueProps) {
+  const queueRef = useRef<HTMLDivElement>(null)
+  const [reservedHeight, setReservedHeight] = useState(0)
+  const changePage = (next: number) => {
+    const height = queueRef.current?.getBoundingClientRect().height ?? 0
+    setReservedHeight((previous) => Math.max(previous, height))
+    onPage(next)
+  }
+  const visible = prompts ?? []
+  const pages = Math.max(1, Math.ceil(total / pageSize))
   const followUpText = prompts?.find((p) => p.follow_up)?.follow_up
   return (
-    <div className="card">
+    <div className="card queue-card">
       <div className="card-head">
         <div><h2>Follow-up queue</h2><p className="muted small">What to request or check next, by rule — {scope}. An LGU can appear under multiple rules.</p></div>
       </div>
       <div className="rule-chips" aria-label="Follow-up rules">
         {RULE_ORDER.filter((r) => counts?.[r]).map((r) => (
-          <button key={r} className={`chip-btn ${rule === r ? 'on' : ''}`} onClick={() => { onRule(r); setShownCount(60) }} aria-pressed={rule === r}>
+          <button key={r} className={`chip-btn ${rule === r ? 'on' : ''}`} onClick={() => onRule(r)} aria-pressed={rule === r}>
             {RULE_LABELS[r]} <b>{int(counts?.[r] ?? 0)}</b>
           </button>
         ))}
@@ -307,9 +322,9 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
           <small>{RULE_PLAIN[rule] ?? ''}</small>
         </p>
       )}
-      <div className="queue">
-        {!prompts ? <p className="muted">Loading…</p> : visible.map((p) => (
-          <button key={`${p.psgc10}-${p.rule}`} className="queue-row" onClick={() => onLgu(p.psgc10)}>
+      <div className="queue" ref={queueRef} style={{ minHeight: reservedHeight || undefined }} aria-busy={loading}>
+        {error ? <p className="warn">{error}</p> : !prompts ? <p className="muted">Loading…</p> : visible.map((p) => (
+          <button key={`${p.psgc10}-${p.rule}`} className="queue-row" disabled={loading || !!error} onClick={() => onLgu(p.psgc10)}>
             <span className="dot" style={{ background: GROUP_COLORS[p.action_group] }} />
             <span className="q-name"><b>{p.name}</b><small>{p.province_name ?? p.region_name} · {p.action_group}</small></span>
             <span className="q-cond">
@@ -320,19 +335,16 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
         ))}
         {prompts && prompts.length === 0 && <p className="muted">No prompts for this rule in the current scope.</p>}
       </div>
-      {prompts && total > 60 && (
-        <div className="table-foot">
-          <span className="hint" style={{ margin: 0 }}>Showing {int(visible.length)} of {int(total)}.</span>
-          <div className="controls">
-            {visible.length < prompts.length && (
-              <button className="btn ghost sm" onClick={() => setShownCount((n) => n + 60)}>Show more</button>
-            )}
-            {shownCount > 60 && (
-              <button className="btn ghost sm" onClick={() => setShownCount(60)}>Show fewer</button>
-            )}
-          </div>
+      <nav className="table-foot queue-pagination" aria-label="Follow-up queue pages">
+        <span className="hint" aria-live="polite">{loading ? 'Loading page…' : error ? 'Unable to load page' : total ? `Showing ${int(page * pageSize + 1)}–${int(page * pageSize + visible.length)} of ${int(total)}` : '0 results'}</span>
+        <div className="pager">
+          <button className="btn ghost sm" disabled={loading || page === 0} onClick={() => changePage(page - 1)}>Previous</button>
+          <label>Page <select aria-label="Follow-up page" value={page} disabled={loading || !!error || !total} onChange={(e) => changePage(Number(e.target.value))}>
+            {Array.from({ length: pages }, (_, i) => <option value={i} key={i}>{i + 1}</option>)}
+          </select> of {int(pages)}</label>
+          <button className="btn ghost sm" disabled={loading || !!error || page >= pages - 1} onClick={() => changePage(page + 1)}>Next</button>
         </div>
-      )}
+      </nav>
       <p className="disclaimer">{disclaimer ?? MANDATORY_DISCLAIMER}</p>
     </div>
   )

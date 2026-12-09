@@ -82,6 +82,9 @@ code {
   padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line-soft);
 }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.preset-select { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.preset-select select { max-width: 230px; }
+.detail-switch { flex: none; }
 .search {
   position: relative; flex: 0 1 520px; display: flex; align-items: center; gap: 8px;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
@@ -362,7 +365,7 @@ table.data tr.selected td { background: color-mix(in srgb, var(--accent) 12%, va
   border: 1px solid var(--line-soft); border-left: 3px solid var(--accent);
   padding: 7px 10px; border-radius: var(--radius); line-height: 1.4;
 }
-.queue { display: flex; flex-direction: column; gap: 2px; max-height: 360px; overflow-y: auto; overscroll-behavior: contain; }
+.queue { display: flex; flex-direction: column; gap: 2px;  }
 .queue-row {
   display: grid; grid-template-columns: 10px 180px 1fr; gap: 10px; align-items: center; text-align: left;
   padding: 6px 8px; border-radius: var(--radius); border: none; background: transparent; cursor: pointer; color: var(--text);
@@ -407,6 +410,12 @@ table.data tr.selected td { background: color-mix(in srgb, var(--accent) 12%, va
 .facts li.bad { border-left: 3px solid var(--warn); }
 .facts li.mid { border-left: 3px solid var(--amber); }
 .facts li.ok { border-left: 3px solid var(--line); }
+.preset-follow-up { margin: 4px 0 14px; padding: 9px 12px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: var(--radius-sm); font-size: .86rem; line-height: 1.45; }
+.year-tracker .table-wrap { margin-top: 10px; }
+.year-tracker table.data { min-width: 720px; }
+.year-tracker table.data th { cursor: default; }
+.year-tracker table.data tbody tr { cursor: default; }
+.year-tracker table.data td:last-child { white-space: normal; min-width: 170px; }
 .block { margin-top: 18px; }
 .block h3 { margin: 0 0 6px; font-size: .95rem; font-weight: 600; }
 details.more { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
@@ -430,6 +439,8 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
 .foot { padding: 20px 24px 28px; font-size: .74rem; color: var(--faint); border-top: 1px solid var(--line-soft); margin-top: 16px; }
 
 @media (max-width: 1200px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar .search { order: 2; flex-basis: 100%; }
   .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dash-grid, .two-up { grid-template-columns: 1fr; }
   .dash-grid.bottom { grid-template-columns: 1fr; }
@@ -453,6 +464,10 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
   .q-cond { grid-column: 2; }
   .facts li { grid-template-columns: 1fr; }
   .top-right .chip { display: none; }
+  .top-right { flex-wrap: wrap; justify-content: flex-end; }
+  .preset-select { flex-wrap: wrap; }
+  .preset-select select { max-width: 190px; }
+  .detail-switch { width: auto; }
 }
 
 /* ---------- loading skeletons & map controls */
@@ -516,3 +531,22 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
 .kpi-split { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .kpi-split span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--muted); }
 .kpi-split i { width: 7px; height: 7px; border-radius: 999px; flex: none; }
+
+/* Use the available viewport for exploration and review. */
+.content { flex: 1; }
+.foot { margin-top: auto; }
+.advanced-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+.advanced-workspace > *, .workspace-map { min-width: 0; }
+.workspace-map .map, .workspace-map .map-empty { height: max(360px, calc(100dvh - 390px)); }
+.advanced-workspace .queue-row { grid-template-columns: 10px minmax(0, 1fr); }
+.advanced-workspace .q-cond { grid-column: 2; white-space: normal; }
+@media (max-width: 1200px) {
+  .advanced-workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace-map .map, .workspace-map .map-empty { height: 420px; }
+}
+
+.queue-pagination { flex-wrap: wrap; }
+.queue-pagination .pager { flex-wrap: wrap; }
+
+.queue-card { overflow-anchor: none; }
+.queue[aria-busy="true"] .queue-row { opacity: .6; }

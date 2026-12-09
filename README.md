@@ -12,6 +12,10 @@ The Bureau of Local Government Finance (BLGF) SEF panel is the source of truth f
 
 Associations and flags do not establish inefficiency or wrongdoing.
 
+The browser interface offers **View as** presets for national/regional reviewers and Local School Boards/LGUs. Each preset starts in **Simple** detail; **Advanced** includes map exploration, additional charts, and method controls. Analyst capabilities are included in the national/regional preset. The selected preset changes presentation and follow-up guidance, never the underlying scores. An LGU profile includes a read-only FY 2019–2025 yearly indicator table; it does not record staff follow-up actions.
+
+National / regional Advanced includes the former Analyst dashboard: overview indicators, the map with action-group or selected-region summary, priority LGUs, and regional breakdown, followed by the follow-up queue. Advanced ranking, CSV export, method parameters, sensitivity, and detailed profile charts remain accessible. National / regional Simple keeps the queue; LGU Advanced keeps the map alongside its LGU list.
+
 ## 2. Team Members
 
 | Name | Role / degree program or affiliation |

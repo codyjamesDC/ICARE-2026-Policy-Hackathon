@@ -3,6 +3,7 @@ import Plot from '../Plot'
 import type { PlaceProfile as Profile } from '../api'
 import { GROUP_COLORS, GROUP_PLAIN, TYPE_LABELS, int, num, pct, php, signed, tagLabel } from '../format'
 import { C } from '../theme'
+import { PRESETS, type DetailLevel, type Preset } from '../experience'
 
 const CATEGORY_LABELS: Record<string, string> = {
   general_admin_php: 'General Administration',
@@ -41,15 +42,11 @@ const COMPONENTS = [
   { key: 'V', label: 'Year-to-year swings', hint: 'year-to-year ratio volatility' },
 ] as const
 
-type Props = { profile: Profile; disclaimer?: string; onClose: () => void }
+type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset; detail: DetailLevel }
 
 const fmtMaybePct = (v: unknown, digits = 1) => (typeof v === 'number' && !Number.isNaN(v) ? `${num(v, digits)}%` : '—')
 const fmtMaybeInt = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? num(v, 0) : '—')
 
-const ordinal = (n: number) => {
-  const v = n % 100
-  return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
-}
 // 'municipality__1st' -> '1st-class municipalities'
 function peerLabel(g: string | null | undefined): string {
   if (!g) return 'similar LGUs'
@@ -62,7 +59,46 @@ function peerLabel(g: string | null | undefined): string {
   return cls ? `${cls.replace(/_/g, '–')}-class ${t}` : t
 }
 
-export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props) {
+function YearlyIndicators({ profile: p }: { profile: Profile }) {
+  const [start, end] = p.context.setting.window
+  const years = Array.from({ length: 7 }, (_, index) => {
+    const fiscalYear = 2019 + index
+    return { fiscalYear, data: p.series.find((year) => year.fiscal_year === fiscalYear) }
+  })
+  return (
+    <section className="block year-tracker" aria-label="Yearly SEF indicators">
+      <h3>Yearly SEF indicators · FY 2019–2025</h3>
+      <p className="muted small">Reported amounts and flags by fiscal year. The active scoring window is FY {start}–{end}; a year outside it is shown for context only.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <thead><tr><th scope="col">FY</th><th scope="col" className="num">Collected</th><th scope="col" className="num">Spent</th><th scope="col" className="num">Spending ratio</th><th scope="col" className="num">Traceability share</th><th scope="col">Year status</th></tr></thead>
+          <tbody>
+            {years.map(({ fiscalYear, data: year }) => {
+              const flags = [
+                year?.is_zero_spending_verification ? 'Verify reported ₱0 spending' : null,
+                year?.is_valid_year && year.low_year ? `Below ${pct(p.context.setting.T)}` : null,
+                year?.is_unusual_year ? 'Unusual vs peers' : null,
+                !year ? 'No source row' : !year.is_valid_year ? (year.reporting_status?.replace(/_/g, ' ') || 'Not valid for scoring') : null,
+                fiscalYear < start || fiscalYear > end ? 'Outside scoring window' : null,
+              ].filter(Boolean)
+              return <tr key={fiscalYear}>
+                <th scope="row">{fiscalYear}</th>
+                <td className="num">{php(year?.collections_php)}</td>
+                <td className="num">{php(year?.total_spending_php)}</td>
+                <td className="num">{pct(year?.ratio)}</td>
+                <td className="num">{pct(year?.untraceable_share)}</td>
+                <td>{flags.length ? flags.join(' · ') : 'Valid year'}</td>
+              </tr>
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="source">Source: BLGF SEF panel, nominal PHP. Traceability share = General Administration + Others divided by reported spending. Missing values are shown as unavailable. A low ratio or unusual year is a prompt to check records, not a finding of wrongdoing.</p>
+    </section>
+  )
+}
+
+export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, detail }: Props) {
   const h = p.header
   const T = p.context.setting.T
   const [w0, w1] = p.context.setting.window
@@ -285,13 +321,14 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
           <span className="dot" />
           <b>{h.action_group}</b>
           <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with peer LGUs only">
-            · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `${ordinal(h.risk_rank)} highest of ${int(p.peer.size)} ${peerLabel(h.peer_group)}` : 'not ranked'}
+            · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `overall rank ${int(h.risk_rank)}` : 'not ranked'}
           </span>
         </div>
         <p>{GROUP_PLAIN[h.action_group]} <span className="muted">Suggested follow-up: {p.group_action}.</span></p>
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
         <p className="disclaimer" style={{ marginTop: 8 }}>{disclaimerText}</p>
       </div>
+      <p className="preset-follow-up"><b>{PRESETS[preset].label}:</b> {PRESETS[preset].followUp} <span className="muted">The suggested action and evidence above are the same in every view.</span></p>
 
       <ul className="facts">
         {facts.map((f) => (
@@ -299,7 +336,9 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         ))}
       </ul>
 
-      <section className="block">
+      <YearlyIndicators profile={p} />
+
+      {detail === 'advanced' && <><section className="block">
         <h3>Money collected vs spent each year</h3>
         <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
         <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
@@ -357,7 +396,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
             </ul>
           ) : <p className="muted">No rules fired under the current settings.</p>}
         </section>
-      </details>
+      </details></>}
 
       <p className="disclaimer">Data {p.context.data_version} · Rules v{p.context.rule_version} · {disclaimerText}</p>
     </aside>

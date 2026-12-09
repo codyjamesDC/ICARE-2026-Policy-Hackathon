@@ -486,6 +486,7 @@ def actions(
     group: str | None = None,
     region: str | None = None,
     limit: int = Query(500, ge=1, le=10000),
+    offset: int = Query(0, ge=0),
 ) -> JSONResponse:
     result = engine.compute(setting)
     p = result.prompts
@@ -501,7 +502,7 @@ def actions(
         "context": context(setting, "lgu", result),
         "rule_counts": counts,
         "total": int(len(p)),
-        "prompts": records(p.head(limit), [
+        "prompts": records(p.iloc[offset:offset + limit], [
             "psgc10", "name", "province_name", "region_code", "region_name", "lgu_type", "action_group",
             "rule", "condition_text", "follow_up", "suppression_reason", "rule_version"]),
     }))

@@ -3,7 +3,7 @@
 **Status:** Proposed implementation plan (aligned to PRD v1.2)
 **Date:** 7 December 2026
 **Deadline:** 7 December 2026, 1:30 PM PHT (internal; official cutoff 2:00 PM PHT)
-**Companions:** [PRD.md](PRD.md) · [ERD.md](ERD.md)
+**Companions:** [PRD.md](PRD.md) · [ERD.md](ERD.md) · [UX.md](UX.md)
 
 ## Objective and release rule
 
@@ -166,13 +166,7 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 - [x] Action queue (PRD §7.5): a **"Follow-up queue"** card with one chip per rule (counts scoped to the selected region/group), the rule's follow-up text and plain-language "who" line, and the LGU list (exact rule condition and suppression notes on hover). Clicking an LGU opens its profile. `/api/actions` counts now follow the region/group filter.
 - [x] Province-government view: the LGU-type filter lists all 82 province governments (own peer group); regional panels list them separately.
 - [x] Profile additions: spending composition bar and peer comparison scatter (under "More detail").
-- [x] **Redesign for readability (user request, 7 Dec 2026):** dark theme across page, map and charts; settings moved to a slide-out drawer; a plain-language overview card (flagged LGUs, gap held, robust flags, action groups with one-line meanings); the table shows 8 key columns with a "More columns" toggle; the profile opens as a side drawer leading with the action group and three plain-language facts (spending, traceability, need), with detail behind "More detail"; grouped map-layer menu; "How to read this" explainer; responsive down to phone width.
-
-## Phase 6: Could items
-
-- [ ] Optional PDF of the place or regional profile (WeasyPrint, built from the same result object).
-- [ ] Modified z-score "unusual year" markers and action rule.
-- [ ] Equity context panel (v0.10 fairness code), literacy by sex.
+- [x] **Readability work (7 Dec 2026):** settings moved to a slide-out drawer; the table shows key columns with a "More columns" toggle; the profile opens as a side drawer with three plain-language facts; map layers are grouped; responsive styling was added. The current interface uses a light palette. A light/dark switch and the next navigation redesign are proposed below, not completed here.
 
 ## Phase 7: Release (Must)
 
@@ -199,14 +193,40 @@ Follow the PRD §10 build priority. Finish every **Must** end to end before any 
 
 **Exit check:** the last commit before the deadline rebuilds and runs from the README alone.
 
-## Future work (after the hackathon)
+## Phase 8
 
-- [ ] **Interactive Philippine map / heatmap:** simplified boundary assets, `/api/map/{level}`, and interactive regional + LGU map layers.
+This phase consolidates the former Phase 6 optional work and the post-hackathon backlog. The checkboxes are pending tasks, not claims that the work is complete. The first report uses print-friendly HTML and browser Print / Save as PDF; the old WeasyPrint proposal is retired.
+
+### UI/UX and product work
+
+**Read before working on this iteration, in order:**
+
+1. [UX plan](UX.md) — product context, proposed user journeys, screen priorities, map modes, themes, report flow, and open decisions.
+2. **This roadmap section** — task order and what is still planned rather than implemented.
+3. [PRD](PRD.md) — method, terminology, data coverage, and required wording. Its original release plan is historical; the proposed next UI iteration is described near §10.
+4. [ERD](ERD.md) — source and derived entities, plus the UI/UX impact note. Add entities only if the team defines a persistent follow-up workflow.
+5. [README](../README.md) and the relevant existing code in [`web/src`](../web/src) — check the current behavior before changing it.
+
+The required reading is entirely inside this repository. The preset, yearly tracking, and detail-level decisions below are settled for this iteration. Resolve other open UX decisions with the team before treating a follow-up tracking workflow or 3D height indicator as a settled requirement. Unchecked boxes remain pending.
+
+- [x] Implement the agreed “View as” presets: National / regional reviewer and Local School Board / LGU. Each starts on its relevant page and changes introductory wording and follow-up guidance without changing evidence or scoring. Tracking for this iteration means an FY 2019–2025 per-year LGU indicator view using existing profile data; it stores no staff actions. Each preset has a Simple / Advanced detail toggle that starts in Simple. Analyst is merged into National / regional reviewer; National Advanced includes the former Analyst dashboard and queue; LGU Advanced adds the map beside its list, with a stacked layout on smaller screens. The queue uses server pagination with 10 results per page, Previous/Next controls, and a page selector; it has no internal scrolling or Show more button.
+
+National / regional Advanced includes the former Analyst dashboard: overview indicators, the map with action-group or selected-region summary, priority LGUs, and regional breakdown, followed by the follow-up queue. Advanced ranking, CSV export, method parameters, sensitivity, and detailed profile charts remain accessible. National / regional Simple keeps the queue; LGU Advanced keeps the map alongside its LGU list.
+- [ ] Sketch, review, and implement a simpler overview, grouped search and filters, follow-up path, concise LGU profile, and separate Explore area. Keep Simple as the default detail level and make Advanced evidence and settings reachable.
+- [ ] Design, implement, and test **2D as the default map mode** with optional 3D in Explore, using one continuous indicator with an explicit height scale, unit and period. Start with regions or one selected region's LGUs; check crowding, hidden small LGUs, device performance, and a 2D/search fallback. Show categorical action groups by color or label, not numeric height.
+- [ ] Implement coordinated light and dark palettes for page, map, charts, legends, and tooltips. Keep color meanings stable, label unavailable values, and check contrast and selection states in both themes.
+- [ ] Implement and review a one-LGU, print-friendly HTML report: profile → preview → browser Print / Save as PDF. Carry periods, settings, versions, coverage, sources, interpretation note and suggested follow-up; verify A4 output agrees with the profile.
+- [ ] Validate a first-time-user journey and an analyst journey with intended users before implementation priorities are fixed.
+
+- [ ] Verify the existing modified z-score unusual-year markers and action rule end to end; the calculation, API field, queue rule, and profile marker are already present in code.
+- [ ] Decide whether the optional equity context panel and literacy-by-sex view have validated data and a clear user decision; implement only if their meaning and sources can be shown accurately.
 - [ ] **Rule simulator** ("What if we set a rule?").
   - Inputs: threshold T, low years K, window and a "need first" toggle.
   - Outputs: LGUs flagged, gap held, region and province breakdown, and share in the top need quartile. All outputs are labeled hypothetical.
 - [ ] Seek official approved budgets, obligations, disbursements and balances, so that true budget utilization can replace the spending-to-collection ratio.
 - [ ] Seek SEF expenditure reports by school level to close the traceability gap.
 - [ ] Add a year selector for other need periods (e.g. poverty 2021 / SY 2021–22).
+
+**Phase 8 exit check:** record which items were completed, tested, or blocked by missing data or user decisions. A target of tonight does not turn an unchecked task into a completed feature.
 
 Automatic funding decisions, reallocation and optimization stay out of scope. EDU-MONEYTOR produces review prompts only.

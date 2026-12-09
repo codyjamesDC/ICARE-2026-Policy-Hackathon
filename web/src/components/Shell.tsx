@@ -37,12 +37,13 @@ type SidebarProps = {
   view: View
   onView: (v: View) => void
   onSettings: () => void
+  showSettings: boolean
   collapsed: boolean
   queueCount: number | null
   version: string
 }
 
-export function Sidebar({ view, onView, onSettings, collapsed, queueCount, version }: SidebarProps) {
+export function Sidebar({ view, onView, onSettings, showSettings, collapsed, queueCount, version }: SidebarProps) {
   return (
     <nav className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Main">
       <div className="logo">
@@ -68,10 +69,10 @@ export function Sidebar({ view, onView, onSettings, collapsed, queueCount, versi
         ))}
       </ul>
       <div className="sidebar-foot">
-        <button className="nav-item" onClick={onSettings} title="Settings">
+        {showSettings && <button className="nav-item" onClick={onSettings} title="Settings">
           <Icon name="settings" />
           {!collapsed && <span>Settings</span>}
-        </button>
+        </button>}
         {!collapsed && <p className="ver">{version}</p>}
       </div>
     </nav>

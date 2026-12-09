@@ -1,6 +1,6 @@
 # EDU-MONEYTOR UI/UX Plan
 
-**Status:** Planning draft; no application changes are approved by this document.  
+**Status:** Preset, yearly-indicator, and detail-level decisions implemented; other sections remain planning proposals.
 **Updated:** 10 December 2026  
 **Scope:** Website navigation, information hierarchy, user views, LGU profiles, tracking, maps, color themes, and printable reports.
 
@@ -50,17 +50,20 @@ Color should carry a stable meaning: categorical colors for action groups; an or
 
 ## “View as” presets and detail level
 
+**Phase 8 decision:** Use National / regional reviewer and Local School Board / LGU. The reviewer starts at the follow-up queue, the local user at LGU ranking and search. Analyst is merged into National / regional reviewer. The queue uses 10 results per page with Previous/Next controls and a page selector, without an internal scroll area. These are presentation presets; they do not change the underlying values, scoring, or method settings.
+
+National / regional Advanced includes the former Analyst dashboard: overview indicators, the map with action-group or selected-region summary, priority LGUs, and regional breakdown, followed by the follow-up queue. Advanced ranking, CSV export, method parameters, sensitivity, and detailed profile charts remain accessible. National / regional Simple keeps the queue; LGU Advanced keeps the map alongside its LGU list.
+
 “View as” should change the starting page, explanations, and suggested follow-up. It should not silently change the data, scoring, thresholds, or permissions. Show the active preset clearly and let users change it at any time.
 
-| Proposed preset | First task | Default emphasis |
+| Preset | First task | Default emphasis |
 | --- | --- | --- |
 | National or regional reviewer | Find reports that merit follow-up | Action groups, coverage, region, suggested record request |
 | Local School Board or LGU | Understand one local record | LGU search, plain-language summary, peer context |
-| Analyst | Compare and inspect evidence | Ranking, map, charts, method settings |
 
-The exact preset names, which agencies share one preset, and their suggested follow-ups should be tested with intended users before being treated as settled.
+The selected names and entry points are the implementation baseline. Test their wording and suggested follow-ups with intended users during later review.
 
-Each preset may offer **Simple** and **Advanced** detail levels:
+Each preset offers **Simple** and **Advanced** detail levels, starting in Simple:
 
 - **Simple:** action group, the three gaps, data coverage, one suggested next step, and a way to open the evidence.
 - **Advanced:** yearly trends, peer comparison, spending composition, full ranking columns, map layers, method parameters, and export.
@@ -85,14 +88,15 @@ Lead with the LGU name, reporting period, action group, data coverage, why it wa
 
 Group prompts by the decision a reviewer needs to make, with counts and plain-language explanations. A record may match several rules, so distinguish its single action group from additional rule tags. Provide a direct path from a queue item to the LGU profile and its report preview.
 
-## Tracking: decision needed
+## Tracking: Phase 8 scope
 
-“Tracking” may mean either of the following. They require different product work, so the team should choose the intended scope before implementation:
+**Phase 8 decision:** Tracking means a read-only FY 2019–2025 per-year view of an LGU's reported collections, spending, ratios, and flags, using the existing profile data. It adds no storage or staff action status. Show missing years and the active scoring window explicitly.
 
-1. **Indicator tracking:** inspect an LGU's reported values and flags across fiscal years. Existing yearly data can support this, subject to valid-year and source-coverage rules.
-2. **Follow-up tracking:** record who requested documents, when, the status, notes, and the next action. The current queue does not store this workflow; it would require a data model, persistence, ownership rules, and access decisions.
+The other possible meaning remains future work:
 
-If both are wanted, deliver indicator tracking first and define the follow-up workflow with an agency user before building it. Do not label a flag “confirmed” without specifying what a records review confirmed.
+- **Follow-up tracking:** record who requested documents, when, the status, notes, and the next action. The current queue does not store this workflow; it would require a data model, persistence, ownership rules, and access decisions.
+
+Define the follow-up workflow with an agency user before building it. Do not label a flag “confirmed” without specifying what a records review confirmed.
 
 ## HTML report and PDF flow
 
@@ -121,8 +125,7 @@ Success means a first-time user can complete the simple journey without needing 
 
 ## Open decisions
 
-- Which named presets best match the intended users and their actual follow-up authority?
-- Does tracking cover yearly indicators, staff follow-up actions, or both?
+- Do the selected preset names and suggested follow-ups match intended users' actual authority in user review?
 - Which two or three figures belong on the initial overview for each preset?
 - Should the report use the current custom analysis settings or always offer a clearly labeled default-settings version as well?
 - Which continuous indicator should the first 3D prototype elevate, and at which geographic level?
