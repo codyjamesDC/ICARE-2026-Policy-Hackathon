@@ -1,0 +1,137 @@
+# EDU-MONEYTOR UI/UX Plan
+
+**Status:** Planning draft; no application changes are approved by this document.  
+**Updated:** 10 December 2026  
+**Scope:** Website navigation, information hierarchy, user views, LGU profiles, tracking, maps, color themes, and printable reports.
+
+## Goal
+
+Help a user answer three questions in order: **Which SEF report needs attention? Why was it flagged? What should be checked next?** The first screen should make that path clear without requiring the user to interpret every chart or method setting.
+
+EDU-MONEYTOR remains a decision support tool. A flag prompts records review; it does not establish wrongdoing, inefficiency, an available cash balance, or an effect on learning outcomes. The definitions and evidence remain the same across all proposed views.
+
+### Product context for UI work
+
+The current product direction is **SEF reporting, traceability, and records review**: identify which reports warrant a closer look and what an office should check next. DepEd is a primary national user of the overview, but it does not directly control every LGU's SEF. National and regional staff may prioritize follow-up; DepEd divisions, LGUs, and Local School Boards may help check and explain individual records. BLGF and DILG are relevant reporting and oversight partners. Make the responsible next step clear without implying that a flag proves poor spending. Poverty and enrolment provide context for the existing need measure; this interface does not claim that SEF spending causes learning outcomes.
+
+## Current interface and friction
+
+The application currently has Dashboard, LGU Ranking, Regions, Follow-up Queue, and Method & Sources views. The Dashboard combines headline figures, a map, action groups, a priority table, and a regional breakdown. Its shared filter bar also exposes the analysis window, threshold, weights, and parameters. The LGU profile opens in a drawer with summary facts plus yearly, component, composition, and peer charts. The Follow-up Queue lists prompts by rule; it does not record whether an office has acted on them.
+
+These are useful capabilities, but the first screen offers several competing places to start. Users who only need an LGU's status and next step must pass through controls and charts intended for analysis.
+
+## Proposed information architecture
+
+The main path is **Choose a purpose → find a place or follow-up → read a concise summary → inspect evidence → preview and print a report**.
+
+| Area | Primary question | First content | Details on demand |
+| --- | --- | --- | --- |
+| Overview | What needs attention? | A few headline figures, action-group summary, and clear links to search or follow-up | Map and regional comparisons |
+| Find an LGU | What does this place's record show? | Search, region filter, concise results | Full ranking, extra columns, export |
+| Follow-ups | What should be checked next? | Action group, reason, suggested records to request | Individual rule matches and source details |
+| Explore | How do places or regions compare? | One selected map or comparison at a time | More indicators and analytical charts |
+| Method & sources | How were findings produced? | Plain-language definitions and limits | Formulas, settings, versions, source notes |
+
+This is a proposed grouping, not a final route list. Avoid duplicating the same large chart or table on the overview and its dedicated page.
+
+## Map exploration: 2D and optional 3D
+
+Keep **2D as the default** for precise comparison and for users who cannot or do not want to use a 3D map. Put an optional **2D / 3D** switch in Explore, rather than adding another prominent control to the overview. Both modes should use the same selected geography, indicator, filters, data values, and place selection.
+
+In 3D, polygon elevation may represent **one continuous indicator at a time**. The legend and hover or focus detail must state the exact measure, unit, period, and whether height has been scaled. Do not describe a tall shape as more concerning unless the selected measure genuinely supports that reading. In particular, higher total SEF spending is not itself a risk signal; a large LGU can spend more because it serves more learners. A normalized measure such as reported LGU SEF spending per public learner may be more useful for comparison, with its limits stated. Action groups are categories, so use colors or labels for them rather than implying they have a meaningful numeric height.
+
+First evaluate regional polygons or one selected region's cities and municipalities. Check whether small or hidden LGUs remain findable, whether the map runs acceptably on ordinary devices, and whether users read height accurately. Preserve search, a text value, and the 2D map as routes to the same profile. Province governments have no separate map shape and must remain reachable by search and results.
+
+## Color and themes
+
+Plan coordinated **light and dark modes** across the page, maps, charts, legends, tooltips, and report preview. The current browser interface uses a light theme; the older roadmap's completed dark-theme claim should not be treated as evidence that a current theme switch exists. Prefer a clear user toggle and remember the choice where feasible. The printable HTML report should use a legible light print palette regardless of the screen theme.
+
+Color should carry a stable meaning: categorical colors for action groups; an ordered scale for a numeric indicator; a distinct treatment for unavailable data. Keep the same direction of concern across map and chart legends where possible. Pair color with labels or values so the interface does not rely on color alone. Check text, controls, map boundaries, and selected states in both themes for contrast and legibility.
+
+## “View as” presets and detail level
+
+“View as” should change the starting page, explanations, and suggested follow-up. It should not silently change the data, scoring, thresholds, or permissions. Show the active preset clearly and let users change it at any time.
+
+| Proposed preset | First task | Default emphasis |
+| --- | --- | --- |
+| National or regional reviewer | Find reports that merit follow-up | Action groups, coverage, region, suggested record request |
+| Local School Board or LGU | Understand one local record | LGU search, plain-language summary, peer context |
+| Analyst | Compare and inspect evidence | Ranking, map, charts, method settings |
+
+The exact preset names, which agencies share one preset, and their suggested follow-ups should be tested with intended users before being treated as settled.
+
+Each preset may offer **Simple** and **Advanced** detail levels:
+
+- **Simple:** action group, the three gaps, data coverage, one suggested next step, and a way to open the evidence.
+- **Advanced:** yearly trends, peer comparison, spending composition, full ranking columns, map layers, method parameters, and export.
+
+Start in Simple. Switching detail level should preserve the selected LGU, region, filters, and current view. A preset or detail-level switch must never imply that one user sees a different underlying finding.
+
+## Screen priorities
+
+### Overview
+
+Lead with a short statement of what the tool does and one primary action: **Find an LGU** or **Review follow-ups**, depending on the preset. Keep only a small set of headline figures that help users choose that action. Put the map and regional breakdown in Explore. Give every figure a period and a clear denominator or scope.
+
+### Search and results
+
+Make name, province, or PSGC search easy to find. Group filters under a single visible control and show active filters as removable chips. Results should prioritize LGU name, location, action group, short reason, and coverage. Keep analytical columns behind Advanced or “More columns.” Preserve a clear path from a result to its profile.
+
+### LGU profile
+
+Lead with the LGU name, reporting period, action group, data coverage, why it was flagged, and the next records-review step. Then show one concise fact for each of the spending, traceability, and need gaps. Put yearly trends, peer comparison, composition, score components, and source details in labeled expandable sections. Show missing or insufficient data explicitly, without implying that an unavailable measure is zero.
+
+### Follow-up view
+
+Group prompts by the decision a reviewer needs to make, with counts and plain-language explanations. A record may match several rules, so distinguish its single action group from additional rule tags. Provide a direct path from a queue item to the LGU profile and its report preview.
+
+## Tracking: decision needed
+
+“Tracking” may mean either of the following. They require different product work, so the team should choose the intended scope before implementation:
+
+1. **Indicator tracking:** inspect an LGU's reported values and flags across fiscal years. Existing yearly data can support this, subject to valid-year and source-coverage rules.
+2. **Follow-up tracking:** record who requested documents, when, the status, notes, and the next action. The current queue does not store this workflow; it would require a data model, persistence, ownership rules, and access decisions.
+
+If both are wanted, deliver indicator tracking first and define the follow-up workflow with an agency user before building it. Do not label a flag “confirmed” without specifying what a records review confirmed.
+
+## HTML report and PDF flow
+
+The agreed first report is a **dedicated, print-friendly HTML page for one LGU**. The flow is **LGU profile → Preview report → Print / Save as PDF** using the browser's print function. A regional or batch report can be considered later.
+
+The initial report should fit roughly one or two A4 pages and include:
+
+- LGU identity, geography, report generation date, reporting period, action group, and suggested follow-up;
+- plain-language explanations of the three gaps, relevant values, and data coverage;
+- at most one compact yearly trend visual when useful;
+- data and rule versions, active analysis settings, sources, and interpretation limits;
+- the note: **“Associations and flags do not establish inefficiency or wrongdoing.”**
+
+The preview should show the same figures and settings used on the selected profile. Print styling should avoid clipped charts, split headings, and UI controls. The generated date must be distinguished from the dates of the underlying SEF and context data. The report must not call an arithmetic collection–spending gap a cash balance or “missing money.”
+
+## Planning order and review checks
+
+1. Confirm the primary user presets and what “tracking” means with teammates and at least one intended user.
+2. Agree on the overview, search, follow-up, Explore, profile, and report content priorities using low-fidelity screen sketches.
+3. Check a simple user journey: locate an LGU, understand its flag and coverage, identify the next record request, and preview a printable report.
+4. Check an analyst journey: compare places or regions, inspect methods and source periods, and return to the same LGU without losing context.
+5. Review a sample A4 report for legibility, source traceability, correct wording, and agreement with the profile.
+6. Compare 2D and 3D using the same indicator and region. Check that users understand what height and color mean, can find small LGUs, and can complete the task in either theme and without 3D.
+
+Success means a first-time user can complete the simple journey without needing to interpret the risk formula or open several charts. Analysts must still be able to reach the full evidence and settings.
+
+## Open decisions
+
+- Which named presets best match the intended users and their actual follow-up authority?
+- Does tracking cover yearly indicators, staff follow-up actions, or both?
+- Which two or three figures belong on the initial overview for each preset?
+- Should the report use the current custom analysis settings or always offer a clearly labeled default-settings version as well?
+- Which continuous indicator should the first 3D prototype elevate, and at which geographic level?
+- Should the theme initially follow the device setting or a team-chosen default?
+
+## Source documents
+
+- [Product requirements](PRD.md)
+- [Implementation roadmap](ROADMAP.md)
+- [Project overview and current application](../README.md)
+
+The PRD and roadmap should keep the proposed UX scope distinct from completed implementation. This document is the detailed planning reference for the next UI iteration.
