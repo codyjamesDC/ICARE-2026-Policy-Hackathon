@@ -1,0 +1,3802 @@
+{
+  "pipeline_version": "1.0.0",
+  "rule_version": "1.0.0",
+  "prd_v1_1_coverage_rule_applied": true,
+  "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d",
+  "geography_version": "PSGC-3Q-2026",
+  "generated_at": "2026-12-07T01:36:24.962449+00:00",
+  "periods": {
+    "panel": "FY 2009-2025",
+    "scoring_window": "FY 2019-2025",
+    "sef_per_learner": "FY 2022-2024",
+    "poverty": "2023",
+    "enrolment": "SY 2024-25",
+    "literacy": "2024",
+    "gaa": "FY 2024"
+  },
+  "sources": [
+    {
+      "key": "blgf_sef",
+      "title": "BLGF Special Education Fund Panel (FY 2009-2025)",
+      "path": "data/LGF/SEF/lgu_sef_2009_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "0809ec1d3c1d5fa0dc972755d49ad4476d53cd53be697313545fe465d7d0863b"
+    },
+    {
+      "key": "blgf_sre",
+      "title": "BLGF Statement of Receipts and Expenditures (FY 1992-2025)",
+      "path": "data/LGF/SRE/lgu_finance_1992_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "507451575f3308a15e9e07035e402c660091ef8d9d64f28465c13c4ada921bae"
+    },
+    {
+      "key": "blgf_ari",
+      "title": "BLGF Annual Regular Income / Income Class (FY 2009-2025)",
+      "path": "data/LGF/ARI/lgu_ari_2009_2025.csv",
+      "reference": "supplied_dataset",
+      "sha256": "28d686109a248ab8775b7fd660614f093cc93efa4c669b24e2b90708e55208c8"
+    },
+    {
+      "key": "psa_psgc",
+      "title": "PSA Philippine Standard Geographic Code 3Q 2026",
+      "path": "data/External/PSGC-3Q-2026-Publication-Datafile.xlsx",
+      "reference": "https://psa.gov.ph/classification/psgc",
+      "sha256": "8aad47f84e4f6317dc4222b9fe35d36b5d71f2b74ad8f0c7622289c131dc9a59"
+    },
+    {
+      "key": "sef_psgc_crosswalk",
+      "title": "Reviewed SEF-to-PSGC Crosswalk",
+      "path": "data/External/sef_psgc_crosswalk.csv",
+      "reference": "repository_derived_reviewed",
+      "sha256": "9b61d55c94a0757dadbb424586bcc7a7e2d7232a135707585714f8231d7d5d3c"
+    },
+    {
+      "key": "psa_sae_2023",
+      "title": "PSA 2023 Municipal Small Area Poverty Estimates",
+      "path": "data/External/2_2023 SAE_with PSGC_noHUC_06Feb2026.xlsx",
+      "reference": "https://psa.gov.ph/statistics/poverty-sae/stat-tables",
+      "sha256": "303fb0e87bff046acaa21e3ac586f6def6b737b9082eb1f51451a887fd93a026"
+    },
+    {
+      "key": "psa_subnational_poverty",
+      "title": "PSA Subnational Poverty Incidence (2018-2023)",
+      "path": "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.csv",
+      "reference": "supplied_dataset",
+      "sha256": "84422fcac725b580e5e6e471d95a743225fc0fa18382735b318983918cadab7c"
+    },
+    {
+      "key": "deped_enrolment",
+      "title": "DepEd Public School Enrolment (SY 2024-25)",
+      "path": "data/External/Enrollment/Enrollment-in-SY-2024-2025/Enrollment in SY 2024-2025/enrollment_2024-25.csv",
+      "reference": "supplied_external_dataset",
+      "sha256": "dd14e211bb32d8b80450c1e061397f6d7d3c819cef2070f204ddf33395ff5dac"
+    },
+    {
+      "key": "psa_flemms",
+      "title": "PSA Functional Literacy, Education and Mass Media Survey (2013-2024)",
+      "path": "data/PSA/Education/Regional_Learning_Literacy/region_learning_literacy_2013_2024.csv",
+      "reference": "supplied_dataset",
+      "sha256": "0244a4f62089b5e2f45917b1076acbb866212e266caceabb45c9617f7031e39a"
+    },
+    {
+      "key": "bettergov_gaa",
+      "title": "BetterGov Open Budget DepEd OSEC GAA Panel (FY 2020-2026)",
+      "path": "data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.csv",
+      "reference": "supplied_dataset",
+      "sha256": "3d24b6cdbe811b69d22fe803573ee770ffe04ccedaaf4d29361f4751c17d80f7"
+    }
+  ],
+  "key_audit": {
+    "full_key_columns": [
+      "fiscal_year",
+      "Region",
+      "Province",
+      "LGU Name",
+      "LGU Type",
+      "source_sheet"
+    ],
+    "join_key_columns": [
+      "fiscal_year",
+      "Province",
+      "LGU Name",
+      "LGU Type",
+      "source_sheet"
+    ],
+    "full_key_duplicate_count": 0,
+    "join_key_duplicate_count": 0,
+    "conflicting_keys_count": 0,
+    "apparent_duplicates_without_lgu_type_count": 198,
+    "apparent_duplicates_by_sheet": {
+      "Expenditures": 99,
+      "Income": 99
+    },
+    "apparent_duplicates_distinct_types_verified": true,
+    "dropped_for_apparent_duplication": 0,
+    "apparent_duplicates_detail": [
+      {
+        "fiscal_year": 2009,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          1684,
+          2185
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          19,
+          520
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          1692,
+          2365
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27,
+          700
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          1714,
+          2782
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49,
+          1117
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          1715,
+          2784
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          50,
+          1119
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          1717,
+          2834
+        ]
+      },
+      {
+        "fiscal_year": 2009,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52,
+          1169
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5049,
+          5816
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3363,
+          4130
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5035,
+          5543
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3349,
+          3857
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5043,
+          5729
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3357,
+          4043
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5065,
+          6158
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3379,
+          4472
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5066,
+          6160
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3380,
+          4474
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          5068,
+          6210
+        ]
+      },
+      {
+        "fiscal_year": 2010,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          3382,
+          4524
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8425,
+          9194
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6735,
+          7504
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8411,
+          8919
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6721,
+          7229
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8419,
+          9107
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6729,
+          7417
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8441,
+          9537
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6751,
+          7847
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8442,
+          9539
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6752,
+          7849
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          8444,
+          9589
+        ]
+      },
+      {
+        "fiscal_year": 2011,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          6754,
+          7899
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11794,
+          12554
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10115,
+          10875
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11780,
+          12282
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10101,
+          10603
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11788,
+          12469
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10109,
+          10790
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11810,
+          12896
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10131,
+          11217
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11811,
+          12898
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10132,
+          11219
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          11813,
+          12948
+        ]
+      },
+      {
+        "fiscal_year": 2012,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          10134,
+          11269
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          15151,
+          15922
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          13473,
+          14244
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          15137,
+          15646
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          13459,
+          13968
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          15145,
+          15836
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          13467,
+          14158
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          15167,
+          16257
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          13489,
+          14579
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          15168,
+          16259
+        ]
+      },
+      {
+        "fiscal_year": 2013,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          13490,
+          14581
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18538,
+          19315
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16829,
+          17606
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18524,
+          19034
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16815,
+          17325
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18532,
+          19227
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16823,
+          17518
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18554,
+          19660
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16845,
+          17951
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18555,
+          19662
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16846,
+          17953
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          18557,
+          19712
+        ]
+      },
+      {
+        "fiscal_year": 2014,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          16848,
+          18003
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21959,
+          22736
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20247,
+          21024
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21945,
+          22455
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20233,
+          20743
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21953,
+          22648
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20241,
+          20936
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21975,
+          23081
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20263,
+          21369
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21976,
+          23083
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20264,
+          21371
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          21978,
+          23133
+        ]
+      },
+      {
+        "fiscal_year": 2015,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          20266,
+          21421
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25381,
+          26157
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23671,
+          24447
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25367,
+          25876
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23657,
+          24166
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25375,
+          26069
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23665,
+          24359
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25397,
+          26501
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23687,
+          24791
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25398,
+          26503
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23688,
+          24793
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          25400,
+          26553
+        ]
+      },
+      {
+        "fiscal_year": 2016,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          23690,
+          24843
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28797,
+          29569
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27091,
+          27863
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28783,
+          29291
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27077,
+          27585
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28791,
+          29482
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27085,
+          27776
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28813,
+          29913
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27107,
+          28207
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28814,
+          29915
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27108,
+          28209
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          28816,
+          29965
+        ]
+      },
+      {
+        "fiscal_year": 2017,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          27110,
+          28259
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32210,
+          32985
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30503,
+          31278
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32196,
+          32709
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30489,
+          31002
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32204,
+          32897
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30497,
+          31190
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32226,
+          33328
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30519,
+          31621
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32227,
+          33330
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30520,
+          31623
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          32229,
+          33380
+        ]
+      },
+      {
+        "fiscal_year": 2018,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          30522,
+          31673
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35619,
+          36397
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33917,
+          34695
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35605,
+          36121
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33903,
+          34419
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35613,
+          36310
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33911,
+          34608
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35635,
+          36732
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33933,
+          35030
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35636,
+          36734
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33934,
+          35032
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          35638,
+          36784
+        ]
+      },
+      {
+        "fiscal_year": 2019,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          33936,
+          35082
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39029,
+          39806
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37321,
+          38098
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39015,
+          39530
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37307,
+          37822
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39023,
+          39719
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37315,
+          38011
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39045,
+          40147
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37337,
+          38439
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39046,
+          40149
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37338,
+          38441
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          39048,
+          40199
+        ]
+      },
+      {
+        "fiscal_year": 2020,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          37340,
+          38491
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42447,
+          43225
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40737,
+          41515
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42433,
+          42949
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40723,
+          41239
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42441,
+          43138
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40731,
+          41428
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42463,
+          43570
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40753,
+          41860
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42464,
+          43572
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40754,
+          41862
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          42466,
+          43622
+        ]
+      },
+      {
+        "fiscal_year": 2021,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          40756,
+          41912
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          45872,
+          46651
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          44157,
+          44936
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          45866,
+          46563
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          44151,
+          44848
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          45888,
+          46997
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          44173,
+          45282
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          45889,
+          46999
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          44174,
+          45284
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          45891,
+          47049
+        ]
+      },
+      {
+        "fiscal_year": 2022,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          44176,
+          45334
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49302,
+          50082
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47587,
+          48367
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49288,
+          49805
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47573,
+          48090
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49296,
+          49994
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47581,
+          48279
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49318,
+          50428
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47603,
+          48713
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49319,
+          50430
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47604,
+          48715
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          49321,
+          50480
+        ]
+      },
+      {
+        "fiscal_year": 2023,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          47606,
+          48765
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52733,
+          53513
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51017,
+          51797
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52719,
+          53234
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51003,
+          51518
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52727,
+          53425
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51011,
+          51709
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52749,
+          53859
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51033,
+          52143
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52750,
+          53861
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51034,
+          52145
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          52752,
+          53911
+        ]
+      },
+      {
+        "fiscal_year": 2024,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          51036,
+          52195
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56165,
+          56945
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "MIMAROPA Region",
+        "province": "Romblon",
+        "lgu_name": "Romblon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54449,
+          55229
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56151,
+          56666
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region III",
+        "province": "Bulacan",
+        "lgu_name": "Bulacan",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54435,
+          54950
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56159,
+          56857
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region IV-A",
+        "province": "Quezon",
+        "lgu_name": "Quezon",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54443,
+          55141
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56181,
+          57291
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VII",
+        "province": "Siquijor",
+        "lgu_name": "Siquijor",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54465,
+          55575
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56182,
+          57293
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VIII",
+        "province": "Biliran",
+        "lgu_name": "Biliran",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54466,
+          55577
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Expenditures",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          56184,
+          57343
+        ]
+      },
+      {
+        "fiscal_year": 2025,
+        "region": "Region VIII",
+        "province": "Leyte",
+        "lgu_name": "Leyte",
+        "source_sheet": "Income",
+        "lgu_types": [
+          "Municipality",
+          "Province"
+        ],
+        "csv_rows": [
+          54468,
+          55627
+        ]
+      }
+    ]
+  },
+  "joins": {
+    "sef_to_psgc": {
+      "total_crosswalk_keys": 1910,
+      "by_match_method": {
+        "auto_name": 1792,
+        "auto_old_name": 3,
+        "auto_province": 86,
+        "excluded": 1,
+        "fix_table": 28
+      },
+      "unique_psgc_count": 1716,
+      "psgc_shared_across_years_count": 170,
+      "same_year_psgc_overlap_count": 0,
+      "income_class_sources": {
+        "psgc_3q_2026": 1716
+      },
+      "ari_fallback_count": 0,
+      "annual_counts": {
+        "matched": 28911,
+        "excluded": 13,
+        "ambiguous": 0,
+        "unmatched": 0
+      },
+      "by_year": [
+        {
+          "fiscal_year": 2009,
+          "total": 1665,
+          "matched": 1664,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2010,
+          "total": 1686,
+          "matched": 1685,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2011,
+          "total": 1690,
+          "matched": 1689,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2012,
+          "total": 1679,
+          "matched": 1678,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2013,
+          "total": 1678,
+          "matched": 1677,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2014,
+          "total": 1709,
+          "matched": 1708,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2015,
+          "total": 1712,
+          "matched": 1711,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2016,
+          "total": 1710,
+          "matched": 1709,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2017,
+          "total": 1706,
+          "matched": 1705,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2018,
+          "total": 1707,
+          "matched": 1706,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2019,
+          "total": 1702,
+          "matched": 1701,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2020,
+          "total": 1708,
+          "matched": 1707,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2021,
+          "total": 1710,
+          "matched": 1709,
+          "excluded": 1,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2022,
+          "total": 1715,
+          "matched": 1715,
+          "excluded": 0,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2023,
+          "total": 1715,
+          "matched": 1715,
+          "excluded": 0,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2024,
+          "total": 1716,
+          "matched": 1716,
+          "excluded": 0,
+          "ambiguous": 0,
+          "unmatched": 0
+        },
+        {
+          "fiscal_year": 2025,
+          "total": 1716,
+          "matched": 1716,
+          "excluded": 0,
+          "ambiguous": 0,
+          "unmatched": 0
+        }
+      ]
+    },
+    "sae_to_psgc": {
+      "total_data_rows": 1612,
+      "matched_valid": 1597,
+      "missing_estimate": 1,
+      "excluded_submun": 14,
+      "excluded_province": 0,
+      "unmatched": 0,
+      "poverty_cv_gt_20_count": 150
+    },
+    "huc_to_psgc": {
+      "candidate_rows": 38,
+      "matched_valid": 35,
+      "missing_estimate": 1,
+      "excluded_provinces": 2,
+      "non_huc_rows_excluded": 120,
+      "unmatched": 0,
+      "poverty_cv_gt_20_count": 20
+    },
+    "lgu_poverty_combined": {
+      "poverty_basis": "population_poverty_incidence_pct",
+      "sae_2023": {
+        "total_data_rows": 1612,
+        "matched_valid": 1597,
+        "missing_estimate": 1,
+        "excluded_submun": 14,
+        "excluded_province": 0,
+        "unmatched": 0,
+        "poverty_cv_gt_20_count": 150
+      },
+      "huc_2023": {
+        "candidate_rows": 38,
+        "matched_valid": 35,
+        "missing_estimate": 1,
+        "excluded_provinces": 2,
+        "non_huc_rows_excluded": 120,
+        "unmatched": 0,
+        "poverty_cv_gt_20_count": 20
+      },
+      "combined_valid_lgus": 1632,
+      "combined_cv_gt_20": 170,
+      "overlap_count": 0
+    },
+    "enrolment_to_psgc": {
+      "total_raw_rows": 60129,
+      "sector_counts": {
+        "Public": 47972,
+        "Private": 11939,
+        "SUC/LUC": 183,
+        "PSO": 35
+      },
+      "public_schools_total": 47972,
+      "public_learners_total": 22543711,
+      "unique_places_total": 1654,
+      "matched_places": 1646,
+      "matched_lgus": 1634,
+      "matched_schools": 47856,
+      "matched_learners": 22505233,
+      "matched_learner_share": 0.9982931825199498,
+      "excluded_places": 8,
+      "excluded_schools": 116,
+      "excluded_learners": 38478,
+      "unmatched_places": 0,
+      "unmatched_schools": 0,
+      "unmatched_learners": 0,
+      "match_methods": {
+        "auto_name": 1615,
+        "auto_old_name": 3,
+        "fix_table": 15,
+        "manila_district_rollup": 13
+      }
+    },
+    "lgu_dim_need_coverage": {
+      "lgu_dim_total": 1716,
+      "city_mun_total": 1634,
+      "city_mun_with_poverty": 1632,
+      "city_mun_missing_poverty": [
+        "1381400000",
+        "1705321000"
+      ],
+      "city_mun_with_enrolment": 1634,
+      "city_mun_missing_enrolment": [],
+      "city_mun_with_both": 1632,
+      "province_governments_count": 82,
+      "province_leakage_in_poverty": [],
+      "province_leakage_in_enrolment": []
+    },
+    "regional_context": {
+      "regions_count": 18,
+      "literacy_phl_excluded": 1,
+      "poverty_phl_excluded": 1,
+      "central_office_gaa_php_separated": 148777641000.0,
+      "combined_vi_vii_nir_gaa_php": 101309347000.0,
+      "combined_vi_vii_nir_learners": 3501839,
+      "combined_vi_vii_nir_per_learner_php": 28930.32689395486,
+      "barmm_gaa_status": "not_separately_appropriated"
+    }
+  },
+  "reconciliation_and_sre": {
+    "sef_annual_rows": 28911,
+    "unique_lgu_count": 1716,
+    "eligible_for_scoring_rows": 25843,
+    "suppressed_rows": 3068,
+    "excluded_from_panel_rows": 13,
+    "duplicate_annual_keys": 0,
+    "apparent_duplicates_without_lgu_type": 198,
+    "missing_sheet_counts": {
+      "both_present": 28911
+    },
+    "reporting_status_counts": {
+      "negative_spending_pending_verification": 1,
+      "positive_collections_zero_spending": 2856,
+      "valid": 25843,
+      "zero_or_missing_collections": 211
+    },
+    "suppression_reason_counts": {
+      "invalid_or_zero_collections": 211,
+      "negative_or_invalid_spending": 1,
+      "positive_collections_zero_spending_pending_verification": 2856
+    },
+    "category_reconciliation": {
+      "tolerance_abs_php": 1.0,
+      "tolerance_rel": 0.0001,
+      "max_abs_diff_php": 0.0,
+      "mismatch_count": 0,
+      "negative_total_spending_count": 1,
+      "negative_category_count": 16,
+      "nonnumeric_count": 0
+    },
+    "sre_validation": {
+      "matched_lgu_years": 28910,
+      "unmatched_lgu_years": 1,
+      "comparable_lgu_years": 28910,
+      "agree_count": 28908,
+      "agree_within_1pct_count": 28908,
+      "disagree_count": 2,
+      "agreement_rate": 0.999931,
+      "agreement_rate_within_1pct": 0.999931,
+      "agreement_rule": "within 1% or 1,000 PHP",
+      "declared_source_units": {
+        "In Php Million": 29100
+      },
+      "unit_scale_by_year": {
+        "2009:In Php Million": 1.0,
+        "2010:In Php Million": 1.0,
+        "2011:In Php Million": 1.0,
+        "2012:In Php Million": 1.0,
+        "2013:In Php Million": 1.0,
+        "2014:In Php Million": 1.0,
+        "2015:In Php Million": 1.0,
+        "2016:In Php Million": 1.0,
+        "2017:In Php Million": 1.0,
+        "2018:In Php Million": 1.0,
+        "2019:In Php Million": 1.0,
+        "2020:In Php Million": 1.0,
+        "2021:In Php Million": 1.0,
+        "2022:In Php Million": 1.0,
+        "2023:In Php Million": 1.0,
+        "2024:In Php Million": 1.0,
+        "2025:In Php Million": 1.0
+      },
+      "unit_header_discrepancy_detected": true,
+      "note": "SRE 2009-2025 source_units header declares 'In Php Million' while SEF column values are already in nominal PHP; effective scale verified against matched positive SEF collections. SEF values are never replaced by SRE values."
+    },
+    "structural_breaks": [
+      {
+        "year": 2022,
+        "event": "Maguindanao split into Maguindanao del Norte and Maguindanao del Sur; historical Maguindanao Province (2009-2021) excluded from PSGC scoring."
+      },
+      {
+        "year": 2024,
+        "event": "Negros Island Region (NIR, region_code 18) established; Negros Occidental, Negros Oriental, and Siquijor assigned to current PSGC region NIR."
+      },
+      {
+        "year": "2020-2021",
+        "event": "COVID-19 pandemic period affecting local property tax collections and SEF spending patterns."
+      }
+    ],
+    "by_fiscal_year": [
+      {
+        "fiscal_year": 2009,
+        "sef_annual_rows": 1664,
+        "eligible_rows": 1358,
+        "matched": 1664,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1664,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2010,
+        "sef_annual_rows": 1685,
+        "eligible_rows": 1430,
+        "matched": 1685,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1685,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2011,
+        "sef_annual_rows": 1689,
+        "eligible_rows": 1458,
+        "matched": 1689,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1689,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2012,
+        "sef_annual_rows": 1678,
+        "eligible_rows": 1477,
+        "matched": 1678,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1678,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2013,
+        "sef_annual_rows": 1677,
+        "eligible_rows": 1498,
+        "matched": 1677,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1677,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2014,
+        "sef_annual_rows": 1708,
+        "eligible_rows": 1545,
+        "matched": 1708,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1708,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2015,
+        "sef_annual_rows": 1711,
+        "eligible_rows": 1574,
+        "matched": 1711,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1711,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2016,
+        "sef_annual_rows": 1709,
+        "eligible_rows": 1568,
+        "matched": 1709,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1709,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2017,
+        "sef_annual_rows": 1705,
+        "eligible_rows": 1517,
+        "matched": 1705,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1705,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2018,
+        "sef_annual_rows": 1706,
+        "eligible_rows": 1523,
+        "matched": 1706,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1706,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2019,
+        "sef_annual_rows": 1701,
+        "eligible_rows": 1522,
+        "matched": 1701,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1701,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2020,
+        "sef_annual_rows": 1707,
+        "eligible_rows": 1523,
+        "matched": 1707,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1707,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2021,
+        "sef_annual_rows": 1709,
+        "eligible_rows": 1501,
+        "matched": 1709,
+        "excluded": 1,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1709,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2022,
+        "sef_annual_rows": 1715,
+        "eligible_rows": 1550,
+        "matched": 1715,
+        "excluded": 0,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1714,
+        "sre_agreement_rate": 0.998833
+      },
+      {
+        "fiscal_year": 2023,
+        "sef_annual_rows": 1715,
+        "eligible_rows": 1591,
+        "matched": 1715,
+        "excluded": 0,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1715,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2024,
+        "sef_annual_rows": 1716,
+        "eligible_rows": 1620,
+        "matched": 1716,
+        "excluded": 0,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1716,
+        "sre_agreement_rate": 1.0
+      },
+      {
+        "fiscal_year": 2025,
+        "sef_annual_rows": 1716,
+        "eligible_rows": 1588,
+        "matched": 1716,
+        "excluded": 0,
+        "ambiguous": 0,
+        "unmatched": 0,
+        "sre_matched": 1716,
+        "sre_agreement_rate": 1.0
+      }
+    ]
+  },
+  "scoring_and_typology": {
+    "total_lgus": 1716,
+    "coverage_eligible_count": 1541,
+    "insufficient_coverage_count": 175,
+    "chronic_count": 286,
+    "robust_flag_count": 62,
+    "unusual_year_lgu_count": 295,
+    "action_group_counts": {
+      "Priority review": 65,
+      "Technical assistance": 221,
+      "National support candidate": 155,
+      "Reporting fix": 403,
+      "Insufficient data": 175,
+      "No major flag": 697
+    },
+    "action_group_gap_php": {
+      "Priority review": 7900633127.66,
+      "Technical assistance": 43244430749.13,
+      "National support candidate": 460779083.66999996,
+      "Reporting fix": 17149700655.58,
+      "Insufficient data": 243794808.65999997,
+      "No major flag": 26808340396.660004
+    },
+    "spearman_stability": {
+      "equal": 0.9368209192584297,
+      "spending_heavy": 0.7810702569841803,
+      "traceability_heavy": 0.8118679338022471,
+      "cv_gt_20_excluded": 0.976025746276816,
+      "poverty_only": 0.9952074494524696
+    },
+    "peer_groups": [
+      {
+        "peer_group": "component_city__1st",
+        "lgu_type": "component_city",
+        "income_classes_merged": "1st",
+        "peer_group_size": 52,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "component_city__2nd",
+        "lgu_type": "component_city",
+        "income_classes_merged": "2nd",
+        "peer_group_size": 25,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "component_city__3rd_4th",
+        "lgu_type": "component_city",
+        "income_classes_merged": "3rd+4th",
+        "peer_group_size": 39,
+        "peer_eligible": true,
+        "merge_note": "Merged 4th (9) with 3rd (30) -> 3rd+4th (39)",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "highly_urbanized_city__1st",
+        "lgu_type": "highly_urbanized_city",
+        "income_classes_merged": "1st",
+        "peer_group_size": 33,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "municipality__1st",
+        "lgu_type": "municipality",
+        "income_classes_merged": "1st",
+        "peer_group_size": 696,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "municipality__2nd",
+        "lgu_type": "municipality",
+        "income_classes_merged": "2nd",
+        "peer_group_size": 247,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "municipality__3rd",
+        "lgu_type": "municipality",
+        "income_classes_merged": "3rd",
+        "peer_group_size": 242,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "municipality__4th",
+        "lgu_type": "municipality",
+        "income_classes_merged": "4th",
+        "peer_group_size": 236,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "municipality__5th",
+        "lgu_type": "municipality",
+        "income_classes_merged": "5th",
+        "peer_group_size": 64,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "province_government__1st",
+        "lgu_type": "province_government",
+        "income_classes_merged": "1st",
+        "peer_group_size": 66,
+        "peer_eligible": true,
+        "merge_note": "",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      },
+      {
+        "peer_group": "province_government__2nd_3rd_4th",
+        "lgu_type": "province_government",
+        "income_classes_merged": "2nd+3rd+4th",
+        "peer_group_size": 16,
+        "peer_eligible": true,
+        "merge_note": "Merged 3rd (2) with 2nd (12) -> 2nd+3rd (14); Merged 4th (2) with 2nd+3rd (14) -> 2nd+3rd+4th (16)",
+        "peer_suppression_reason": "",
+        "minimum_cohort_size": 15,
+        "geography_version": "PSGC-3Q-2026",
+        "rule_version": "1.0.0",
+        "data_version": "BLGF-SEF-2009-2025|PSGC-3Q-2026|0809ec1d3c1d"
+      }
+    ],
+    "lgu_suppression_summary": {
+      "incomplete_window": 424,
+      "insufficient_valid_years": 175,
+      "missing_or_unreliable_need_context": 248,
+      "positive_collections_zero_spending_pending_verification": 398,
+      "province_need_component_unavailable": 82
+    },
+    "regional_summary_count": 18,
+    "province_gov_summary_count": 17
+  }
+}
