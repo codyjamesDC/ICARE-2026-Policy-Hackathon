@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type LguRow, type Setting } from '../api'
 import { GROUP_COLORS, TYPE_LABELS } from '../format'
 
-export type View = 'dashboard' | 'ranking' | 'regions' | 'queue' | 'method'
+export type View = 'overview' | 'ranking' | 'queue' | 'explore' | 'method'
 
 // Minimal inline icons (no icon library needed).
 const ICONS: Record<string, string> = {
@@ -26,10 +26,10 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
 }
 
 const NAV: { id: View; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { id: 'ranking', label: 'LGU Ranking', icon: 'ranking' },
-  { id: 'regions', label: 'Regions', icon: 'regions' },
-  { id: 'queue', label: 'Follow-up Queue', icon: 'queue' },
+  { id: 'overview', label: 'Overview', icon: 'dashboard' },
+  { id: 'ranking', label: 'Find an LGU', icon: 'search' },
+  { id: 'queue', label: 'Follow-ups', icon: 'queue' },
+  { id: 'explore', label: 'Explore', icon: 'regions' },
   { id: 'method', label: 'Method & Sources', icon: 'method' },
 ]
 
@@ -37,13 +37,12 @@ type SidebarProps = {
   view: View
   onView: (v: View) => void
   onSettings: () => void
-  showSettings: boolean
   collapsed: boolean
   queueCount: number | null
   version: string
 }
 
-export function Sidebar({ view, onView, onSettings, showSettings, collapsed, queueCount, version }: SidebarProps) {
+export function Sidebar({ view, onView, onSettings, collapsed, queueCount, version }: SidebarProps) {
   return (
     <nav className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Main">
       <div className="logo">
@@ -69,10 +68,10 @@ export function Sidebar({ view, onView, onSettings, showSettings, collapsed, que
         ))}
       </ul>
       <div className="sidebar-foot">
-        {showSettings && <button className="nav-item" onClick={onSettings} title="Settings">
+        <button className="nav-item" onClick={onSettings} title="Settings">
           <Icon name="settings" />
           {!collapsed && <span>Settings</span>}
-        </button>}
+        </button>
         {!collapsed && <p className="ver">{version}</p>}
       </div>
     </nav>

@@ -84,7 +84,6 @@ code {
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .preset-select { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
 .preset-select select { max-width: 230px; }
-.detail-switch { flex: none; }
 .search {
   position: relative; flex: 0 1 520px; display: flex; align-items: center; gap: 8px;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
@@ -129,7 +128,7 @@ code {
 .content { padding: 4px 24px 12px; display: flex; flex-direction: column; gap: 18px; }
 
 /* ---------- dashboard */
-.kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .kpi-wrap { position: relative; display: flex; flex-direction: column; }
 .kpi-wrap > .kpi { flex: 1; }
 .kpi {
@@ -458,7 +457,7 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
   .logo b { display: none; }
   .sidebar-foot { margin: 0 0 0 auto; border: none; padding: 0; }
   .topbar, .page-head, .filter-bar, .content, .foot { padding-left: 12px; padding-right: 12px; }
-  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .kpi-row { grid-template-columns: 1fr; }
   .donut-wrap { grid-template-columns: 1fr; }
   .map, .map-empty, .dash-map .map { height: 360px; min-height: 360px; }
   .controls, .controls select, .controls input[type='search'], .filter-bar select { width: 100%; }
@@ -472,7 +471,6 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
   .top-right { flex-wrap: wrap; justify-content: flex-end; }
   .preset-select { flex-wrap: wrap; }
   .preset-select select { max-width: 190px; }
-  .detail-switch { width: auto; }
 }
 
 /* ---------- loading skeletons & map controls */
@@ -540,19 +538,35 @@ table.kv td { font-family: var(--font-sans); font-variant-numeric: tabular-nums;
 /* Use the available viewport for exploration and review. */
 .content { flex: 1; }
 .foot { margin-top: auto; }
-.advanced-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
-.advanced-workspace > *, .workspace-map { min-width: 0; }
-.workspace-map .map, .workspace-map .map-empty { height: max(360px, calc(100dvh - 390px)); }
-.advanced-workspace .queue { --q-row: 72px; }
-.advanced-workspace .queue-row { grid-template-columns: 10px minmax(0, 1fr); }
-.advanced-workspace .q-cond { grid-column: 2; }
-@media (max-width: 1200px) {
-  .advanced-workspace { grid-template-columns: minmax(0, 1fr); }
-  .workspace-map .map, .workspace-map .map-empty { height: 420px; }
-}
-
 .queue-pagination { flex-wrap: wrap; }
 .queue-pagination .pager { flex-wrap: wrap; }
 
 .queue-card { overflow-anchor: none; }
 .queue[aria-busy="true"] .queue-row { opacity: .6; }
+
+/* ---------- overview */
+.start-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.start-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.start-card p { margin: 6px 0 0; }
+.start-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- find an LGU */
+.card-head .find-input { flex: 1; max-width: 520px; }
+.results-note { margin: 0 0 10px; }
+table.results td.reason { white-space: normal; min-width: 220px; color: var(--muted); }
+table.data.results th { cursor: default; }
+
+/* ---------- follow-up groups */
+.rule-groups { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.rule-groups h3 { margin: 0 0 6px; font-size: .76rem; font-weight: 600; color: var(--faint); }
+
+/* ---------- profile summary and evidence */
+.why-next { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 6px 10px; margin: 10px 0 8px; font-size: .9rem; line-height: 1.45; }
+.why-next dt { color: var(--faint); font-weight: 600; font-size: .78rem; padding-top: 2px; }
+.why-next dd { margin: 0; }
+.evidence-head { margin: 20px 0 0; font-size: .95rem; }
+details.evidence { margin-top: 8px; }
+
+@media (max-width: 860px) {
+  .why-next { grid-template-columns: 1fr; gap: 2px; }
+}

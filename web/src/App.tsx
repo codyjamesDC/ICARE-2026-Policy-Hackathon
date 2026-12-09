@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { api, settingFromDefaults, type GeoJSON, type Meta, type Setting } from './api'
 import { LGU_COLUMNS } from './columns'
+import FilterBar from './components/FilterBar'
 import MapView from './components/MapView'
+import Overview from './components/Overview'
 import { ActionQueue, LguTable, MethodNote, RegionPanel, RegionsCompare, SettingsDrawer } from './components/Panels'
 import PlaceProfile from './components/PlaceProfile'
 import { GlobalSearch, Icon, Sidebar, type View } from './components/Shell'
-import { PRESETS, type DetailLevel, type Preset } from './experience'
-import { ActionGroupsCard, KpiRow, RegionStack, Section, TopTable } from './components/Widgets'
-import { TYPE_LABELS, download, pct, toCSV } from './format'
+import { PRESETS, type Preset } from './experience'
+import { ActionGroupsCard, RegionStack } from './components/Widgets'
+import { download, pct, toCSV } from './format'
 import { useAsync, useDebounced } from './hooks'
 
 const PAGE = 25
@@ -25,10 +27,10 @@ const LGU_LAYER_GROUPS: { label: string; layers: [string, string][] }[] = [
   { label: 'More detail', layers: [['risk', 'Overall risk score (0–1)'], ['gap_php', 'Collection–spending gap (₱ total)'], ['crowding_alert', 'Crowded schools']] },
 ]
 const VIEW_TITLES: Record<View, { title: string; sub: string }> = {
-  dashboard: { title: 'Dashboard', sub: 'Where reported SEF collections and spending diverge, lack school-level detail, or coincide with high learner need.' },
-  ranking: { title: 'LGU Ranking', sub: 'Every city, municipality and province government, ranked among similar LGUs.' },
-  regions: { title: 'Regions', sub: 'Compare the 18 regions and open a regional profile.' },
-  queue: { title: 'Follow-up Queue', sub: 'What to request or check next, rule by rule.' },
+  overview: { title: 'Overview', sub: 'What needs attention, and where to start.' },
+  ranking: { title: 'Find an LGU', sub: 'Search any city, municipality or province government and open its record.' },
+  queue: { title: 'Follow-ups', sub: 'Pick a reason, open an LGU, and see what to check next.' },
+  explore: { title: 'Explore', sub: 'Compare places on the map and across the 18 regions.' },
   method: { title: 'Method & Sources', sub: 'How the gaps, scores and action groups are computed.' },
 }
 
@@ -57,8 +59,6 @@ function Dashboard({ meta }: { meta: Meta }) {
   const sKey = JSON.stringify(setting)
 
   const [preset, setPreset] = useState<Preset>('reviewer')
-  const [detailByPreset, setDetailByPreset] = useState<Record<Preset, DetailLevel>>({ reviewer: 'simple', local: 'simple' })
-  const detail = detailByPreset[preset]
   const [view, setView] = useState<View>(PRESETS.reviewer.start)
   const [collapsed, setCollapsed] = useState(false)
   const [region, setRegion] = useState<string | null>(null)
@@ -78,10 +78,6 @@ function Dashboard({ meta }: { meta: Meta }) {
     setPreset(next)
     setView(PRESETS[next].start)
     setSettingsOpen(false)
-  }
-  const chooseDetail = (next: DetailLevel) => {
-    setDetailByPreset((current) => ({ ...current, [preset]: next }))
-    if (next === 'simple') setSettingsOpen(false)
   }
 
   const effectiveLguType = view === 'ranking' ? lguType : ''
@@ -134,8 +130,6 @@ function Dashboard({ meta }: { meta: Meta }) {
     q: dq || undefined, sort, desc, limit: PAGE, offset: page * PAGE,
   }
   const riskQ = useAsync(() => api.risk(setting, filters), `risk-${sKey}-${JSON.stringify(filters)}`)
-  const topQ = useAsync(() => api.risk(setting, { level: 'all', region: region ?? undefined, group: group ?? undefined, limit: 8, sort: 'risk_rank' }),
-    `top-${sKey}-${region}-${group}`)
   const queueKey = JSON.stringify([sKey, rule, region, group])
   const [queuePageState, setQueuePageState] = useState({ key: '', page: 0 })
   const queuePage = queuePageState.key === queueKey ? queuePageState.page : 0
@@ -159,7 +153,6 @@ function Dashboard({ meta }: { meta: Meta }) {
   const scope = regionName ?? 'Philippines'
   const busy = riskQ.loading || mapQ.loading || typQ.loading || regionsQ.loading || regionQ.loading || actionsQ.loading || placeQ.loading || rawSetting !== setting
   const custom = JSON.stringify(rawSetting) !== JSON.stringify(defaults)
-  const filtersOn = Boolean(region || (view !== 'regions' && group) || (view === 'ranking' && lguType) || q)
   // Badge = the queue's first tab (Priority review), so the number matches what opens.
   const queueTotal = counts ? (counts.high_need_chronic ?? 0) : null
 
@@ -187,39 +180,21 @@ function Dashboard({ meta }: { meta: Meta }) {
     download(`edu-moneytor-${region ?? 'ph'}-${group ?? 'all'}.csv`, header + toCSV(all.rows as unknown as Record<string, unknown>[], cols))
   }
 
-  const nationalAdvanced = preset === 'reviewer' && detail === 'advanced' && view === 'queue'
-  const splitMap = detail === 'advanced' && (view === 'queue' || view === 'ranking') && !nationalAdvanced
-
   const mapTitle = mapLevel === 'region' ? 'Philippines by region' : regionName ? `${regionName} · cities & municipalities` : 'All cities & municipalities'
 
+  // Each view shows only the filters that change what is on it.
+  const listFilters = view === 'ranking' || view === 'queue' || view === 'explore'
   const filterBar = (
-    <div className="filter-bar">
-      <select value={region ?? ''} onChange={(e) => setRegion(e.target.value || null)} aria-label="Region">
-        <option value="">All regions</option>
-        {meta.regions.map((r) => <option key={r.region_code} value={r.region_code}>{r.region_short}</option>)}
-      </select>
-      {view === 'ranking' && (
-        <select value={lguType} onChange={(e) => setLguType(e.target.value)} aria-label="LGU type">
-          <option value="">All LGU types</option>
-          {meta.lgu_types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>)}
-        </select>
-      )}
-      {view !== 'regions' && (
-        <select value={group ?? ''} onChange={(e) => pickGroup(e.target.value || null)} aria-label="Action group">
-          <option value="">All action groups</option>
-          {meta.action_groups.map((g) => <option key={g.group} value={g.group}>{g.group}</option>)}
-        </select>
-      )}
-      {filtersOn && <button className="btn ghost sm" onClick={resetFilters}>✕ Reset</button>}
-      <div className="spacer" />
-      <span className="chip" title={detail === 'advanced' ? 'Analysis window, spending-to-collection threshold T, and minimum low-spending years K' : 'Analysis window'}>
-        FY {ctx?.setting.window[0] ?? setting.start}–{ctx?.setting.window[1] ?? setting.end}
-        {detail === 'advanced' && <> · T &lt; {pct(ctx?.setting.T ?? setting.t)} · K {ctx?.setting.K ?? setting.k}/7</>}
+    <FilterBar meta={meta} region={region} onRegion={setRegion} onReset={resetFilters}
+      group={group} onGroup={listFilters ? pickGroup : undefined}
+      lguType={lguType} onLguType={view === 'ranking' ? setLguType : undefined}
+      query={q} onQuery={view === 'ranking' ? setQ : undefined}>
+      <span className="chip" title="Analysis window, spending-to-collection threshold T, and minimum low-spending years K">
+        FY {ctx?.setting.window[0] ?? setting.start}–{ctx?.setting.window[1] ?? setting.end} · T &lt; {pct(ctx?.setting.T ?? setting.t)} · K {ctx?.setting.K ?? setting.k}/7
       </span>
-      {detail === 'advanced' && <span className={`chip${custom ? ' accent' : ''}`} title="Normalized weights: Spending / Traceability / Need / Volatility">W {weightsLabel}</span>}
-      {detail === 'simple' && custom && <span className="chip accent" title="Analysis settings were changed in Advanced view">Custom analysis settings</span>}
-      {detail === 'advanced' && <button className="btn ghost sm" onClick={() => setSettingsOpen(true)}><Icon name="settings" size={14} /> Parameters</button>}
-    </div>
+      <span className={`chip${custom ? ' accent' : ''}`} title="Normalized weights: Spending / Traceability / Need / Volatility">W {weightsLabel}</span>
+      <button className="btn ghost sm" onClick={() => setSettingsOpen(true)}><Icon name="settings" size={14} /> Parameters</button>
+    </FilterBar>
   )
 
   const mapCard = (
@@ -255,7 +230,7 @@ function Dashboard({ meta }: { meta: Meta }) {
 
   return (
     <div className={`shell ${collapsed ? 'nav-collapsed' : ''}`}>
-      <Sidebar view={view} onView={setView} onSettings={() => setSettingsOpen(true)} showSettings={detail === 'advanced'} collapsed={collapsed} queueCount={queueTotal}
+      <Sidebar view={view} onView={setView} onSettings={() => setSettingsOpen(true)} collapsed={collapsed} queueCount={queueTotal}
         version={`rules v${meta.rule_version} · ${meta.data_version.split('|')[1] ?? ''}`} />
 
       <div className="main">
@@ -270,10 +245,6 @@ function Dashboard({ meta }: { meta: Meta }) {
                 {(Object.keys(PRESETS) as Preset[]).map((key) => <option key={key} value={key}>{PRESETS[key].label}</option>)}
               </select>
             </label>
-            <div className="seg detail-switch" role="group" aria-label="Detail level">
-              <button type="button" className={detail === 'simple' ? 'on' : ''} aria-pressed={detail === 'simple'} onClick={() => chooseDetail('simple')}>Simple</button>
-              <button type="button" className={detail === 'advanced' ? 'on' : ''} aria-pressed={detail === 'advanced'} onClick={() => chooseDetail('advanced')}>Advanced</button>
-            </div>
             {busy && <span className="chip pulse">updating…</span>}
             <button className="icon-btn" onClick={() => setView('method')} aria-label="How it works" title="How it works"><Icon name="info" size={16} /></button>
           </div>
@@ -281,76 +252,53 @@ function Dashboard({ meta }: { meta: Meta }) {
 
         <div className="page-head" key={`h-${view}`}>
           <div>
-            <h1>{nationalAdvanced ? 'National / regional analysis & follow-up' : VIEW_TITLES[view].title}{regionName && view !== 'method' ? <span> · {regionName}</span> : null}</h1>
+            <h1>{VIEW_TITLES[view].title}{regionName && view !== 'method' ? <span> · {regionName}</span> : null}</h1>
             <p>{view === PRESETS[preset].start ? PRESETS[preset].intro : VIEW_TITLES[view].sub}</p>
           </div>
         </div>
 
         {view !== 'method' && filterBar}
 
-        <div className={`content view-enter ${splitMap ? 'advanced-workspace' : ''}`} key={view}>
-          {splitMap && <div className="workspace-map">{mapCard}</div>}
-          {(view === 'dashboard' || nationalAdvanced) && (
-            <>
-              <Section title="Overview" sub={`Headline indicators for ${scope}. Click or hover a card for formula details.`}>
-                <KpiRow groups={typQ.data?.groups ?? null} robust={riskQ.data?.sensitivity.robust_count ?? null} regions={regionsQ.data?.regions ?? null} scope={scope} />
-              </Section>
-
-              {detail === 'advanced' ? <Section title="Map & action groups" sub="Click a region to explore its cities and municipalities, or pick an action group to filter.">
-                <div className="dash-grid">
-                  <div className="dash-map">{mapCard}</div>
-                  <div className="dash-side">
-                    {region && regionQ.data
-                      ? <RegionPanel r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} />
-                      : <ActionGroupsCard groups={typQ.data?.groups ?? null} active={group} onPick={pickGroup} />}
-                  </div>
-                </div>
-              </Section> : <Section title="Follow-up groups" sub="Choose a group to focus the follow-up list.">
-                <ActionGroupsCard groups={typQ.data?.groups ?? null} active={group} onPick={(g) => { pickGroup(g); setView('queue') }} />
-              </Section>}
-
-              {detail === 'advanced' && <Section title="Priority LGUs & regional breakdown" sub="Highest-risk LGUs among peers and regional share of flagged LGUs.">
-                <div className="dash-grid bottom">
-                  <TopTable rows={topQ.data?.rows ?? null} onRow={setPlacePsgc} onAll={() => setView('ranking')}
-                    title={`Top priority LGUs${group ? ` · ${group}` : ''}`} />
-                  <RegionStack regions={regionsQ.data?.regions ?? null} selected={region} onPick={setRegion} groupOrder={meta.action_groups.map((g) => g.group)} />
-                </div>
-              </Section>}
-            </>
+        <div className="content view-enter" key={view}>
+          {view === 'overview' && (
+            <Overview preset={preset} groups={typQ.data?.groups ?? null} scope={scope} onView={setView} onGroup={(g) => { pickGroup(g); setView('queue') }} />
           )}
 
           {view === 'ranking' && (
             <section className="card">
               <div className="card-head">
-                <div>
-                  <h2>Ranked LGUs{group ? ` · ${group}` : ''}</h2>
-                  <p className="muted small">Click a row for the full profile. Province governments are ranked only against other provinces.</p>
-                </div>
-                <div className="controls">
-                  <input type="search" placeholder="Filter by name, province or PSGC" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter LGUs" />
-                  {detail === 'advanced' && <button className="btn ghost" onClick={exportCSV}>Export CSV</button>}
-                </div>
+                <input className="find-input" type="search" placeholder="Search by LGU name, province or PSGC" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search LGUs in results" />
+                <button className="btn ghost" onClick={exportCSV}>Export CSV</button>
               </div>
+              <p className="muted small results-note">Select an LGU to open its record. Province governments are ranked only against other provinces.</p>
               {riskQ.error && <p className="warn">{riskQ.error}</p>}
               <LguTable rows={riskQ.data?.rows ?? null} total={riskQ.data?.total ?? 0} sort={sort} desc={desc} onSort={onSort}
-                onRow={setPlacePsgc} selected={placePsgc} page={page} pageSize={PAGE} onPage={setPage} detail={detail} />
+                onRow={setPlacePsgc} selected={placePsgc} page={page} pageSize={PAGE} onPage={setPage} />
               <p className="source">Sources: BLGF SEF FY 2009–2025 · PSA poverty 2023 · DepEd enrolment SY 2024–25. {meta.disclaimer}</p>
             </section>
-          )}
-
-          {view === 'regions' && (
-            <div className="two-up">
-              <RegionsCompare rows={regionsQ.data?.regions ?? null} selected={region} onPick={(c) => setRegion(region === c ? null : c)} />
-              {region && regionQ.data
-                ? <RegionPanel r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} />
-                : <div className="card empty-state"><Icon name="regions" size={28} /><p>Pick a region from the chart or the filter above to see its profile.</p></div>}
-            </div>
           )}
 
           {view === 'queue' && (
             <ActionQueue key={queueKey} counts={counts ?? null} prompts={actionsQ.data?.prompts ?? null} total={actionsQ.data?.total ?? 0}
               page={queuePage} pageSize={queuePageSize} onPage={(page) => setQueuePageState({ key: queueKey, page })} loading={actionsQ.loading} error={actionsQ.error}
               rule={activeRule} onRule={setRule} onLgu={setPlacePsgc} scope={[regionName ?? 'all regions', group ?? 'all groups'].join(' · ')} />
+          )}
+
+          {view === 'explore' && (
+            <>
+              <div className="dash-grid">
+                <div className="dash-map">{mapCard}</div>
+                <div className="dash-side">
+                  {region && regionQ.data
+                    ? <RegionPanel r={regionQ.data} onLgu={setPlacePsgc} onClear={() => setRegion(null)} />
+                    : <ActionGroupsCard groups={typQ.data?.groups ?? null} active={group} onPick={pickGroup} />}
+                </div>
+              </div>
+              <div className="two-up">
+                <RegionsCompare rows={regionsQ.data?.regions ?? null} selected={region} onPick={(c) => setRegion(region === c ? null : c)} />
+                <RegionStack regions={regionsQ.data?.regions ?? null} selected={region} onPick={setRegion} groupOrder={meta.action_groups.map((g) => g.group)} />
+              </div>
+            </>
           )}
 
           {view === 'method' && (
@@ -377,7 +325,7 @@ function Dashboard({ meta }: { meta: Meta }) {
       {placePsgc && (
         <div className="scrim" onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
           {placeQ.data && placeQ.data.header.psgc10 === placePsgc
-            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} preset={preset} detail={detail} />
+            ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} preset={preset} />
             : <aside className="drawer wide">{placeQ.error ? <p className="warn">{placeQ.error}</p> : <p className="muted">Loading profile…</p>}</aside>}
         </div>
       )}

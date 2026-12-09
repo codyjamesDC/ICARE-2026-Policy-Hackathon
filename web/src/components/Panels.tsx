@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react'
 import Plot from '../Plot'
 import type { ActionPrompt, LguRow, Meta, RegionProfile as RegionProfileT, RegionRow, Setting } from '../api'
 import { LGU_COLUMNS } from '../columns'
-import { GROUP_COLORS, int, num, pct, php, signed, tagLabel } from '../format'
+import { GROUP_COLORS, GROUP_PLAIN, int, num, pct, php, signed, tagLabel } from '../format'
 import { C, SCALE } from '../theme'
-import type { DetailLevel } from '../experience'
 
 const MANDATORY_DISCLAIMER = 'Associations and flags do not establish inefficiency or wrongdoing.'
 
@@ -139,15 +138,44 @@ type TableProps = {
   page: number
   pageSize: number
   onPage: (p: number) => void
-  detail: DetailLevel
 }
-export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, page, pageSize, onPage, detail }: TableProps) {
+export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, page, pageSize, onPage }: TableProps) {
   const [all, setAll] = useState(false)
   if (!rows) return <p className="muted">Loading…</p>
-  const showAll = detail === 'advanced' && all
-  const cols = showAll ? LGU_COLUMNS : LGU_COLUMNS.filter((c) => c.core)
-  const colCount = cols.length + (showAll ? 1 : 0)
   const pages = Math.max(1, Math.ceil(total / pageSize))
+  const pager = (
+    <div className="pager">
+      <button className="btn ghost sm" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">Prev</button>
+      <span>{total ? `${int(page * pageSize + 1)}–${int(Math.min(total, (page + 1) * pageSize))}` : '0'} of {int(total)}</span>
+      <button className="btn ghost sm" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">Next</button>
+    </div>
+  )
+  const toggle = <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Fewer columns' : 'More columns'}</button>
+  if (!all) {
+    return (
+      <>
+        <div className="table-wrap">
+          <table className="data results">
+            <thead><tr><th scope="col">LGU</th><th scope="col">Action group</th><th scope="col">Why</th><th scope="col">Data coverage</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.psgc10} className={selected === r.psgc10 ? 'selected' : ''} onClick={() => onRow(r.psgc10)} tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && onRow(r.psgc10)}>
+                  <td><span className="lgu-name">{r.name}</span><small className="sub">{r.province_name ?? r.region_name}</small></td>
+                  <td><span className="group-cell"><i className="dot" style={{ background: GROUP_COLORS[r.action_group] }} />{r.action_group}</span></td>
+                  <td className="reason">{GROUP_PLAIN[r.action_group]}</td>
+                  <td>{r.coverage_label ?? '—'}</td>
+                </tr>
+              ))}
+              {!rows.length && <tr><td colSpan={4} className="muted empty-cell">No LGUs match these filters.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="table-foot">{toggle}{pager}</div>
+      </>
+    )
+  }
+  const cols = LGU_COLUMNS
   return (
     <>
       <div className="table-wrap">
@@ -159,7 +187,7 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
                   {c.label}{sort === c.key ? (desc ? ' ↓' : ' ↑') : ''}
                 </th>
               ))}
-              {showAll && <th>Tags</th>}
+              <th>Tags</th>
             </tr>
           </thead>
           <tbody>
@@ -175,20 +203,16 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
                       : c.fmt ? c.fmt(r) : String(r[c.key] ?? '—')}
                   </td>
                 ))}
-                {showAll && <td>{(r.secondary_tags ?? []).map((t) => <span key={t} className="chip sm">{tagLabel(t)}</span>)}</td>}
+                <td>{(r.secondary_tags ?? []).map((t) => <span key={t} className="chip sm">{tagLabel(t)}</span>)}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={colCount} className="muted empty-cell">No LGUs match these filters.</td></tr>}
+            {!rows.length && <tr><td colSpan={cols.length + 1} className="muted empty-cell">No LGUs match these filters.</td></tr>}
           </tbody>
         </table>
       </div>
       <div className="table-foot">
-        {detail === 'advanced' && <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Fewer columns' : 'More columns'}</button>}
-        <div className="pager">
-          <button className="btn ghost sm" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page">Prev</button>
-          <span>{total ? `${int(page * pageSize + 1)}–${int(Math.min(total, (page + 1) * pageSize))}` : '0'} of {int(total)}</span>
-          <button className="btn ghost sm" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">Next</button>
-        </div>
+        {toggle}
+        {pager}
       </div>
     </>
   )
@@ -266,7 +290,22 @@ const RULE_LABELS: Record<string, string> = {
   unusual_year: 'Unusual year',
   data_verification: 'Verify data',
 }
-const RULE_ORDER = Object.keys(RULE_LABELS)
+// Rules grouped by the decision a reviewer has to make.
+const RULE_GROUPS: { label: string; rules: string[] }[] = [
+  { label: 'Review first', rules: ['high_need_chronic', 'chronic_low_ratio', 'national_support_candidate', 'robust_risk'] },
+  { label: 'Request or check records', rules: ['high_traceability_share', 'unusual_year', 'data_verification'] },
+  { label: 'Context', rules: ['crowding_alert'] },
+]
+const RULE_REASON: Record<string, string> = {
+  high_need_chronic: 'Repeated low spending in a high-need area',
+  chronic_low_ratio: 'Repeated low spending relative to collections',
+  national_support_candidate: 'High need, little SEF reaching each learner',
+  high_traceability_share: 'Much spending not reported by school level',
+  robust_risk: 'Stays high-risk under every sensitivity check',
+  crowding_alert: 'Crowded schools compared with peers',
+  unusual_year: 'One year differs sharply from peers',
+  data_verification: 'Records need checking before drawing conclusions',
+}
 const RULE_PLAIN: Record<string, string> = {
   high_need_chronic: 'Who: low spending in K+ of 7 years and high need gap.',
   chronic_low_ratio: 'Who: spending-to-collection ratio below T in K+ of 7 years.',
@@ -302,11 +341,18 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
       <div className="card-head">
         <div><h2>Follow-up queue</h2><p className="muted small">What to request or check next, by rule — {scope}. An LGU can appear under multiple rules.</p></div>
       </div>
-      <div className="rule-chips" aria-label="Follow-up rules">
-        {RULE_ORDER.filter((r) => counts?.[r]).map((r) => (
-          <button key={r} className={`chip-btn ${rule === r ? 'on' : ''}`} onClick={() => onRule(r)} aria-pressed={rule === r}>
-            {RULE_LABELS[r]} <b>{int(counts?.[r] ?? 0)}</b>
-          </button>
+      <div className="rule-groups" aria-label="Follow-up rules">
+        {RULE_GROUPS.map((g) => ({ ...g, rules: g.rules.filter((r) => counts?.[r]) })).filter((g) => g.rules.length).map((g) => (
+          <div key={g.label} role="group" aria-label={g.label}>
+            <h3>{g.label}</h3>
+            <div className="rule-chips">
+              {g.rules.map((r) => (
+                <button key={r} className={`chip-btn ${rule === r ? 'on' : ''}`} onClick={() => onRule(r)} aria-pressed={rule === r}>
+                  {RULE_LABELS[r]} <b>{int(counts?.[r] ?? 0)}</b>
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
       {followUpText && (
@@ -317,12 +363,14 @@ export function ActionQueue({ counts, prompts, total, rule, onRule, onLgu, scope
       )}
       <div className={`queue ${pages > 1 ? 'paged' : ''}`} aria-busy={loading}>
         {error ? <p className="warn">{error}</p> : !prompts ? <p className="muted">Loading…</p> : visible.map((p) => {
-          const detailText = `${p.condition_text}${p.suppression_reason ? ` · note: ${p.suppression_reason.replace(/_/g, ' ')}` : ''}`
+          const note = p.suppression_reason?.replace(/_/g, ' ').replace(/;/g, '; ')
+          const reason = RULE_REASON[p.rule] ?? p.condition_text
+          const detailText = `${reason}${note ? ` · note: ${note}` : ''}`
           return (
           <button key={`${p.psgc10}-${p.rule}`} className="queue-row" disabled={loading || !!error} onClick={() => onLgu(p.psgc10)}>
             <span className="dot" style={{ background: GROUP_COLORS[p.action_group] }} />
             <span className="q-name"><b>{p.name}</b><small>{p.province_name ?? p.region_name} · {p.action_group}</small></span>
-            <span className="q-cond" title={detailText}>{detailText}</span>
+            <span className="q-cond" title={`${detailText} · rule: ${p.condition_text}`}>{detailText}</span>
           </button>
           )
         })}

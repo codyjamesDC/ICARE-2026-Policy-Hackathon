@@ -1,13 +1,12 @@
 import type { View } from './components/Shell'
 
 export type Preset = 'reviewer' | 'local'
-export type DetailLevel = 'simple' | 'advanced'
 
 export const PRESETS: Record<Preset, { label: string; start: View; intro: string; followUp: string }> = {
   reviewer: {
     label: 'National / regional reviewer',
     start: 'queue',
-    intro: 'Prioritize SEF reports for follow-up. Use Advanced to explore the map and inspect the evidence.',
+    intro: 'Prioritize SEF reports for follow-up. Open an LGU to see the evidence.',
     followUp: 'Use this prompt to prioritize a records request with the responsible office.',
   },
   local: {

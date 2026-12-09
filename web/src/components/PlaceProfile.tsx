@@ -1,9 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import Plot from '../Plot'
 import type { PlaceProfile as Profile } from '../api'
 import { GROUP_COLORS, GROUP_PLAIN, TYPE_LABELS, int, num, pct, php, signed, tagLabel } from '../format'
 import { C } from '../theme'
-import { PRESETS, type DetailLevel, type Preset } from '../experience'
+import { PRESETS, type Preset } from '../experience'
 
 const CATEGORY_LABELS: Record<string, string> = {
   general_admin_php: 'General Administration',
@@ -42,7 +42,18 @@ const COMPONENTS = [
   { key: 'V', label: 'Year-to-year swings', hint: 'year-to-year ratio volatility' },
 ] as const
 
-type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset; detail: DetailLevel }
+type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset }
+
+// Charts mount only once a section is open, so they size to a visible container.
+function Evidence({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="more evidence" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {open && children}
+    </details>
+  )
+}
 
 const fmtMaybePct = (v: unknown, digits = 1) => (typeof v === 'number' && !Number.isNaN(v) ? `${num(v, digits)}%` : '—')
 const fmtMaybeInt = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? num(v, 0) : '—')
@@ -67,7 +78,6 @@ function YearlyIndicators({ profile: p }: { profile: Profile }) {
   })
   return (
     <section className="block year-tracker" aria-label="Yearly SEF indicators">
-      <h3>Yearly SEF indicators · FY 2019–2025</h3>
       <p className="muted small">Reported amounts and flags by fiscal year. The active scoring window is FY {start}–{end}; a year outside it is shown for context only.</p>
       <div className="table-wrap">
         <table className="data">
@@ -98,7 +108,7 @@ function YearlyIndicators({ profile: p }: { profile: Profile }) {
   )
 }
 
-export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, detail }: Props) {
+export default function PlaceProfile({ profile: p, disclaimer, onClose, preset }: Props) {
   const h = p.header
   const T = p.context.setting.T
   const [w0, w1] = p.context.setting.window
@@ -320,15 +330,15 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
         <div className="verdict-top">
           <span className="dot" />
           <b>{h.action_group}</b>
-          <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with peer LGUs only">
-            · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `overall rank ${int(h.risk_rank)}` : 'not ranked'}
-          </span>
         </div>
-        <p>{GROUP_PLAIN[h.action_group]} <span className="muted">Suggested follow-up: {p.group_action}.</span></p>
+        <dl className="why-next">
+          <dt>Why</dt><dd>{GROUP_PLAIN[h.action_group]}</dd>
+          <dt>Next step</dt><dd>{p.group_action}. <span className="muted">{PRESETS[preset].followUp}</span></dd>
+          <dt>Data</dt><dd>{h.coverage_label ?? 'Coverage not available'} · FY {w0}–{w1}</dd>
+        </dl>
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
         <p className="disclaimer" style={{ marginTop: 8 }}>{disclaimerText}</p>
       </div>
-      <p className="preset-follow-up"><b>{PRESETS[preset].label}:</b> {PRESETS[preset].followUp} <span className="muted">The suggested action and evidence above are the same in every view.</span></p>
 
       <ul className="facts">
         {facts.map((f) => (
@@ -336,26 +346,25 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
         ))}
       </ul>
 
-      <YearlyIndicators profile={p} />
+      <h3 className="evidence-head">Evidence</h3>
+      <Evidence title="Yearly SEF indicators · FY 2019–2025">
+        <YearlyIndicators profile={p} />
+      </Evidence>
 
-      {detail === 'advanced' && <><section className="block">
-        <h3>Money collected vs spent each year</h3>
+          <Evidence title="Money collected vs spent each year">
         <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
         <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
         <p className="source">Source: BLGF SEF panel, FY 2009–2025, nominal PHP (LGU level). Coral fill = Collected &gt; Spent (collection–spending gap); cool fill = Spent &gt; Collected (spending above collections can be legitimate carry-over balances).</p>
-      </section>
+          </Evidence>
 
-      <section className="block">
-        <h3>Why it is flagged for review: risk score breakdown</h3>
+          <Evidence title="Why it is flagged for review: risk score breakdown">
+        <p className="how-read">Risk score {num(h.risk, 2)} of 1 (higher = more concern among peers){h.risk_rank != null ? ` · overall rank ${int(h.risk_rank)}` : ' · not ranked'}.</p>
         <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means a lower spending-to-collection ratio than ${pct(p.components.S.percentile)} of peers. ` : ''}Weights: {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
         <Plot ariaLabel="Risk score breakdown" data={comps.data} layout={comps.layout} />
         <p className="source">Source: BLGF SEF FY 2019–2025 · PSA 2023 · DepEd SY 2024–25 · LGU peer percentiles. Missing parts are never filled in.</p>
-      </section>
+          </Evidence>
 
-      <details className="more">
-        <summary>More detail: spending breakdown, peers, need inputs, follow-up rules</summary>
-        <section className="block">
-          <h3>Where the spending went (FY {p.composition.reference_year} vs FY {w0}–{w1})</h3>
+          <Evidence title={`Where the spending went (FY ${p.composition.reference_year} vs FY ${w0}–${w1})`}>
           {compo ? (
             <>
               <Plot ariaLabel="Spending composition" data={compo.data} layout={compo.layout} />
@@ -364,15 +373,15 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
           ) : (
             <p className="muted small">No positive SEF spending reported in FY {p.composition.reference_year} or FY {w0}–{w1}.</p>
           )}
-        </section>
-        <section className="block">
-          <h3>Compared with similar LGUs</h3>
+          </Evidence>
+
+          <Evidence title="Compared with similar LGUs">
           <Plot ariaLabel="Peer comparison" data={peer.data} layout={peer.layout} />
           <p className="source">Source: BLGF SEF FY {w0}–{w1} · {int(p.peer.size)} {peerLabel(h.peer_group)}. X-axis capped at 150% for display; hover shows true ratio.</p>
-        </section>
-        {n && (
-          <section className="block">
-            <h3>Need gap inputs</h3>
+          </Evidence>
+
+          {n && (
+          <Evidence title="Need gap inputs">
             <table className="kv">
               <tbody>
                 <tr><th>Poverty incidence (PSA 2023)</th><td>{fmtMaybePct(n.poverty_incidence_pct, 1)}{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
@@ -386,17 +395,16 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
             {p.regional_context && (
               <p className="source">Region {String(p.regional_context.region)}: functional literacy {fmtMaybePct(p.regional_context.functional_literacy_pct, 1)} (PSA FLEMMS 2024) — regional context, never this LGU&apos;s own value.</p>
             )}
-          </section>
-        )}
-        <section className="block">
-          <h3>Follow-up rules that fired</h3>
+          </Evidence>
+          )}
+
+          <Evidence title="Follow-up rules that fired">
           {p.actions.length ? (
             <ul className="rules">
               {p.actions.map((a, i) => <li key={i}><b>{a.rule.replace(/_/g, ' ')}</b> — {a.follow_up}<small>{a.condition_text}</small></li>)}
             </ul>
           ) : <p className="muted">No rules fired under the current settings.</p>}
-        </section>
-      </details></>}
+          </Evidence>
 
       <p className="disclaimer">Data {p.context.data_version} · Rules v{p.context.rule_version} · {disclaimerText}</p>
     </aside>
