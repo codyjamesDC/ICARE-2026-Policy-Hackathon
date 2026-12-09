@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import Plot from '../Plot'
 import type { GeoJSON, Meta } from '../api'
 import { GROUP_COLORS, num, pct, php } from '../format'
-import { C, LIGHT_MAP_STYLE, SCALE } from '../theme'
+import { C, mapStyle, SCALE } from '../theme'
 
 type MapData = {
   label: string
@@ -58,7 +58,6 @@ const SCALES: Record<string, { scale: [number, string][]; reverse?: boolean; mid
 // Wheel input zooms the map while the pointer is over it; its fixed size keeps
 // the surrounding dashboard from shifting when the map view changes.
 const MAP_CONFIG = { scrollZoom: true, doubleClickZoom: true }
-const MISSING = '#d9e0e8'
 const preventPageScroll = (event: Event) => event.preventDefault()
 
 const ctrlBtnStyle: CSSProperties = {
@@ -185,7 +184,7 @@ function RegionOutlineMap({ geo, meta, onRegion }: { geo: GeoJSON; meta: Meta; o
       <svg ref={attachWheelLock} className="map region-outline-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Philippine region boundaries"
         onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <g transform={`translate(${centerX + pan.x} ${centerY + pan.y}) scale(${zoom}) translate(${-centerX} ${-centerY})`}>
-          {paths.map(({ id, d, name }) => <path key={id} d={d} fill="#f8fafc" stroke="#73869b" strokeWidth="1.2" vectorEffect="non-scaling-stroke"
+          {paths.map(({ id, d, name }) => <path key={id} d={d} fill={C.mapLand} stroke={C.mapOutline} strokeWidth="1.2" vectorEffect="non-scaling-stroke"
             role="button" tabIndex={0} aria-label={`Explore ${name}`} onClick={() => { if (!suppressClick.current) onRegion(id) }}
             onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onRegion(id) } }}><title>{name} · Click to explore cities and municipalities</title></path>)}
         </g>
@@ -250,17 +249,17 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
           featureidkey: 'id',
           locations: ids,
           z: ids.map(() => 1),
-          colorscale: [[0, '#f8fafc'], [1, '#f8fafc']],
+          colorscale: [[0, C.mapLand], [1, C.mapLand]],
           showscale: false,
           showlegend: false,
-          marker: { line: { width: 1.2, color: '#73869b' } },
+          marker: { line: { width: 1.2, color: C.mapOutline } },
           hovertemplate: ids.map((id) => {
             const regionName = meta.regions.find((r) => r.region_code === id)?.region_name ?? id
             return `<b>${regionName}</b><br>Click to explore cities and municipalities<extra></extra>`
           }),
         }],
         layout: {
-          map: { style: LIGHT_MAP_STYLE, center: defaultView.center, zoom: defaultView.zoom, pitch: 0 },
+          map: { style: mapStyle(), center: defaultView.center, zoom: defaultView.zoom, pitch: 0 },
           margin: { l: 0, r: 0, t: 0, b: 0 },
           uirevision: 'region-overview',
         },
@@ -271,7 +270,7 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
     const name = (id: string) => data.names[id] ?? id
     const hover = (id: string) =>
       `<b>${name(id)}</b><br>${data.label}: <b>${fmt(layer, data.values[id])}</b><br><span style="color:${C.muted};font-size:11px">${data.unit} · ${data.period}</span><extra></extra>`
-    const edge = { width: 0.4, color: '#d5dde5' }
+    const edge = { width: 0.4, color: C.mapEdge }
     const base = { type: 'choroplethmap', geojson: fc, featureidkey: 'id', marker: { line: edge } }
     const traces: Record<string, unknown>[] = []
 
@@ -290,7 +289,7 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
           const regionName = meta.regions.find((r) => r.region_code === id)?.region_short ?? id
           return `<b>${regionName}</b><br>Click to switch region<extra></extra>`
         }),
-        marker: { line: { width: 0.9, color: '#aebcca' } },
+        marker: { line: { width: 0.9, color: C.mapRegionLine } },
       })
     }
 
@@ -299,8 +298,8 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
     if (layer === 'action_group' || layer === 'crowding_alert') {
       const cats = layer === 'action_group' ? meta.action_groups.map((g) => g.group) : ['Crowded schools', 'Not crowded']
       const colorOf = (c: string) => {
-        if (layer === 'crowding_alert') return c === 'Crowded schools' ? '#b56b21' : '#c5d0da'
-        if (highlightGroup && c !== highlightGroup) return '#dce4eb'
+        if (layer === 'crowding_alert') return c === 'Crowded schools' ? C.crowded : C.notCrowded
+        if (highlightGroup && c !== highlightGroup) return C.dim
         return GROUP_COLORS[c]
       }
       const catOf = (id: string) => (layer === 'action_group' ? String(data.values[id]) : isTruthy(data.values[id]) ? 'Crowded schools' : 'Not crowded')
@@ -366,7 +365,7 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
         name: `Not available (${missing.length})`,
         locations: missing,
         z: missing.map(() => 1),
-        colorscale: [[0, MISSING], [1, MISSING]],
+        colorscale: [[0, C.missing], [1, C.missing]],
         showscale: false,
         showlegend: layer !== 'action_group' && layer !== 'crowding_alert',
         hovertemplate: missing.map(hover),
@@ -388,7 +387,7 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
           showscale: false,
           showlegend: false,
           hoverinfo: 'skip',
-          marker: { line: { width: 2.5, color: '#243241' } },
+          marker: { line: { width: 2.5, color: C.text } },
         })
       }
     }
@@ -396,13 +395,13 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
     return {
       data: traces,
       layout: {
-        map: { style: LIGHT_MAP_STYLE, center: defaultView.center, zoom: defaultView.zoom, pitch: 0 },
+        map: { style: mapStyle(), center: defaultView.center, zoom: defaultView.zoom, pitch: 0 },
         margin: { l: 0, r: 0, t: 0, b: 0 },
         legend: {
           orientation: 'h',
           y: 0.01,
           x: 0.01,
-          bgcolor: 'rgba(255,255,255,0.94)',
+          bgcolor: C.legendBg,
           bordercolor: C.line,
           borderwidth: 1,
           font: { size: 14, color: C.text },
@@ -417,14 +416,14 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
     const categories = layer === 'action_group' ? meta.action_groups.map((group) => group.group) : ['Crowded schools', 'Not crowded']
     const entries = categories.map((label) => ({
       label,
-      color: layer === 'action_group' ? GROUP_COLORS[label] : label === 'Crowded schools' ? '#b56b21' : '#c5d0da',
+      color: layer === 'action_group' ? GROUP_COLORS[label] : label === 'Crowded schools' ? C.crowded : C.notCrowded,
       count: features.filter((feature) => {
         const value = data.values[feature.id]
         return value != null && (layer === 'action_group' ? String(value) === label : (isTruthy(value) ? 'Crowded schools' : 'Not crowded') === label)
       }).length,
     })).filter((entry) => entry.count > 0)
     const missing = features.filter((feature) => data.values[feature.id] == null).length
-    if (missing) entries.push({ label: 'Not available', color: MISSING, count: missing })
+    if (missing) entries.push({ label: 'Not available', color: C.missing, count: missing })
     return entries
   }, [level, data, layer, meta, features])
 
@@ -451,6 +450,13 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
   if (level === 'region') return <RegionOutlineMap geo={geo} meta={meta} onRegion={onRegion} />
   return (
     <div className="map-wrap" ref={mapEl}>
+      <div className="map-stage">
+      {regionFilter && (
+        <div className="map-region-title">
+          <b>{meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? regionFilter}</b>
+          <span>{features.length} cities &amp; municipalities</span>
+        </div>
+      )}
       <Plot
         className="map"
         ariaLabel={`Map of cities and municipalities shaded by ${data?.label}`}
@@ -465,6 +471,7 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
           else if (regionIds.has(id)) onRegion(id)
         }}
       />
+      </div>
       {colorKey.length > 0 && <div className="map-color-key" aria-label="Map color key">
         <b>Map colors{highlightGroup ? ' · other groups faded' : ''}</b>
         {colorKey.map(({ label, color, count }) => <span key={label}><i style={{ background: color }} />{label} <em>({count})</em></span>)}

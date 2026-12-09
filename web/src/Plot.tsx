@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Plotly from 'plotly.js/dist/plotly.min.js'
-import { light } from './theme'
+import { themeLayout } from './theme'
 
 type Point = { location?: string; customdata?: unknown; x?: unknown; y?: unknown }
 
@@ -18,7 +18,7 @@ type Props = {
   themed?: boolean
 }
 
-// Deterministic React wrapper around Plotly.react + ResizeObserver. Applies the light theme.
+// Deterministic React wrapper around Plotly.react + ResizeObserver. Applies the active theme.
 export default function Plot({ data, layout, config, onClick, onHover, onReady, className, ariaLabel, themed = true }: Props) {
   const ref = useRef<HTMLDivElement | null>(null)
   const clickRef = useRef(onClick)
@@ -48,7 +48,7 @@ export default function Plot({ data, layout, config, onClick, onHover, onReady, 
 
     // Plotly's own "responsive" resize drops a fixed layout height (the chart collapses to 0 px), so it is off;
     // the ResizeObserver below handles resizes instead.
-    const finalLayout = themed ? light(l) : l
+    const finalLayout = themed ? themeLayout(l) : l
     const finalConfig = { responsive: false, displaylogo: false, displayModeBar: false, ...config }
     last.current = { data, layout: finalLayout, config: finalConfig }
 

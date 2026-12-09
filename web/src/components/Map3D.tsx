@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GeoJSON, Meta } from '../api'
 import { GROUP_COLORS } from '../format'
-import { buildScene, DEFAULT_TILT, type Indicator3D } from '../map3d'
+import { buildScene, DEFAULT_TILT, groundLabel, type Indicator3D } from '../map3d'
 import { scaleColor } from '../mapLift'
-import { SCALE } from '../theme'
+import { C, SCALE } from '../theme'
 
 type Values = Record<string, number | string | boolean | null>
 
@@ -30,7 +30,6 @@ type Props = {
   onLgu: (psgc: string) => void
 }
 
-const MISSING = '#d9e0e8'
 const ROTATE_STEP = 30
 const MAX_ZOOM = 12
 const MIN_TILT = 0.35
@@ -70,8 +69,8 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
   const scene = useMemo(() => {
     if (!data || !features.length) return null
     const valueOf = (id: string) => (typeof data.values[id] === 'number' ? (data.values[id] as number) / max : null)
-    return buildScene(features, valueOf, rotation, elevation, tilt)
-  }, [features, data, max, rotation, elevation, tilt])
+    return buildScene(features, valueOf, rotation, elevation, tilt, level === 'lgu')
+  }, [features, data, max, rotation, elevation, tilt, level])
 
   // On opening a region, its shapes rise from flat so the meaning of height is visible.
   const canRise = level === 'lgu' && data !== null
@@ -142,11 +141,11 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
   const high = numbers.length ? Math.max(...numbers) : 0
   const color = (id: string) => {
     const row = byId.get(id)
-    if (!row || row.value == null) return MISSING
+    if (!row || row.value == null) return C.missing
     // Regions: stretch the color scale from the lowest to the highest region so differences show.
     if (level === 'region') return scaleColor(SCALE.purple, high > low ? 0.12 + 0.88 * ((row.value - low) / (high - low)) : 0.5)
-    const base = highlightGroup && row.group !== highlightGroup ? '#dce4eb' : (row.group && GROUP_COLORS[row.group]) || MISSING
-    return `color-mix(in srgb, ${base} ${100 - shadeStep(id) * 13}%, #ffffff)`
+    const base = highlightGroup && row.group !== highlightGroup ? C.dim : (row.group && GROUP_COLORS[row.group]) || C.missing
+    return `color-mix(in srgb, ${base} ${100 - shadeStep(id) * 13}%, ${C.shadeMix})`
   }
   const pick = (id: string) => (level === 'region' ? onRegion(id) : onLgu(id))
   const describe = (id: string) => {
@@ -236,6 +235,9 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
   const reset = () => { setRotation(0); setTilt(DEFAULT_TILT); setCamera(HOME); setHeight(level === 'lgu' ? REGION_HEIGHT : 0) }
   const rotate = (by: number) => { setRotation((r) => (r + by) % 360); setCamera((c) => ({ ...c, x: 0, y: 0 })) }
 
+  const regionName = level === 'lgu' ? meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? null : null
+  const title = regionName ? groundLabel(scene, regionName, rotation, tilt) : null
+
   const lifted = marked ? scene.prisms.filter((p) => p.id === marked) : []
   const lift = frame.width / 90 / Math.sqrt(camera.zoom)
 
@@ -259,11 +261,17 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
         </defs>
         <g className={level === 'lgu' ? 'map3d-enter' : undefined}>
         <path className="ground-shadow" d={scene.shadow} filter="url(#map3d-blur)" transform={`translate(${frame.width / 110} ${frame.width / 80})`} />
+        {title && (
+          <g className="ground-label" transform={title.transform}>
+            <text className="ground-name" style={{ fontSize: title.fontSize }}>{regionName}</text>
+            <text className="ground-count" y={title.fontSize * 0.95} style={{ fontSize: title.fontSize * 0.55 }}>{features.length} cities &amp; municipalities</text>
+          </g>
+        )}
         {scene.prisms.map((prism, i) => (
           <g key={`${prism.id}-${i}`} className="prism" onPointerEnter={() => { setActive(prism.id); setHovering(true) }}
             onPointerLeave={() => { setActive(null); setHovering(false) }}
             onClick={() => { if (!dragged.current) pick(prism.id) }}>
-            {prism.walls.map((d, side) => d && <path key={side} className="wall" d={d} style={{ fill: `color-mix(in srgb, ${color(prism.id)} ${WALL_LIGHT[side]}%, #1f3145)` }} />)}
+            {prism.walls.map((d, side) => d && <path key={side} className="wall" d={d} style={{ fill: `color-mix(in srgb, ${color(prism.id)} ${WALL_LIGHT[side]}%, ${C.wallMix})` }} />)}
             <path className="top" d={prism.top} style={{ fill: color(prism.id) }} />
           </g>
         ))}
@@ -275,7 +283,7 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
             <g className="raise" style={{ ['--lift' as string]: `${-lift}px` }}>
               {lifted.map((p, i) => (
                 <g key={i}>
-                  {p.walls.map((d, side) => d && <path key={side} className="wall" d={d} style={{ fill: `color-mix(in srgb, ${color(p.id)} ${WALL_LIGHT[side]}%, #1f3145)` }} />)}
+                  {p.walls.map((d, side) => d && <path key={side} className="wall" d={d} style={{ fill: `color-mix(in srgb, ${color(p.id)} ${WALL_LIGHT[side]}%, ${C.wallMix})` }} />)}
                   <path className="marked" d={p.top} style={{ fill: color(p.id) }} />
                 </g>
               ))}
@@ -317,9 +325,9 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
           <span className="muted">{indicator.note}</span>
         </div>
         <div className="map-color-key" aria-label="Map color key">
-          <b>{level === 'lgu' ? 'Color = action group (lighter and darker shades only separate neighbors)' : numbers.length ? `Color: ${indicator.fmt(low)} (lightest) to ${indicator.fmt(high)} (darkest)` : 'Color'}</b>
+          <b>{level === 'lgu' ? 'Color = action group (small shade differences only separate neighbors)' : numbers.length ? `Color: ${indicator.fmt(low)} (lightest) to ${indicator.fmt(high)} (darkest)` : 'Color'}</b>
           {groupsShown.map((g) => <span key={g}><i style={{ background: GROUP_COLORS[g] }} />{g}</span>)}
-          {missing > 0 && <span><i style={{ background: MISSING }} />Not available, drawn flat ({missing})</span>}
+          {missing > 0 && <span><i style={{ background: C.missing }} />Not available, drawn flat ({missing})</span>}
         </div>
       </div>
 

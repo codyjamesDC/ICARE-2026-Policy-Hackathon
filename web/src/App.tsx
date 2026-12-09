@@ -13,6 +13,7 @@ import { PRESETS, type Preset } from './experience'
 import { INDICATORS_3D } from './map3d'
 import { ActionGroupsCard, RegionStack } from './components/Widgets'
 import { download, pct, toCSV } from './format'
+import { applyTheme, initialTheme, saveTheme, type ThemeMode } from './theme'
 import { useAsync, useDebounced } from './hooks'
 
 const PAGE = 25
@@ -60,6 +61,13 @@ function Dashboard({ meta }: { meta: Meta }) {
   const setting = useDebounced(rawSetting, 400)
   const sKey = JSON.stringify(setting)
 
+  const [theme, setTheme] = useState<ThemeMode>(initialTheme)
+  const toggleTheme = () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next) // before the re-render, so charts and maps read the new colors
+    saveTheme(next)
+    setTheme(next)
+  }
   const [preset, setPreset] = useState<Preset>('reviewer')
   const [view, setView] = useState<View>(PRESETS.reviewer.start)
   const [collapsed, setCollapsed] = useState(false)
@@ -78,6 +86,7 @@ function Dashboard({ meta }: { meta: Meta }) {
   const [indicatorKey, setIndicatorKey] = useState(INDICATORS_3D[0].key)
   const [rule, setRule] = useState('high_need_chronic')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mapFull, setMapFull] = useState(false)
   const choosePreset = (next: Preset) => {
     setPreset(next)
     setView(PRESETS[next].start)
@@ -92,12 +101,14 @@ function Dashboard({ meta }: { meta: Meta }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // Close an open panel first; a second press leaves the full-screen map.
+      if (!placePsgc && !settingsOpen) setMapFull(false)
       setPlacePsgc(null)
       setSettingsOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [placePsgc, settingsOpen])
 
   const pickGroup = (g: string | null) => {
     setGroup(g || null)
@@ -216,7 +227,7 @@ function Dashboard({ meta }: { meta: Meta }) {
   )
 
   const mapCard = (
-    <section className="card map-card">
+    <section className={`card map-card${mapFull ? ' full' : ''}`}>
       <div className="card-head">
         <div>
           <h2>{mapTitle}</h2>
@@ -227,17 +238,25 @@ function Dashboard({ meta }: { meta: Meta }) {
             <button className={!is3d ? 'on' : ''} aria-pressed={!is3d} onClick={() => setMapMode('2d')}>2D</button>
             <button className={is3d ? 'on' : ''} aria-pressed={is3d} onClick={() => setMapMode('3d')}>3D</button>
           </div>
-          {!is3d && <div className="seg" role="group" aria-label="Map level">
-            <button className={mapScope === 'region' ? 'on' : ''} onClick={() => setMapScope('region')}>Regions</button>
-            <button className={mapScope === 'lgu' ? 'on' : ''} onClick={() => setMapScope('lgu')}>Cities &amp; municipalities</button>
-          </div>}
-          {is3d && (
+          <div className="seg" role="group" aria-label="Map level">
+            <button className={shownLevel === 'region' ? 'on' : ''} aria-pressed={shownLevel === 'region'} onClick={() => { setRegion(null); setMapScope('region') }}>Regions</button>
+            {/* 3D draws one region at a time, so it needs a region before it can show LGUs. */}
+            <button className={shownLevel === 'lgu' ? 'on' : ''} aria-pressed={shownLevel === 'lgu'} disabled={is3d && !region}
+              title={is3d && !region ? 'In 3D, click a region on the map first' : undefined} onClick={() => setMapScope('lgu')}>LGU</button>
+          </div>
+          <button className="icon-btn map-full-btn" onClick={() => setMapFull(!mapFull)} aria-pressed={mapFull}
+            aria-label={mapFull ? 'Exit full screen' : 'Full-screen map'} title={mapFull ? 'Exit full screen (Esc)' : 'Full-screen map'}>
+            <Icon name={mapFull ? 'shrink' : 'expand'} size={16} />
+          </button>
+        </div>
+      </div>
+      {(is3d || mapLevel === 'lgu') && (
+        <div className="map-question">
+          {is3d ? (
             <select value={indicatorKey} onChange={(e) => setIndicatorKey(e.target.value)} aria-label="Height indicator">
               {INDICATORS_3D.map((i) => <option key={i.key} value={i.key}>Height: {i.label}</option>)}
             </select>
-          )}
-          {region && <button className="btn ghost sm" onClick={() => { setRegion(null); setMapScope('region') }}>All regions</button>}
-          {!is3d && mapLevel === 'lgu' && (
+          ) : (
             <select value={lguLayer} onChange={(e) => setLguLayer(e.target.value)} aria-label="Map layer">
               {LGU_LAYER_GROUPS.map((g) => (
                 <optgroup key={g.label} label={g.label}>
@@ -247,7 +266,7 @@ function Dashboard({ meta }: { meta: Meta }) {
             </select>
           )}
         </div>
-      </div>
+      )}
       {is3d ? (
         <>
           {map3dQ.error && <p className="warn">{map3dQ.error} <button className="btn ghost sm" onClick={() => setMapMode('2d')}>Back to 2D map</button></p>}
@@ -285,6 +304,9 @@ function Dashboard({ meta }: { meta: Meta }) {
               </select>
             </label>
             {busy && <span className="chip pulse">updating…</span>}
+            <button className="icon-btn" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
+            </button>
             <button className="icon-btn" onClick={() => setView('method')} aria-label="How it works" title="How it works"><Icon name="info" size={16} /></button>
           </div>
         </header>
@@ -298,7 +320,7 @@ function Dashboard({ meta }: { meta: Meta }) {
 
         {view !== 'method' && filterBar}
 
-        <div className="content view-enter" key={view}>
+        <div className="content view-enter" key={`${view}-${theme}`}>
           {view === 'overview' && (
             <Overview preset={preset} groups={typQ.data?.groups ?? null} scope={scope} onView={setView} onGroup={(g) => { pickGroup(g); setView('queue') }} />
           )}
@@ -362,7 +384,7 @@ function Dashboard({ meta }: { meta: Meta }) {
         </div>
       )}
       {placePsgc && (
-        <div className="scrim" onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
+        <div className="scrim" key={theme} onClick={(e) => e.target === e.currentTarget && setPlacePsgc(null)}>
           {placeQ.data && placeQ.data.header.psgc10 === placePsgc
             ? <PlaceProfile profile={placeQ.data} disclaimer={meta.disclaimer} onClose={() => setPlacePsgc(null)} preset={preset} />
             : <aside className="drawer wide">{placeQ.error ? <p className="warn">{placeQ.error}</p> : <p className="muted">Loading profile…</p>}</aside>}

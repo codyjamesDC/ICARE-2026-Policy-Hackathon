@@ -57,6 +57,32 @@ export type Scene = {
   /** Every footprint on the ground, for the shadow under the map. */
   shadow: string
   box: { x: number; y: number; width: number; height: number }
+  /** How far the ground shapes reach from the middle in each direction, before rotation. */
+  extent: { west: number; east: number; south: number; north: number }
+  radius: number
+}
+
+export type GroundLabel = { transform: string; fontSize: number }
+
+/**
+ * Places lettering flat on the ground, just outside whichever side of the map currently faces the viewer.
+ * It turns with the map but never by more than 45° on screen, so it stays readable.
+ */
+export function groundLabel(scene: Scene, text: string, rotationDeg: number, tilt: number): GroundLabel {
+  const side = ((Math.round(rotationDeg / 90) % 4) + 4) % 4 // 0 south, 1 west, 2 north, 3 east faces the viewer
+  const { west, east, south, north } = scene.extent
+  const distance = [south, west, north, east][side]
+  const along = side % 2 === 0 ? west + east : south + north
+  const fontSize = Math.max(scene.radius * 0.065, Math.min(scene.radius * 0.12, along / (text.length * 0.75)))
+  const snapped = (side * 90 * Math.PI) / 180
+  const reach = distance + fontSize * 0.9
+  const x = -Math.sin(snapped) * reach
+  const y = -Math.cos(snapped) * reach
+  const angle = (rotationDeg * Math.PI) / 180
+  const sx = x * Math.cos(angle) - y * Math.sin(angle)
+  const sy = -(x * Math.sin(angle) + y * Math.cos(angle)) * tilt
+  const lean = ((((rotationDeg - side * 90) % 360) + 540) % 360) - 180
+  return { transform: `translate(${f(sx)} ${f(sy)}) scale(1 ${f(tilt)}) rotate(${f(-lean)})`, fontSize }
 }
 
 function outerRings(geometry: GeoJSON['features'][number]['geometry']): Pt[][] {
@@ -69,7 +95,7 @@ const f = (n: number) => n.toFixed(4)
 const ring = (points: Pt[]) => `M${points.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`
 
 /** `valueOf` returns 0–1 of the indicator's scale; `elevation` is the height slider, 0 (flat) to 1. */
-export function buildScene(features: GeoJSON['features'], valueOf: (id: string) => number | null, rotationDeg: number, elevation: number, tilt = DEFAULT_TILT): Scene | null {
+export function buildScene(features: GeoJSON['features'], valueOf: (id: string) => number | null, rotationDeg: number, elevation: number, tilt = DEFAULT_TILT, labelRoom = false): Scene | null {
   const shapes = features.flatMap((feature) => outerRings(feature.geometry).map((points) => ({ id: feature.id, points })))
   let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity
   for (const { points } of shapes) {
@@ -101,6 +127,9 @@ export function buildScene(features: GeoJSON['features'], valueOf: (id: string) 
   for (const { points } of shapes) {
     for (const [lon, lat] of points) radius = Math.max(radius, Math.hypot((lon - midLon) * lonScale, lat - midLat))
   }
+  const halfWidth = ((maxLon - minLon) / 2) * lonScale
+  const halfHeight = (maxLat - minLat) / 2
+  const below = labelRoom ? radius * 0.45 : 0 // space for the ground lettering
   const fullHeight = radius * 2 * HEIGHT_SHARE
   const pad = radius * 0.04
   const halfDepth = radius * FRAME_TILT
@@ -136,6 +165,8 @@ export function buildScene(features: GeoJSON['features'], valueOf: (id: string) 
   return {
     prisms,
     shadow,
-    box: { x: -radius - pad, y: -halfDepth - fullHeight - pad, width: (radius + pad) * 2, height: halfDepth * 2 + fullHeight + pad * 2 },
+    box: { x: -radius - pad, y: -halfDepth - fullHeight - pad, width: (radius + pad) * 2, height: halfDepth * 2 + fullHeight + pad * 2 + below },
+    extent: { west: halfWidth, east: halfWidth, south: halfHeight, north: halfHeight },
+    radius,
   }
 }

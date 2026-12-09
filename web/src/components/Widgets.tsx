@@ -214,7 +214,6 @@ export const GroupDonut = ActionGroupsCard
 export const GroupGuide = ActionGroupsCard
 
 // ---------------------------------------------------------------- horizontal bars: which regions need the most follow-up
-const INSUFFICIENT_COLOR = '#7c899c'
 const STACK_GROUPS = [...FLAGGED, 'Insufficient data']
 const SHORT: Record<string, string> = {
   'Priority review': 'repeated low spending in a high-need area',
@@ -223,7 +222,7 @@ const SHORT: Record<string, string> = {
   'Reporting fix': "spending can't be traced",
   'Insufficient data': 'fewer than 5 of 7 valid years (verify data)',
 }
-const stackColor = (g: string) => (g === 'Insufficient data' ? INSUFFICIENT_COLOR : GROUP_COLORS[g])
+const stackColor = (g: string) => GROUP_COLORS[g]
 export function RegionStack({ regions, selected, onPick, groupOrder }: { regions: RegionRow[] | null; selected: string | null; onPick: (c: string) => void; groupOrder: string[] }) {
   const view = useMemo(() => {
     if (!regions) return null
