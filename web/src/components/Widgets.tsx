@@ -28,6 +28,8 @@ const KPI_ICONS: Record<string, string> = {
   flag: 'M5 21V4m0 0h11l-2 4 2 4H5',
   peso: 'M7 20V4h6a4 4 0 010 8H7m-3-5h12M4 10h12',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6zM3 3l18 18',
+  coins: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zm-3 9l2 2 4-4',
 }
 
 function KpiCard({ k, i }: { k: Kpi; i: number }) {
