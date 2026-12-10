@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type LguRow, type Setting } from '../api'
 import { GROUP_COLORS, TYPE_LABELS } from '../format'
 
-export type View = 'dashboard' | 'ranking' | 'regions' | 'queue' | 'method'
+export type View = 'overview' | 'ranking' | 'queue' | 'explore' | 'method'
 
 // Minimal inline icons (no icon library needed).
 const ICONS: Record<string, string> = {
@@ -15,6 +15,10 @@ const ICONS: Record<string, string> = {
   search: 'M11 4a7 7 0 105.3 11.6L21 20M11 4a7 7 0 010 14',
   info: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 9v6m0-10v.01',
   collapse: 'M15 6l-6 6 6 6',
+  expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  shrink: 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zm0-6v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M21 13A9 9 0 1111 3a7 7 0 0010 10z',
 }
 
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
@@ -26,10 +30,10 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
 }
 
 const NAV: { id: View; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { id: 'ranking', label: 'LGU Ranking', icon: 'ranking' },
-  { id: 'regions', label: 'Regions', icon: 'regions' },
-  { id: 'queue', label: 'Follow-up Queue', icon: 'queue' },
+  { id: 'overview', label: 'Overview', icon: 'dashboard' },
+  { id: 'ranking', label: 'Find an LGU', icon: 'search' },
+  { id: 'queue', label: 'Follow-ups', icon: 'queue' },
+  { id: 'explore', label: 'Explore', icon: 'regions' },
   { id: 'method', label: 'Method & Sources', icon: 'method' },
 ]
 

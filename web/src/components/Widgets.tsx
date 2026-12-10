@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import Plot from '../Plot'
-import type { LguRow, RegionRow } from '../api'
-import { GROUP_COLORS, GROUP_PLAIN, int, num, pct, php } from '../format'
+import type { RegionRow } from '../api'
+import { GROUP_COLORS, GROUP_PLAIN, int, pct, php } from '../format'
 import { useCountUp } from '../hooks'
 import { C } from '../theme'
 
-type Group = { group: string; action: string; count: number; gap_php: number }
+export type Group = { group: string; action: string; count: number; gap_php: number }
 const FLAGGED = ['Priority review', 'Technical assistance', 'National support candidate', 'Reporting fix']
 const SPENDING = ['Priority review', 'Technical assistance']
 
@@ -28,8 +28,8 @@ const KPI_ICONS: Record<string, string> = {
   flag: 'M5 21V4m0 0h11l-2 4 2 4H5',
   peso: 'M7 20V4h6a4 4 0 010 8H7m-3-5h12M4 10h12',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6zM3 3l18 18',
-  coins: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
-  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zm-3 9l2 2 4-4',
+  coins: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zm-3 9l2 2 4-4',
 }
 
 function KpiCard({ k, i }: { k: Kpi; i: number }) {
@@ -100,20 +100,12 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
   const cnt = (name: string) => g.find((x) => x.group === name)?.count ?? 0
   const lowSpending = cnt('Priority review') + cnt('Technical assistance')
   const needPriority = cnt('National support candidate')
-  const spent = useMemo(() => {
-    if (!regions?.length) return null
-    const r = regions as (RegionRow & { total_collections_window_php?: number; total_spending_window_php?: number })[]
-    const matched =
-      scope && scope !== 'Philippines'
-        ? r.filter((x) => x.region_short === scope || x.region_name === scope || x.region_code === scope)
-        : r
-    if (!matched.length) return null
-    const c = matched.reduce((a, x) => a + (x.total_collections_window_php ?? 0), 0)
-    const s = matched.reduce((a, x) => a + (x.total_spending_window_php ?? 0), 0)
-    if (c > 0) return s / c
-    return matched.length === 1 ? matched[0].pooled_ratio : null
-  }, [regions, scope])
   const ready = groups !== null
+  // National or one region: total spending over total collections of its cities and municipalities.
+  const rows = (regions ?? []) as (RegionRow & { total_collections_window_php?: number; total_spending_window_php?: number })[]
+  const inScope = scope === 'Philippines' ? rows : rows.filter((r) => r.region_short === scope)
+  const collected = inScope.reduce((a, r) => a + (r.total_collections_window_php ?? 0), 0)
+  const ratio = collected > 0 ? inScope.reduce((a, r) => a + (r.total_spending_window_php ?? 0), 0) / collected : null
   const kpis: Kpi[] = [
     { label: 'LGUs flagged', value: ready ? flagged : null, fmt: (v) => int(v), icon: 'flag', tone: GROUP_COLORS['Priority review'],
       sub: ready ? (
@@ -128,27 +120,27 @@ export function KpiRow({ groups, robust, regions, scope }: { groups: Group[] | n
       sub: 'repeated low spending · FY 2019–25',
       help: 'Same-year arithmetic difference (collected − spent) for Priority review and Technical assistance LGUs. Not a cash balance or amount available for reallocation.' },
     { label: 'Traceability gap', value: ready ? reporting : null, fmt: (v) => int(v), icon: 'eye', tone: GROUP_COLORS['National support candidate'],
-      sub: 'LGUs in Reporting fix',
+      sub: 'LGUs in Reporting fix · FY 2019–25',
       help: 'All reported SEF spending is filed under General Administration or "Others", so school-level allocation cannot be traced. Never implies those costs are illegitimate.' },
-    { label: 'Spending-to-collection ratio', value: spent, fmt: (v) => pct(v), icon: 'coins', tone: GROUP_COLORS['Reporting fix'],
+    { label: 'Spending-to-collection ratio', value: ratio, fmt: (v) => pct(v), icon: 'coins', tone: GROUP_COLORS['Reporting fix'],
       sub: `${scope} · FY 2019–25`,
       help: `Pooled SEF spending ÷ pooled SEF collections over valid years for cities & municipalities in ${scope}. Above 100% can be legitimate (carried-over balances).` },
     { label: 'Robust flags', value: robust, fmt: (v) => int(v), icon: 'shield', tone: '#4b6798',
       sub: 'top 10% across all 5 checks',
-      help: 'LGUs flagged for review that remain in the top 10% of risk under the default setting and all five sensitivity checks: equal weights, spending-heavy, traceability-heavy, poverty-only need, and CV > 20% excluded.' },
+      help: 'LGUs that remain in the top 10% of risk under the default setting and all five sensitivity checks: equal weights, spending-heavy, traceability-heavy, poverty-only need, and CV > 20% excluded.' },
   ]
   return <div className="kpi-row">{kpis.map((k, i) => <KpiCard key={k.label} k={k} i={i} />)}</div>
 }
 
 // ---------------------------------------------------------------- compact action-group card (stacked bar + 6 interactive rows)
-export function ActionGroupsCard({ groups, active, onPick }: { groups: Group[] | null; active: string | null; onPick: (g: string | null) => void }) {
+export function ActionGroupsCard({ groups, active, onPick, hint }: { groups: Group[] | null; active: string | null; onPick: (g: string | null) => void; hint?: string }) {
   const total = (groups ?? []).reduce((a, g) => a + g.count, 0)
   return (
     <div className="card action-groups-card">
       <div className="card-head">
         <div>
           <h2>Action groups</h2>
-          <p className="muted small">Click a group to highlight &amp; filter</p>
+          <p className="muted small">{hint ?? 'Click a group to highlight & filter'}</p>
         </div>
         {active && <button type="button" className="btn ghost sm" onClick={() => onPick(null)}>Clear</button>}
       </div>
@@ -235,7 +227,6 @@ export const GroupDonut = ActionGroupsCard
 export const GroupGuide = ActionGroupsCard
 
 // ---------------------------------------------------------------- horizontal bars: which regions need the most follow-up
-const INSUFFICIENT_COLOR = '#7c899c'
 const STACK_GROUPS = [...FLAGGED, 'Insufficient data']
 const SHORT: Record<string, string> = {
   'Priority review': 'repeated low spending in a high-need area',
@@ -244,7 +235,7 @@ const SHORT: Record<string, string> = {
   'Reporting fix': "spending can't be traced",
   'Insufficient data': 'fewer than 5 of 7 valid years (verify data)',
 }
-const stackColor = (g: string) => (g === 'Insufficient data' ? INSUFFICIENT_COLOR : GROUP_COLORS[g])
+const stackColor = (g: string) => GROUP_COLORS[g]
 export function RegionStack({ regions, selected, onPick, groupOrder }: { regions: RegionRow[] | null; selected: string | null; onPick: (c: string) => void; groupOrder: string[] }) {
   const view = useMemo(() => {
     if (!regions) return null
@@ -300,43 +291,6 @@ export function RegionStack({ regions, selected, onPick, groupOrder }: { regions
       {view ? <Plot ariaLabel="Share of LGUs needing follow-up, by region" data={view.fig.data} layout={view.fig.layout}
         onClick={(p) => { const cd = p.customdata as [string, number] | undefined; if (cd) onPick(cd[0]) }} /> : <p className="muted">Loading…</p>}
       <p className="source">Source: BLGF SEF FY 2019–2025 · PSA 2023 · DepEd SY 2024–25 · Cities &amp; municipalities only.</p>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------- top priority mini table
-export function TopTable({ rows, onRow, onAll, title }: { rows: LguRow[] | null; onRow: (p: string) => void; onAll: () => void; title: string }) {
-  return (
-    <div className="card">
-      <div className="card-head">
-        <div><h2>{title}</h2><p className="muted small">Highest risk among peer LGUs.</p></div>
-        <button className="btn ghost sm" onClick={onAll}>Full ranking</button>
-      </div>
-      <div className="table-wrap">
-        <table className="data">
-          <thead><tr><th>#</th><th>LGU</th><th>Action group</th><th className="num">Risk</th><th className="num" title="Spending-to-collection ratio, FY 2019–25">Spent ÷ coll.</th><th className="num" title="Traceability gap: share of spending reported under General Administration + Others">Untraceable</th></tr></thead>
-          <tbody>
-            {!rows && Array.from({ length: 6 }, (_, i) => (
-              <tr key={`sk${i}`}>{Array.from({ length: 6 }, (_, j) => <td key={j}><span className="skeleton" style={{ height: 14, width: j === 1 ? '70%' : '50%' }} /></td>)}</tr>
-            ))}
-            {(rows ?? []).map((r) => (
-              <tr key={r.psgc10} onClick={() => onRow(r.psgc10)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onRow(r.psgc10)}>
-                <td className="num">{int(r.risk_rank)}</td>
-                <td><span className="lgu-name">{r.name}</span><small className="sub">{r.province_name ?? r.region_name}</small></td>
-                <td><span className="group-cell"><i className="dot" style={{ background: GROUP_COLORS[r.action_group] }} />{r.action_group}</span></td>
-                <td className="num">
-                  {r.risk == null
-                    ? <span className="muted">—</span>
-                    : <span className="risk-cell"><i style={{ width: `${r.risk * 100}%` }} /><span style={{ position: 'relative', zIndex: 1 }}>{num(r.risk, 2)}</span></span>}
-                </td>
-                <td className="num">{pct(r.pooled_ratio)}</td>
-                <td className="num">{pct(r.untraceable_share_pooled)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="source">Source: BLGF SEF FY 2019–2025 · Peer-ranked within LGU type &amp; income class. Associations and flags do not establish inefficiency or wrongdoing.</p>
     </div>
   )
 }

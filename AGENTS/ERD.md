@@ -2,7 +2,7 @@
 
 **Version:** 1.2 (aligned to PRD v1.2)
 **Date:** 7 December 2026
-**Companion:** [PRD.md](PRD.md)
+**Companions:** [PRD.md](PRD.md) · [UI/UX plan](UX.md)
 
 This model supports EDU-MONEYTOR. It flags LGUs on three gaps:
 - **Spending:** spending-to-collection ratio over FY 2019–2025.
@@ -237,6 +237,12 @@ These values are never joined to an LGU as its own value.
 **`RISK_RESULT`, `NEED_GAP_RESULT`, `REGIONAL_SUMMARY` and `ACTION_PROMPT`** are derived per rule version × setting (weights, T, K, window). The API recomputes them on request. They are stored only as pre-computed defaults and never treated as source facts.
 
 **`SEF_BUDGET_EXECUTION`** (approved budgets, obligations, disbursements, balances) is a future entity. It is not supplied, so true budget utilization cannot be computed, and the product uses the spending-to-collection ratio.
+
+### UI/UX planning impact (10 December 2026)
+
+The proposed 2D/3D switch changes how existing `MAP_AREA`, `RISK_RESULT`, `NEED_GAP_RESULT`, and `REGIONAL_SUMMARY` values are displayed. A 3D height represents one selected continuous indicator and does not create a new observation or alter its calculation. Light/dark mode and “View as” presets likewise change presentation, not the entities or scoring. The planned one-LGU HTML report reads the same versioned profile values and active settings and is printed by the browser; it does not require a stored `REPORT` entity.
+
+No new entity is proposed for these presentation features. If “tracking” later means recording staff follow-up actions, define the responsible users, case status, event history, document references, and access rules with an agency partner before extending this ERD. The current `ACTION_PROMPT` is a derived recommendation, not a record of an action taken.
 
 ## Entity grains and sources
 

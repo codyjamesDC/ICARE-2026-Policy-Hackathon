@@ -1,8 +1,11 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import Plot from '../Plot'
-import type { PlaceProfile as Profile } from '../api'
+import type { Meta, PlaceProfile as Profile } from '../api'
 import { GROUP_COLORS, GROUP_PLAIN, TYPE_LABELS, int, num, pct, php, signed, tagLabel } from '../format'
 import { C } from '../theme'
+import { PRESETS, type Preset } from '../experience'
+import { gapFacts, peerLabel, yearlyRows } from '../profileFacts'
+import ReportPreview from './Report'
 
 const CATEGORY_LABELS: Record<string, string> = {
   general_admin_php: 'General Administration',
@@ -41,32 +44,65 @@ const COMPONENTS = [
   { key: 'V', label: 'Year-to-year swings', hint: 'year-to-year ratio volatility' },
 ] as const
 
-type Props = { profile: Profile; disclaimer?: string; onClose: () => void }
+type Props = { profile: Profile; disclaimer?: string; onClose: () => void; preset: Preset; sources: Meta['sources'] }
+
+// The sections everyone needs, always visible.
+function Shown({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="block shown">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+// Charts mount only once a section is open, so they size to a visible container.
+function Evidence({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="more evidence" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {open && children}
+    </details>
+  )
+}
 
 const fmtMaybePct = (v: unknown, digits = 1) => (typeof v === 'number' && !Number.isNaN(v) ? `${num(v, digits)}%` : '—')
 const fmtMaybeInt = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? num(v, 0) : '—')
 
-const ordinal = (n: number) => {
-  const v = n % 100
-  return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
-}
-// 'municipality__1st' -> '1st-class municipalities'
-function peerLabel(g: string | null | undefined): string {
-  if (!g) return 'similar LGUs'
-  const [type, cls] = g.split('__')
-  const plural: Record<string, string> = {
-    municipality: 'municipalities', component_city: 'component cities', highly_urbanized_city: 'highly urbanized cities',
-    independent_component_city: 'independent component cities', province_government: 'provinces',
-  }
-  const t = plural[type] ?? type.replace(/_/g, ' ')
-  return cls ? `${cls.replace(/_/g, '–')}-class ${t}` : t
+function YearlyIndicators({ profile: p }: { profile: Profile }) {
+  const [start, end] = p.context.setting.window
+  return (
+    <section className="block year-tracker" aria-label="Yearly SEF indicators">
+      <p className="muted small">Reported amounts and flags by fiscal year. The active scoring window is FY {start}–{end}; a year outside it is shown for context only.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <thead><tr><th scope="col">FY</th><th scope="col" className="num">Collected</th><th scope="col" className="num">Spent</th><th scope="col" className="num">Spending ratio</th><th scope="col" className="num">Traceability share</th><th scope="col">Year status</th></tr></thead>
+          <tbody>
+            {yearlyRows(p).map(({ fiscalYear, data: year, status }) => {
+              return <tr key={fiscalYear}>
+                <th scope="row">{fiscalYear}</th>
+                <td className="num">{php(year?.collections_php)}</td>
+                <td className="num">{php(year?.total_spending_php)}</td>
+                <td className="num">{pct(year?.ratio)}</td>
+                <td className="num">{pct(year?.untraceable_share)}</td>
+                <td>{status}</td>
+              </tr>
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="source">Source: BLGF SEF panel, nominal PHP. Traceability share = General Administration + Others divided by reported spending. Missing values are shown as unavailable. A low ratio or unusual year is a prompt to check records, not a finding of wrongdoing.</p>
+    </section>
+  )
 }
 
-export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props) {
+export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, sources }: Props) {
+  const [report, setReport] = useState(false)
+  const closeReport = useCallback(() => setReport(false), [])
   const h = p.header
   const T = p.context.setting.T
   const [w0, w1] = p.context.setting.window
-  const wm = p.window_metrics
   const n = p.need
   const tags = h.secondary_tags ?? []
   const isProv = h.lgu_type === 'province_government'
@@ -118,7 +154,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         { x: yrs, y: p.series.map((s) => s.collections_php), name: 'Collected', type: 'scatter', mode: 'lines+markers', line: { color: '#4ea8de', width: 2.2 }, marker: { size: 4, color: '#4ea8de' } },
         { x: yrs, y: p.series.map((s) => s.total_spending_php), name: 'Spent', type: 'scatter', mode: 'lines+markers', line: { color: '#f2a541', width: 2.2 }, marker: { size: 4, color: '#f2a541' } },
         { x: yrs, y: p.series.map((s) => (s.collections_php != null ? s.collections_php * T : null)), name: `${pct(T)} of collected`, type: 'scatter', mode: 'lines',
-          line: { color: '#5b6880', dash: 'dot', width: 1.2 } },
+          line: { color: C.muted, dash: 'dot', width: 1.2 } },
         { x: low.map((s) => s.fiscal_year), y: low.map((s) => s.total_spending_php), name: `Below ${pct(T)} (low year)`, type: 'scatter', mode: 'markers',
           marker: { size: 9, color: '#e05347', line: { color: C.bg, width: 1.5 } } },
         ...(verify.length ? [{ x: verify.map((s) => s.fiscal_year), y: verify.map(() => 0), name: '₱0 spent reported (verify)', type: 'scatter', mode: 'markers',
@@ -225,7 +261,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
           text: dots.map((d) => d.name),
           customdata: dots.map((d) => [pct(d.pooled_ratio), pct(d.untraceable_share_pooled)]),
           hovertemplate: '%{text}<br>Spending-to-collection ratio: %{customdata[0]} · Untraceable: %{customdata[1]}<extra></extra>',
-          marker: { color: '#475569', size: 5 },
+          marker: { color: C.peerDot, size: 5 },
         },
         ...(me ? [{
           type: 'scatter',
@@ -233,7 +269,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
           x: [Math.min(me.pooled_ratio ?? 0, 1.5)],
           y: [me.untraceable_share_pooled],
           customdata: [[pct(me.pooled_ratio), pct(me.untraceable_share_pooled)]],
-          marker: { color: '#e05347', size: 13, line: { color: '#fff', width: 1.5 } },
+          marker: { color: '#e05347', size: 13, line: { color: C.text, width: 1.5 } },
           hovertemplate: `<b>${h.name}</b><br>Spending-to-collection ratio: %{customdata[0]} · Untraceable: %{customdata[1]}<extra></extra>`,
         }] : []),
       ],
@@ -247,27 +283,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
     }
   }, [p.peer, h.psgc10, h.name, T])
 
-  const ratio = wm.pooled_ratio as number | null
-  const untr = wm.untraceable_share_pooled as number | null
-  const facts = [
-    {
-      label: 'Spending',
-      text: ratio == null ? 'Not enough complete years to compute a spending-to-collection ratio.'
-        : `Spending-to-collection ratio ${pct(ratio)} in FY ${w0}–${w1}; below ${pct(T)} in ${wm.low_years ?? 0} of ${wm.years_valid ?? 0} valid years.`,
-      tone: wm.chronic ? 'bad' : 'ok',
-    },
-    {
-      label: 'Traceability',
-      text: untr == null ? 'No spending breakdown available.' : `${pct(untr)} of spending was reported under General Administration or "Others", not by school level.`,
-      tone: (untr ?? 0) >= 0.9 ? 'bad' : (untr ?? 0) >= 0.5 ? 'mid' : 'ok',
-    },
-    {
-      label: 'Need',
-      text: isProv || !n ? 'Not computed for province governments.'
-        : `Poverty ${fmtMaybePct(n.poverty_incidence_pct, 0)} · ${fmtMaybeInt(n.learners_per_school)} learners per school · ${php(n.sef_per_learner as number | null)} SEF spent per learner (peers: ${php(p.peer.median_sef_per_learner)}).`,
-      tone: (n?.need_gap as number) >= 0.5 ? 'bad' : (n?.need_gap as number) > 0 ? 'mid' : 'ok',
-    },
-  ]
+  const facts = gapFacts(p)
 
   return (
     <aside className="drawer wide" role="dialog" aria-label={`Profile of ${h.name}`}>
@@ -277,21 +293,27 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
           <h2>{h.name}</h2>
           <p className="muted small" style={{ margin: '2px 0 0' }}>{TYPE_LABELS[h.lgu_type] ?? h.lgu_type} · {h.province_name ?? h.region_name} · {h.income_class ?? '—'} class</p>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close profile">✕</button>
+        <div className="drawer-actions">
+          <button type="button" className="btn ghost sm" onClick={() => setReport(true)}>Preview report</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Close profile">✕</button>
+        </div>
       </div>
 
       <div className="verdict" style={{ ['--g' as string]: GROUP_COLORS[h.action_group] }}>
         <div className="verdict-top">
           <span className="dot" />
           <b>{h.action_group}</b>
-          <span className="muted" title="Risk runs from 0 (least concern) to 1 (most), compared with peer LGUs only">
-            · risk {num(h.risk, 2)} of 1 · {h.risk_rank != null ? `${ordinal(h.risk_rank)} highest of ${int(p.peer.size)} ${peerLabel(h.peer_group)}` : 'not ranked'}
-          </span>
         </div>
-        <p>{GROUP_PLAIN[h.action_group]} <span className="muted">Suggested follow-up: {p.group_action}.</span></p>
+        <dl className="why-next">
+          <dt>Why</dt><dd>{GROUP_PLAIN[h.action_group]}</dd>
+          <dt>Next step</dt><dd>{p.group_action}. <span className="muted">{PRESETS[preset].followUp}</span></dd>
+          <dt>Data</dt><dd>{h.coverage_label ?? 'Coverage not available'} · FY {w0}–{w1}</dd>
+        </dl>
         {tags.length > 0 && <div className="chips">{tags.map((t) => <span key={t} className="chip">{tagLabel(t)}</span>)}</div>}
         <p className="disclaimer" style={{ marginTop: 8 }}>{disclaimerText}</p>
       </div>
+
+      {report && <ReportPreview profile={p} sources={sources} preset={preset} onClose={closeReport} />}
 
       <ul className="facts">
         {facts.map((f) => (
@@ -299,41 +321,14 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
         ))}
       </ul>
 
-      <section className="block">
-        <h3>Money collected vs spent each year</h3>
+          <Shown title="Money collected vs spent each year">
         <p className="how-read"><b className="c-blue">Blue</b> = SEF collected · <b className="c-orange">amber</b> = SEF spent · <b className="c-red">coral dots</b> = years below {pct(T)} of collections (under the dotted threshold). Shaded window FY {w0}–{w1} counts toward flags.</p>
         <Plot ariaLabel="Collections versus spending by fiscal year" data={series.data} layout={series.layout} />
         <p className="source">Source: BLGF SEF panel, FY 2009–2025, nominal PHP (LGU level). Coral fill = Collected &gt; Spent (collection–spending gap); cool fill = Spent &gt; Collected (spending above collections can be legitimate carry-over balances).</p>
-      </section>
+          </Shown>
 
-      <section className="block">
-        <h3>Why it is flagged for review: risk score breakdown</h3>
-        <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means a lower spending-to-collection ratio than ${pct(p.components.S.percentile)} of peers. ` : ''}Weights: {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
-        <Plot ariaLabel="Risk score breakdown" data={comps.data} layout={comps.layout} />
-        <p className="source">Source: BLGF SEF FY 2019–2025 · PSA 2023 · DepEd SY 2024–25 · LGU peer percentiles. Missing parts are never filled in.</p>
-      </section>
-
-      <details className="more">
-        <summary>More detail: spending breakdown, peers, need inputs, follow-up rules</summary>
-        <section className="block">
-          <h3>Where the spending went (FY {p.composition.reference_year} vs FY {w0}–{w1})</h3>
-          {compo ? (
-            <>
-              <Plot ariaLabel="Spending composition" data={compo.data} layout={compo.layout} />
-              <p className="source">Source: BLGF SEF panel, FY {p.composition.reference_year} and pooled FY {w0}–{w1} (LGU level, nominal PHP). Elementary + Secondary pooled total: {php(compo.schoolTotal)}.</p>
-            </>
-          ) : (
-            <p className="muted small">No positive SEF spending reported in FY {p.composition.reference_year} or FY {w0}–{w1}.</p>
-          )}
-        </section>
-        <section className="block">
-          <h3>Compared with similar LGUs</h3>
-          <Plot ariaLabel="Peer comparison" data={peer.data} layout={peer.layout} />
-          <p className="source">Source: BLGF SEF FY {w0}–{w1} · {int(p.peer.size)} {peerLabel(h.peer_group)}. X-axis capped at 150% for display; hover shows true ratio.</p>
-        </section>
-        {n && (
-          <section className="block">
-            <h3>Need gap inputs</h3>
+          {n && (
+          <Shown title="Need gap inputs">
             <table className="kv">
               <tbody>
                 <tr><th>Poverty incidence (PSA 2023)</th><td>{fmtMaybePct(n.poverty_incidence_pct, 1)}{n.poverty_cv_gt_20 ? ' · estimate unreliable (CV > 20%)' : ''}</td></tr>
@@ -347,17 +342,47 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose }: Props)
             {p.regional_context && (
               <p className="source">Region {String(p.regional_context.region)}: functional literacy {fmtMaybePct(p.regional_context.functional_literacy_pct, 1)} (PSA FLEMMS 2024) — regional context, never this LGU&apos;s own value.</p>
             )}
-          </section>
-        )}
-        <section className="block">
-          <h3>Follow-up rules that fired</h3>
+          </Shown>
+          )}
+
+          <Shown title="Follow-up rules that fired">
           {p.actions.length ? (
             <ul className="rules">
               {p.actions.map((a, i) => <li key={i}><b>{a.rule.replace(/_/g, ' ')}</b> — {a.follow_up}<small>{a.condition_text}</small></li>)}
             </ul>
           ) : <p className="muted">No rules fired under the current settings.</p>}
-        </section>
-      </details>
+          </Shown>
+
+      <h3 className="evidence-head">More evidence</h3>
+      <Evidence title="Yearly SEF indicators · FY 2019–2025">
+        <YearlyIndicators profile={p} />
+      </Evidence>
+
+
+          <Evidence title="Why it is flagged for review: risk score breakdown">
+        <p className="how-read">Risk score {num(h.risk, 2)} of 1 (higher = more concern among peers){h.risk_rank != null ? ` · overall rank ${int(h.risk_rank)}` : ' · not ranked'}.</p>
+        <p className="how-read">Each bar compares {h.name} with the {int(p.peer.size)} {peerLabel(h.peer_group)}. {p.components.S.percentile != null ? `"Worse than ${pct(p.components.S.percentile)}" on low spending means a lower spending-to-collection ratio than ${pct(p.components.S.percentile)} of peers. ` : ''}Weights: {COMPONENTS.map((c) => `${c.label.toLowerCase()} ${pct(p.components[c.key].weight)}`).join(', ')}.</p>
+        <Plot ariaLabel="Risk score breakdown" data={comps.data} layout={comps.layout} />
+        <p className="source">Source: BLGF SEF FY 2019–2025 · PSA 2023 · DepEd SY 2024–25 · LGU peer percentiles. Missing parts are never filled in.</p>
+          </Evidence>
+
+          <Evidence title={`Where the spending went (FY ${p.composition.reference_year} vs FY ${w0}–${w1})`}>
+          {compo ? (
+            <>
+              <Plot ariaLabel="Spending composition" data={compo.data} layout={compo.layout} />
+              <p className="source">Source: BLGF SEF panel, FY {p.composition.reference_year} and pooled FY {w0}–{w1} (LGU level, nominal PHP). Elementary + Secondary pooled total: {php(compo.schoolTotal)}.</p>
+            </>
+          ) : (
+            <p className="muted small">No positive SEF spending reported in FY {p.composition.reference_year} or FY {w0}–{w1}.</p>
+          )}
+          </Evidence>
+
+          <Evidence title="Compared with similar LGUs">
+          <Plot ariaLabel="Peer comparison" data={peer.data} layout={peer.layout} />
+          <p className="source">Source: BLGF SEF FY {w0}–{w1} · {int(p.peer.size)} {peerLabel(h.peer_group)}. X-axis capped at 150% for display; hover shows true ratio.</p>
+          </Evidence>
+
+
 
       <p className="disclaimer">Data {p.context.data_version} · Rules v{p.context.rule_version} · {disclaimerText}</p>
     </aside>

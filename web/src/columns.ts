@@ -1,20 +1,20 @@
 import type { LguRow } from './api'
 import { TYPE_LABELS, int, num, pct, php, signed } from './format'
 
-export type Col = { key: keyof LguRow; label: string; num?: boolean; fmt?: (r: LguRow) => string; core?: boolean; help?: string }
+export type Col = { key: keyof LguRow; label: string; num?: boolean; fmt?: (r: LguRow) => string; help?: string }
 
 const shortRegion = (name: string) => name.replace(/\s*\(.*\)$/, '')
 
-// `core` columns are shown by default; the rest appear with "More columns".
+// The full ranking columns, shown after "More columns".
 export const LGU_COLUMNS: Col[] = [
-  { key: 'risk_rank', label: '#', num: true, fmt: (r) => int(r.risk_rank), core: true },
-  { key: 'name', label: 'LGU', core: true },
-  { key: 'province_name', label: 'Province / Region', fmt: (r) => r.province_name ?? shortRegion(r.region_name), core: true, help: 'Province, or region for highly urbanized cities' },
-  { key: 'action_group', label: 'Action group', core: true },
-  { key: 'risk', label: 'Risk', num: true, fmt: (r) => num(r.risk, 2), core: true, help: 'Weighted mix of the four peer percentiles (0–1)' },
-  { key: 'pooled_ratio', label: 'Spending ratio', num: true, fmt: (r) => pct(r.pooled_ratio), core: true, help: 'Pooled spending-to-collection ratio over the scored years' },
-  { key: 'untraceable_share_pooled', label: 'Untraceable', num: true, fmt: (r) => pct(r.untraceable_share_pooled), core: true, help: 'Share of spending under General Administration + Others' },
-  { key: 'need_gap', label: 'Need gap', num: true, fmt: (r) => signed(r.need_gap), core: true, help: 'Need rank minus SEF-per-learner rank (+ = under-served)' },
+  { key: 'risk_rank', label: '#', num: true, fmt: (r) => int(r.risk_rank) },
+  { key: 'name', label: 'LGU' },
+  { key: 'province_name', label: 'Province / Region', fmt: (r) => r.province_name ?? shortRegion(r.region_name), help: 'Province, or region for highly urbanized cities' },
+  { key: 'action_group', label: 'Action group' },
+  { key: 'risk', label: 'Risk', num: true, fmt: (r) => num(r.risk, 2), help: 'Weighted mix of the four peer percentiles (0–1)' },
+  { key: 'pooled_ratio', label: 'Spending ratio', num: true, fmt: (r) => pct(r.pooled_ratio), help: 'Pooled spending-to-collection ratio over the scored years' },
+  { key: 'untraceable_share_pooled', label: 'Untraceable', num: true, fmt: (r) => pct(r.untraceable_share_pooled), help: 'Share of spending under General Administration + Others' },
+  { key: 'need_gap', label: 'Need gap', num: true, fmt: (r) => signed(r.need_gap), help: 'Need rank minus SEF-per-learner rank (+ = under-served)' },
   { key: 'gap_php_total', label: 'Gap (₱)', num: true, fmt: (r) => php(r.gap_php_total), help: 'Collection–spending gap (sum of collected minus spent in valid years)' },
   { key: 'region_code', label: 'Region', fmt: (r) => shortRegion(r.region_name) },
   { key: 'lgu_type', label: 'Type', fmt: (r) => TYPE_LABELS[r.lgu_type] ?? r.lgu_type },

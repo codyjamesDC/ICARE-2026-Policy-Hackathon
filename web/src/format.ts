@@ -4,7 +4,7 @@ export const GROUP_COLORS: Record<string, string> = {
   'Technical assistance': '#ad671e',
   'National support candidate': '#3568b4',
   'Reporting fix': '#187d72',
-  'Insufficient data': '#8997a6',
+  'Insufficient data': '#8492a1',
   'No major flag': '#63758a',
 }
 
