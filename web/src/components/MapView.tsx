@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
 import Plot from '../Plot'
 import type { GeoJSON, Meta } from '../api'
 import { GROUP_COLORS, num, pct, php } from '../format'
@@ -119,6 +119,20 @@ function geometryPath(geometry: GeoJSON['features'][number]['geometry']): string
   ).join(' ')).join(' ')
 }
 
+/** "PHILIPPINES" stretched along an arc, reading from the south up to the north. */
+function CountryArc({ d, size }: { d: string; size: number }) {
+  const id = useId()
+  return (
+    <g className="country-label" aria-hidden>
+      <path id={id} d={d} fill="none" />
+      {/* Letter spacing does the stretching: Firefox ignores textLength on curved text. */}
+      <text fontSize={size} textAnchor="middle" letterSpacing={size * 0.55}>
+        <textPath href={`#${id}`} startOffset="50%">PHILIPPINES</textPath>
+      </text>
+    </g>
+  )
+}
+
 function RegionOutlineMap({ geo, meta, onRegion }: { geo: GeoJSON; meta: Meta; onRegion: (code: string | null) => void }) {
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
@@ -139,11 +153,12 @@ function RegionOutlineMap({ geo, meta, onRegion }: { geo: GeoJSON; meta: Meta; o
   if (!bounds) return <div className="map-empty">Region boundaries unavailable.</div>
   const [minX, minY, maxX, maxY] = bounds
   const pad = 0.7
+  const padX = 6 // room for the country name to the west
   const centerX = (minX + maxX) / 2
   const centerY = -(minY + maxY) / 2
-  const boxWidth = maxX - minX + pad * 2
+  const boxWidth = maxX - minX + padX * 2
   const boxHeight = maxY - minY + pad * 2
-  const viewBox = `${minX - pad} ${-maxY - pad} ${boxWidth} ${boxHeight}`
+  const viewBox = `${minX - padX} ${-maxY - pad} ${boxWidth} ${boxHeight}`
   const changeZoom = (factor: number) => setZoom((value) => Math.max(1, Math.min(8, value * factor)))
   const onWheel = (event: WheelEvent<SVGSVGElement>) => {
     changeZoom(event.deltaY < 0 ? 1.2 : 1 / 1.2)
@@ -184,6 +199,8 @@ function RegionOutlineMap({ geo, meta, onRegion }: { geo: GeoJSON; meta: Meta; o
       <svg ref={attachWheelLock} className="map region-outline-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Philippine region boundaries"
         onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <g transform={`translate(${centerX + pan.x} ${centerY + pan.y}) scale(${zoom}) translate(${-centerX} ${-centerY})`}>
+          <CountryArc size={1.3}
+            d={`M ${minX - 1.4} ${-minY} Q ${minX - 8} ${centerY} ${minX - 1.4} ${-maxY}`} />
           {paths.map(({ id, d, name }) => <path key={id} d={d} fill={C.mapLand} stroke={C.mapOutline} strokeWidth="1.2" vectorEffect="non-scaling-stroke"
             role="button" tabIndex={0} aria-label={`Explore ${name}`} onClick={() => { if (!suppressClick.current) onRegion(id) }}
             onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onRegion(id) } }}><title>{name} · Click to explore cities and municipalities</title></path>)}
@@ -451,6 +468,11 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
   return (
     <div className="map-wrap" ref={mapEl}>
       <div className="map-stage">
+      {!regionFilter && (
+        <svg className="country-overlay" viewBox="0 0 130 460" aria-hidden>
+          <CountryArc size={31} d="M 112 445 Q -48 230 112 15" />
+        </svg>
+      )}
       {regionFilter && (
         <div className="map-region-title">
           <b>{meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? regionFilter}</b>
