@@ -83,7 +83,7 @@ LGUs are compared within LGU type and income-class peer groups, with small cohor
 
 Each LGU receives one action group: **Priority review**, **Technical assistance**, **National support candidate**, **Reporting fix**, **Insufficient data**, or **No major flag**. Groups are review prompts, assigned in that order from the published rules. Province governments are scored within their own peer group and are never summed with their municipalities. Regional results aggregate city and municipal results; regional literacy is never treated as a municipality's own value.
 
-The implemented pipeline and its output metadata define the current calculations. See [the PRD](AGENTS/PRD.md), [method code](sefwatch/core.py), [pipeline](pipeline/build_sefwatch.py), and [rule configuration](config/rules.v1.json). The current pipeline applies the five-of-seven coverage gate; the rule configuration is being aligned with it.
+The implemented pipeline and its output metadata define the current calculations. See the [method code](sefwatch/core.py), [pipeline](pipeline/build_sefwatch.py), and [rule configuration](config/rules.v1.json). The current pipeline applies the five-of-seven coverage gate; the rule configuration is being aligned with it.
 
 ## 6. Insights and Analyses
 
@@ -152,8 +152,8 @@ https://www.youtube.com/watch?v=7jAVI-u3SXU
 
 These are not yet done:
 
-- Test the first-time-user and analyst journeys with intended users ([test kit](AGENTS/USER_TESTING.md)).
-- Request approved budgets, obligations, disbursements, and balances, so that budget utilization can be measured ([data request](AGENTS/DATA_REQUEST.md)).
+- Test the first-time-user and analyst journeys with intended users.
+- Request approved budgets, obligations, disbursements, and balances, so that budget utilization can be measured.
 - Request SEF spending reports by school level to close the traceability gap.
 
 ## Responsible use

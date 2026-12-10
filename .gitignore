@@ -17,3 +17,6 @@ CLAUDE.md
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Deployment tool settings
+.vercel/
