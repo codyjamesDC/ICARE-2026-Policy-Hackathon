@@ -261,10 +261,12 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
         </defs>
         <g className={level === 'lgu' ? 'map3d-enter' : undefined}>
         <path className="ground-shadow" d={scene.shadow} filter="url(#map3d-blur)" transform={`translate(${frame.width / 110} ${frame.width / 80})`} />
+        {/* Map units are degrees, so a small area like NCR needs fonts below 0.1px, which browsers
+            do not draw. Labels are set at 100px and scaled down instead. */}
         {title && (
-          <g className="ground-label" transform={title.transform}>
-            <text className="ground-name" style={{ fontSize: title.fontSize }}>{placeName}</text>
-            <text className="ground-count" y={title.fontSize * 0.95} style={{ fontSize: title.fontSize * 0.55 }}>{features.length} {level === 'region' ? 'regions' : 'cities & municipalities'}</text>
+          <g className="ground-label" transform={`${title.transform} scale(${title.fontSize / 100})`}>
+            <text className="ground-name" style={{ fontSize: 100 }}>{placeName}</text>
+            <text className="ground-count" y={95} style={{ fontSize: 55 }}>{features.length} {level === 'region' ? 'regions' : 'cities & municipalities'}</text>
           </g>
         )}
         {scene.prisms.map((prism, i) => (
@@ -290,7 +292,7 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
             </g>
           </g>
         )}
-        {labels.map((l) => <text key={l.id} className="map3d-label" x={l.x} y={l.y} style={{ fontSize, strokeWidth: fontSize / 4 }}>{l.text}</text>)}
+        {labels.map((l) => <text key={l.id} className="map3d-label" transform={`translate(${l.x} ${l.y}) scale(${fontSize / 100})`} style={{ fontSize: 100, strokeWidth: 25 }}>{l.text}</text>)}
         </g>
       </svg>
       {/* Always mounted so it can be positioned before it is shown. */}
